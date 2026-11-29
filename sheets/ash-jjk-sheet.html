@@ -1,29 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <title>Ash Alchemist Dossier</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Silkscreen&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: ink-black jujutsu dossier. Identity band on top; tabbed talisman panels on the left;
    a sticky right column holds the pixel-art technique stage, the cursed-energy reservoir and the dice tray. */
 :root{
-  --ink:#0e0c11; --ink2:#131116; --panel:#18151d; --panel2:#201c26; --line:#2e2935; --line2:#433a4d;
-  --paper:#ebe3d0; --paper2:#bdb3a0; --muted:#8c8496;
-  --crimson:#d6363e; --crimson-d:#6e161d; --ember:#ff8a3d; --gold:#cfa54b; --ce:#6b95ff; --ce2:#a585ff; --ice:#8fd3f0; --ok:#6fcf97;
-  --display:'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',Georgia,serif;
-  --body:'Zen Kaku Gothic New','Hiragino Sans','Segoe UI',system-ui,sans-serif;
-  --pixel:'Silkscreen','Courier New',monospace;
-  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ink:#0b0c10; --ink2:#101119; --panel:#12131a; --panel2:#191a23; --line:#252633; --line2:#363849;
+  --paper:#e8e2d5; --paper2:#b7b0a1; --muted:#847f8d;
+  --crimson:#b91c1c; --crimson-t:#e04848; --crimson-d:#5c1013; --ember:#ff8a3d;
+  --gold:#c59b27; --indigo:#4f46e5; --ce:#8a84ff; --ce2:#a99cff; --ice:#8fd3f0; --ok:#6fcf97;
+  --display:Georgia,'Times New Roman',serif;
+  --body:'Avenir Next','Futura','Century Gothic','Trebuchet MS',system-ui,sans-serif;
+  --pixel:'Avenir Next','Futura','Century Gothic','Trebuchet MS',system-ui,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91 0 0 0 0 .89 0 0 0 0 .84 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --wash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .03 0 0 0 0 .07 1.7 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--ink);color:var(--paper)}
 body{font-family:var(--body);font-size:15px;line-height:1.55;
-  background:
-    radial-gradient(900px 420px at 78% -120px, rgba(214,54,62,.16), transparent 70%),
-    radial-gradient(700px 400px at 0% 0%, rgba(107,149,255,.07), transparent 70%),
+  background:var(--grain),
+    radial-gradient(900px 420px at 78% -120px, rgba(185,28,28,.18), transparent 70%),
+    radial-gradient(700px 400px at 0% 0%, rgba(79,70,229,.10), transparent 70%),
     var(--ink);}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -65,7 +65,7 @@ button{cursor:pointer}
 .vital::after,.panel::after{bottom:-1px;right:-1px}
 
 /* ---------- main grid ---------- */
-.main{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;align-items:start;padding-bottom:60px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;align-items:start;padding-bottom:120px}
 .aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;padding-bottom:4px}
 @media (max-width:1040px){
   .main{grid-template-columns:minmax(0,1fr)}
@@ -235,7 +235,7 @@ button{cursor:pointer}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .vow{position:relative;overflow:hidden}
-.vow .stamp{position:absolute;right:18px;bottom:22px;border:3px double var(--crimson);color:var(--crimson);font-family:var(--display);font-weight:800;padding:6px 12px;font-size:20px;transform:rotate(-10deg) scale(2.2);opacity:0;pointer-events:none;letter-spacing:.06em;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;background:rgba(14,12,17,.65)}
+.vow .stamp{position:absolute;right:64px;top:4px;font-size:15px!important;padding:3px 10px!important;border:3px double var(--crimson);color:var(--crimson);font-family:var(--display);font-weight:800;padding:6px 12px;font-size:20px;transform:rotate(-10deg) scale(2.2);opacity:0;pointer-events:none;letter-spacing:.06em;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;background:rgba(14,12,17,.65)}
 .vow.on .stamp{opacity:.95;transform:rotate(-10deg) scale(1)}
 .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13px}
 .switch input{appearance:none;width:42px;height:22px;background:var(--ink2);border:1px solid var(--line2);position:relative;cursor:pointer;margin:0;flex:none}
@@ -295,17 +295,137 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
 
 .reduce .res .bar i,.reduce .vfx-edge,.reduce .ce-stack i{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){ .res .bar i{animation:none} }
+
+/* ===== v2: palette fixes, grain, domain, black flash, vessel, corner tray ===== */
+.wrap{position:relative;z-index:1}
+.eyebrow,.mark b,.vital.hp .val,.badge.red,.result .crit,.card .seal,.prose p:first-of-type::first-letter{color:var(--crimson-t)}
+.card .seal,.vow .stamp{border-color:var(--crimson-t)}
+.vow .stamp{color:var(--crimson-t)}
+.panel,.card,.sk,.vital,.rit,.ab{background-image:var(--grain);transition:background-color .6s,border-color .6s,box-shadow .6s}
+.eyebrow,.vital .lbl,.ph .tag,.card .strip .cat,.rm,.tab small,.banner .bs,.field label,.ab .l{font-weight:600}
+.motion{background:none;border:0;color:var(--muted);font-size:11px;letter-spacing:.06em;padding:6px 4px;text-decoration:underline dotted;text-underline-offset:3px}
+.motion:hover{color:var(--paper)}
+.motion[aria-pressed="true"]{color:var(--gold)}
+.ident-right{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.rail{display:flex;gap:8px;flex-wrap:wrap}
+.domain-btn,.bf-btn{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line2);background:var(--panel);background-image:var(--grain);text-align:left;flex:1 1 210px;min-width:0}
+.domain-btn svg{width:36px;height:36px;color:var(--crimson-t);flex:none;transition:transform .6s}
+.bf-btn svg{width:28px;height:36px;flex:none}
+.domain-btn b,.bf-btn b{display:block;font-family:var(--display);font-size:15px;letter-spacing:.05em}
+.domain-btn small,.bf-btn small{display:block;font-size:11px;color:var(--muted)}
+.domain-btn:hover,.bf-btn:hover{border-color:var(--crimson-t)}
+.bf-btn:hover{background-color:#000}
+.bf-btn:hover svg{filter:drop-shadow(0 0 6px #b91c1c)}
+.domain-btn[aria-pressed="true"]{background-color:var(--crimson);border-color:#ff6a6a;color:#fff}
+.domain-btn[aria-pressed="true"] svg{color:#fff;transform:rotate(360deg)}
+.domain-btn[aria-pressed="true"] small{color:#ffd9d0}
+.domain-wash{position:fixed;inset:0;z-index:0;pointer-events:none;--dx:50vw;--dy:20vh;clip-path:circle(0px at var(--dx) var(--dy));transition:clip-path 1.5s cubic-bezier(.7,0,.2,1);
+  background:var(--wash),radial-gradient(circle at 50% 38%,rgba(185,28,28,.38),transparent 62%),radial-gradient(circle at 18% 85%,rgba(79,70,229,.25),transparent 55%),#070306}
+body.domain .domain-wash{clip-path:circle(160vmax at var(--dx) var(--dy))}
+.domain-wash svg{position:absolute;left:50%;top:50%;width:min(140vmin,1100px);height:auto;transform:translate(-50%,-50%);opacity:.13;color:#e11d2a;animation:dspin 90s linear infinite}
+@keyframes dspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.reduce .domain-wash{transition:none}.reduce .domain-wash svg{animation:none}
+body.domain{--panel:#150a0d;--panel2:#1f0d12;--line:#3d151a;--line2:#5e1f25;--paper:#fff3e2;--paper2:#e2cfba;--gold:#f0c23a;--crimson:#e11d2a;--crimson-t:#ff6262;--ce:#aaa5ff}
+body.domain .card,body.domain .sk{box-shadow:0 0 0 1px rgba(225,29,42,.75),0 0 24px rgba(225,29,42,.2)}
+body.domain .card .strip{background:#fff1e0}
+.emp{display:none;margin-left:6px;color:#fff;background:var(--crimson);padding:1px 5px}
+body.domain .emp{display:inline-block}
+.domain-hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:55;background:#0b0306;border:1px solid var(--crimson-t);display:flex;gap:10px;align-items:center;padding:6px 8px 6px 10px;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:calc(100vw - 32px);flex-wrap:wrap}
+.domain-hud svg{width:24px;height:24px;color:var(--crimson-t)}
+.domain-hud b{font-family:var(--display);font-size:15px}
+.domain-hud .rd{font-family:var(--mono);color:var(--gold);font-size:13px}
+.bolts{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:61;opacity:0}
+.bolts.go{animation:boltf .85s ease-out}
+@keyframes boltf{0%,35%{opacity:1}100%{opacity:0}}
+/* vessel */
+.vessel{position:relative;height:150px;border-bottom:1px solid var(--line);overflow:hidden;background:#07070b}
+.vessel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vessel-read{position:absolute;left:14px;top:10px;display:flex;flex-direction:column;pointer-events:none}
+.vessel-read .big{font-family:var(--mono);font-size:32px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000,0 0 18px rgba(79,70,229,.9)}
+.vessel-read .of{font-family:var(--mono);font-size:11px;color:#dcd9ff;text-shadow:0 1px 0 #000}
+.vessel-seal{position:absolute;right:10px;top:10px;font-family:var(--display);font-size:22px;color:rgba(232,226,213,.35);border:1px solid rgba(232,226,213,.25);width:34px;height:34px;display:grid;place-items:center;transform:rotate(-6deg);pointer-events:none}
+.vessel-p{position:absolute;inset:0;pointer-events:none}
+.vp{position:absolute;width:3px;height:3px;border-radius:50%;animation:vrise 1.25s ease-out forwards;opacity:0}
+.vp.e{background:#ffc35a;box-shadow:0 0 6px #ff7a2a}
+.vp.i{background:#b9b5ff;box-shadow:0 0 6px #4f46e5;animation-name:vfall;width:2px;height:6px;border-radius:2px}
+@keyframes vrise{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-80px)}}
+@keyframes vfall{0%{opacity:0;transform:translate(0,-70px)}30%{opacity:1}100%{opacity:0;transform:translate(var(--dx),0)}}
+/* corner dice tray */
+.ctray{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;background:var(--panel);background-image:var(--grain);border:1px solid var(--line2);padding:8px 12px 8px 8px;max-width:calc(100vw - 24px);box-shadow:0 8px 30px rgba(0,0,0,.55)}
+.ctray::before{content:"";position:absolute;top:-1px;left:-1px;width:5px;height:5px;background:var(--crimson)}
+.d20{position:relative;width:54px;height:54px;flex:none;color:var(--crimson-t)}
+.d20 svg{width:100%;height:100%;display:block}
+.d20 span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:16px;color:var(--paper);font-variant-numeric:tabular-nums;padding-top:5px}
+.d20.roll svg{animation:d20spin .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes d20spin{0%{transform:rotate(0) scale(.7)}60%{transform:rotate(540deg) scale(1.15)}100%{transform:rotate(720deg) scale(1)}}
+.d20.crit{color:#ff2a2a;filter:drop-shadow(0 0 8px rgba(255,42,42,.7))}.d20.crit span{color:#ff8a8a}
+.d20.fum span{color:var(--muted)}
+.ct-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ct-info b{font-family:var(--display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.ct-info .sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.ct-info .seg button{padding:2px 8px;font-size:11px}
+/* hp */
+.hpbar i.tmp{bottom:auto;height:45%;background:repeating-linear-gradient(135deg,#a9a4ff 0 3px,#4f46e5 3px 6px);opacity:.95}
+.vital .hpbar{margin-top:6px}
+.vq{display:flex;gap:4px;margin-top:6px}
+.vq button{flex:1;background:var(--ink2);border:1px solid var(--line2);font-size:11px;padding:3px 0;font-family:var(--mono)}
+.vq button:hover{border-color:var(--crimson-t)}
+.hd .pips button{width:11px;height:11px;border-color:var(--paper2)}
+.hd .pips button.on{background:var(--paper)}
+/* skills with pips */
+.row2{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-top:1px dashed var(--line)}
+.pipb{background:none;border:0;padding:6px 8px 6px 2px;display:flex;gap:4px}
+.pipb i{width:8px;height:8px;border:1px solid var(--paper2);display:block;transform:rotate(45deg)}
+.pipb i.on{background:var(--crimson);border-color:var(--crimson-t)}
+.pipb i.x{background:var(--gold);border-color:var(--gold)}
+.rb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:none;border:0;padding:5px 2px;text-align:left;width:100%}
+.rb:hover{background:rgba(185,28,28,.12)}
+.rb .v{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--paper)}
+.rb .a{font-size:11px;color:var(--muted)}
+/* filters */
+.fsep{width:1px;align-self:stretch;background:var(--line2);margin:0 4px}
+.filters label{font-size:12px;color:var(--paper2);display:inline-flex;align-items:center;gap:6px}
+.filters select{background:var(--panel);border:1px solid var(--line2);padding:3px 6px}
+.filters input[type=range]{width:110px;accent-color:var(--crimson)}
+/* vows/domain/inventory */
+.inp{width:100%;background:var(--ink2);border:1px solid var(--line2);padding:6px 8px}
+.vt{font-family:var(--display);font-size:20px;font-weight:700}
+.vd{font-size:13px;color:var(--paper2);margin:4px 0 10px}
+.dm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.dm-grid label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.dm-grid input{width:100%;background:var(--ink2);border:1px solid var(--line2);padding:4px 6px;font-family:var(--mono)}
+.dom-head{display:flex;gap:12px;align-items:center}
+.dom-head svg{width:54px;height:54px;color:var(--crimson-t);flex:none}
+.inv-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);font-size:13px}
+.inv-row .t{font-size:12px;color:var(--muted)}
+.inv-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.inv-add .inp{flex:1 1 140px;width:auto}
+.cur-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);font-size:13px}
+.cur-row span{flex:1 1 90px}
+.cur-row b{font-size:18px;min-width:90px;text-align:right}
+.cur-row .inp{width:100px}
+.grade-seal{display:flex;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.gs{width:96px;height:96px;border:3px double var(--crimson-t);color:var(--crimson-t);display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:700;transform:rotate(-6deg);font-size:11px;line-height:1.15;padding:6px;background:rgba(185,28,28,.07)}
+.gs big{display:block;font-size:26px;margin:2px 0}
 </style>
 
 <div class="vfx-edge" id="edge"></div>
+<svg class="bolts" id="bolts" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="domain-wash" id="domain-wash" aria-hidden="true"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="1.2"/><circle cx="100" cy="100" r="88" stroke-width=".5" stroke-dasharray="2 3"/><circle cx="100" cy="100" r="70" stroke-width="1"/><path d="M100 30 L160.6 135 L39.4 135 Z M100 170 L39.4 65 L160.6 65 Z" stroke-width="1"/><circle cx="100" cy="100" r="24" stroke-width="1"/><path d="M100 4v26M100 170v26M4 100h26M170 100h26" stroke-width=".8"/></g></svg></div>
+<div class="domain-hud" id="domain-hud" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.5 2"/><path d="M12 31 L20 8 L28 31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.2 25.5h11.6M15.6 21.5h8.8M17 17.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M11 31q9 5.5 18 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="8" r="1.3" fill="currentColor"/></svg><b id="dh-name">Domain Expansion</b><span class="rd" id="dh-round"></span><button class="xbtn hot" id="dh-next">Next round</button><button class="xbtn" id="dh-end">Collapse</button></div>
+<div class="ctray" id="ctray" aria-live="polite">
+  <div class="d20" id="d20"><svg viewBox="0 0 60 60" aria-hidden="true"><polygon points="30,3 54,16.5 54,43.5 30,57 6,43.5 6,16.5" fill="#0b0c10" stroke="currentColor" stroke-width="2"/><polygon points="30,13 47,41 13,41" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M30 3L30 13M54 16.5L47 41M6 16.5L13 41M30 57L47 41M30 57L13 41M6 16.5L30 13M54 16.5L30 13M6 43.5L13 41M54 43.5L47 41" stroke="currentColor" stroke-width=".8" opacity=".7"/></svg><span id="d20-n">20</span></div>
+  <div class="ct-info"><b id="ct-label">Dice tray</b><span class="sub" id="ct-sub">click a skill, save or attack</span>
+    <div class="seg"><button data-adv="dis" aria-pressed="false">Dis</button><button data-adv="norm" aria-pressed="true">Normal</button><button data-adv="adv" aria-pressed="false">Adv</button></div></div>
+</div>
 <div class="wrap">
   <header class="topbar">
-    <div class="mark"><b>呪</b> Jujutsu Registry · Pyreholm Branch · File 013</div>
+    <div class="mark"><b>呪</b> Sorcerer Dossier · Ash of Pyreholm</div>
     <div class="tools">
-      <button class="tbtn" id="btn-motion" aria-pressed="false">Reduce motion</button>
-      <button class="tbtn" id="btn-export">Export</button>
-      <button class="tbtn" id="btn-import">Import</button>
+      <button class="tbtn" id="btn-export">Export character (.json)</button>
+      <button class="tbtn" id="btn-import">Import (.json)</button>
       <button class="tbtn" id="btn-reset">Reset sheet</button>
+      <button class="motion" id="btn-motion" aria-pressed="false">Reduce motion</button>
     </div>
   </header>
 
@@ -327,7 +447,13 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
         </span>
       </div>
     </div>
-    <div class="vitals" id="vitals"></div>
+    <div class="ident-right">
+      <div class="vitals" id="vitals"></div>
+      <div class="rail">
+        <button class="domain-btn" id="btn-domain" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.5 2"/><path d="M12 31 L20 8 L28 31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.2 25.5h11.6M15.6 21.5h8.8M17 17.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M11 31q9 5.5 18 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="8" r="1.3" fill="currentColor"/></svg><span><b>DOMAIN EXPANSION</b><small id="domain-sub">領域展開 · inactive</small></span></button>
+        <button class="bf-btn" id="btn-bf"><svg viewBox="0 0 28 36" aria-hidden="true"><polyline points="17,1 6,17 13,18 4,35 24,13 15,13 22,1" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="miter"/><polyline points="17,1 6,17 13,18 4,35 24,13 15,13 22,1" fill="#b91c1c" stroke="#ff6b6b" stroke-width=".8"/></svg><span><b>BLACK FLASH (2.5×)</b><small>黒閃 · multiplies your last damage roll</small></span></button>
+      </div>
+    </div>
   </section>
 
   <div class="main">
@@ -335,9 +461,10 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
       <nav class="tabs" role="tablist" id="tabs">
         <button class="tab" role="tab" data-tab="tech" aria-selected="true"><small>術式</small>Techniques</button>
         <button class="tab" role="tab" data-tab="shiki" aria-selected="false"><small>式神</small>Shikigami</button>
-        <button class="tab" role="tab" data-tab="knight" aria-selected="false"><small>縛り</small>Knight &amp; Vow</button>
+        <button class="tab" role="tab" data-tab="knight" aria-selected="false"><small>騎士</small>Edge Knight</button>
+        <button class="tab" role="tab" data-tab="vows" aria-selected="false"><small>縛り</small>Vows &amp; Domain</button>
         <button class="tab" role="tab" data-tab="stats" aria-selected="false"><small>能力</small>Stats &amp; Skills</button>
-        <button class="tab" role="tab" data-tab="gear" aria-selected="false"><small>呪具</small>Glove &amp; Traits</button>
+        <button class="tab" role="tab" data-tab="gear" aria-selected="false"><small>呪具</small>Tools &amp; Inventory</button>
         <button class="tab" role="tab" data-tab="dossier" aria-selected="false"><small>経歴</small>Dossier</button>
       </nav>
 
@@ -358,7 +485,11 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
       </section>
 
       <section class="tabpanel" id="tab-knight" hidden>
-        <div class="two" id="knight-wrap"></div>
+        <div id="knight-wrap" style="max-width:780px"></div>
+      </section>
+
+      <section class="tabpanel" id="tab-vows" hidden>
+        <div class="two"><div id="vows-list" style="display:flex;flex-direction:column;gap:14px;min-width:0"></div><div id="domain-panel" style="min-width:0"></div></div>
       </section>
 
       <section class="tabpanel" id="tab-stats" hidden>
@@ -368,6 +499,7 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
           <div class="panel"><div class="ph"><h3>Skills</h3><span class="tag">click to roll</span></div><div class="pb"><div class="list" id="skills"></div></div></div>
         </div>
         <div class="passives" id="passives"></div>
+        <div class="panel" style="margin-top:14px"><div class="ph"><h3>Attacks &amp; Initiative</h3><span class="tag">click to roll</span></div><div class="pb"><div class="list" id="attacks"></div></div></div>
         <div class="two" style="margin-top:14px">
           <div class="panel"><div class="ph"><h3>Hit Points</h3><span class="tag">max 245</span></div><div class="pb" id="hp-panel"></div></div>
           <div class="panel"><div class="ph"><h3>Armor Class</h3><span class="tag">base + active effects</span></div><div class="pb" id="ac-panel"></div></div>
@@ -388,9 +520,11 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
             </div>
           </div>
         </div>
+        <div class="two" style="margin-top:14px"><div class="panel" id="inv-panel"></div><div class="panel" id="cur-panel"></div></div>
       </section>
 
       <section class="tabpanel" id="tab-dossier" hidden>
+        <div class="grade-seal" id="grade-seal"></div>
         <div class="two">
           <div class="panel">
             <div class="ph"><h3>Backstory</h3><span class="tag">Pyreholm incident</span></div>
@@ -431,17 +565,26 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
           <canvas id="stage" aria-label="Pixel-art technique stage"></canvas>
           <div class="banner" id="banner"><div class="bn" id="bn"></div><div class="bs" id="bs"></div></div>
         </div>
-        <div class="stage-bar">
-          <span class="now" id="stage-now">Target: training curse</span>
-          <span style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="mini" id="btn-tgt">Reset target</button>
-            <button class="mini" id="btn-clear">Clear field</button>
-          </span>
-        </div>
+        <div class="stage-bar"><span class="now">Technique stage · every cast plays here</span></div>
       </div>
 
       <div class="panel" id="ce-panel">
         <div class="ph"><h3>Cursed Energy</h3><span class="tag">CE reservoir</span></div>
+        <div class="vessel" id="vessel">
+          <svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a94ff"/><stop offset=".3" stop-color="#4f46e5"/><stop offset="1" stop-color="#16123f"/></linearGradient>
+              <linearGradient id="flm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".18" stop-color="#ff8a3d"/><stop offset=".45" stop-color="#b91c1c"/><stop offset=".8" stop-color="#4f46e5" stop-opacity=".2"/></linearGradient>
+            </defs>
+            <g stroke="rgba(232,226,213,.12)" stroke-width="1"><line x1="0" y1="42" x2="400" y2="42"/><line x1="0" y1="76" x2="400" y2="76"/><line x1="0" y1="110" x2="400" y2="110"/></g>
+            <path id="w-back" fill="url(#liq)" opacity=".5"/>
+            <path id="w-flame" fill="url(#flm)" opacity=".92"/>
+            <path id="w-front" fill="url(#liq)"/>
+          </svg>
+          <div class="vessel-read"><span class="big" id="ce-big">0</span><span class="of" id="ce-of"></span></div>
+          <div class="vessel-seal" aria-hidden="true">呪</div>
+          <div class="vessel-p" id="vessel-p"></div>
+        </div>
         <div class="pb" id="ce-body"></div>
       </div>
 
@@ -484,6 +627,7 @@ textarea{width:100%;min-height:90px;background:var(--ink2);border:1px solid var(
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
       <input type="file" id="modal-file" accept=".json,application/json" style="font-size:12px;margin-right:auto">
       <button class="xbtn" id="modal-copy">Copy</button>
+      <button class="xbtn" id="modal-dl">Download .json</button>
       <button class="xbtn hot" id="modal-load">Load</button>
       <button class="xbtn" id="modal-close">Close</button>
     </div>
@@ -534,10 +678,10 @@ const SKILLS=[
  ['Performance','cha',2,0],['Persuasion','cha',2,0],['Religion','int',5,0],['Sleight of Hand','dex',7,0],['Stealth','dex',7,0],['Survival','wis',2,0]];
 
 const RES=[
- {id:'body',name:'Innate reserve',max:29100,col:'#6b95ff',rest:true},
+ {id:'body',name:'Innate reserve',max:29100,col:'#6a62f0',rest:true},
  {id:'glove',name:"Alchemist's Glove",max:15000,col:'#e7e1d2',rest:true,glove:true},
- {id:'shards',name:"Broken Philosopher's Stones",max:24600,col:'#d6363e',rest:false},
- {id:'stone',name:"Half-polished Philosopher's Stone",max:40000,col:'#ff8a3d',rest:false},
+ {id:'shards',name:"Broken Philosopher's Stones",max:24600,col:'#b91c1c',rest:false,item:true},
+ {id:'stone',name:"Half-polished Philosopher's Stone",max:40000,col:'#ff8a3d',rest:false,item:true},
 ];
 const VOW_COST=15950;
 const MULT={circle:.5,clap:1,snap:2};
@@ -645,7 +789,14 @@ function defaults(){
     shiki,stageComp:'hound',
     knight:{hp:0,max:200,temp:0,rech:true,feedback:false},
     traits:{pers:'',ideals:'',bonds:'',flaws:'',notes:''},
-    grade:'Special Grade',reduce:false,log:[],filter:'all',tab:'tech'};
+    grade:'Special Grade',reduce:false,log:[],filter:'all',tab:'tech',
+    vows:{reveal:false,custom:false},custom:{name:'Custom vow',text:'',dc:0,atk:0,ac:0},
+    domain:{on:false,round:0,max:5,name:'',effect:'',bonus:0,cost:0},
+    skp:{},hdUsed:0,money:{yen:0,gp:0},fact:'all',fcost:1050,faff:false,
+    inv:[{id:'glove',n:"Alchemist's Glove",note:'15,000 CE reserve · +3 to technique rolls and DC',eq:true,fixed:true},
+         {id:'stone',n:"Half-polished Philosopher's Stone",note:'40,000 CE reserve · does not refill',eq:true,fixed:true},
+         {id:'shards',n:"Broken Philosopher's Stones",note:'24,600 CE reserve · does not refill',eq:true,fixed:true},
+         {id:'coat',n:'Military greatcoat',note:'Dark wool, brass trim',eq:true}]};
 }
 let st=defaults();
 const KEY='ash-jjk-sheet-v1';
@@ -655,24 +806,27 @@ let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localS
 
 /* derived */
 const ceMod=()=>mod(ABIL.int);
-const DC=()=>8+PROF+ceMod()+(st.glove?3:0)+(st.vow?5:0)+(st.knight.feedback?2:0);
-const ATK=()=>PROF+ceMod()+4+(st.glove?3:0)+(st.vow?4:0);
+const vowB=k=>(st.vows.reveal?2:0)+(st.vows.custom?(+st.custom[k]||0):0)+(st.domain.on?(+st.domain.bonus||0):0);
+const DC=()=>8+PROF+ceMod()+(st.glove?3:0)+(st.vow?5:0)+(st.knight.feedback?2:0)+vowB('dc');
+const ATK=()=>PROF+ceMod()+4+(st.glove?3:0)+(st.vow?4:0)+vowB('atk');
 function resMax(r){if(r.id==='body')return r.max-(st.vow?VOW_COST:0);return r.max;}
-function resAvail(r){return r.glove&&!st.glove?0:Math.min(st.ce[r.id],resMax(r));}
+const invEq=id=>{const it=st.inv.find(i=>i.id===id);return !it||it.eq;};
+const resLocked=r=>(r.glove&&!st.glove)||(r.item&&!invEq(r.id));
+function resAvail(r){return resLocked(r)?0:Math.min(st.ce[r.id],resMax(r));}
 const ceTotal=()=>RES.reduce((a,r)=>a+resAvail(r),0);
-const ceMaxTotal=()=>RES.reduce((a,r)=>a+(r.glove&&!st.glove?0:resMax(r)),0);
-function acTotal(){let a=st.acBase;if(st.ac.carbon)a+=2;if(st.ac.serpent)a+=2;if(st.ac.fusion)a+=3;if(st.ac.magnet)a+=2;if(st.ac.furnace)a+=2;return a;}
+const ceMaxTotal=()=>RES.reduce((a,r)=>a+(resLocked(r)?0:resMax(r)),0);
+function acTotal(){let a=st.acBase;if(st.ac.carbon)a+=2;if(st.ac.serpent)a+=2;if(st.ac.fusion)a+=3;if(st.ac.magnet)a+=2;if(st.ac.furnace)a+=2;if(st.vows.custom)a+=(+st.custom.ac||0);return a;}
 
 function spend(cost){
   cost=Math.round(cost);
   if(cost>ceTotal()){toast(`Not enough cursed energy: need ${fmt(cost)}, have ${fmt(ceTotal())}`);const p=$('#ce-panel');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');return false;}
   let left=cost;
-  for(const r of RES){if(left<=0)break;const av=resAvail(r);const take=Math.min(av,left);st.ce[r.id]=av-take;left-=take;}
+  for(const r of RES){if(left<=0)break;if(resLocked(r))continue;const av=resAvail(r);const take=Math.min(av,left);st.ce[r.id]=av-take;left-=take;}
   return true;
 }
 function restore(n,restOnly=false){
   let left=Math.round(n);
-  for(const r of RES){if(left<=0)break;if(restOnly&&!r.rest)continue;if(r.glove&&!st.glove)continue;const room=resMax(r)-st.ce[r.id];const add=Math.min(room,left);st.ce[r.id]+=add;left-=add;}
+  for(const r of RES){if(left<=0)break;if(restOnly&&!r.rest)continue;if(resLocked(r))continue;const room=resMax(r)-st.ce[r.id];const add=Math.min(room,left);st.ce[r.id]+=add;left-=add;}
   return Math.round(n)-left;
 }
 function costFor(t,mode,extra=0){const base=t.cost/MULT[t.mode];return Math.round(base*MULT[mode]+extra);}
@@ -933,7 +1087,7 @@ const SCR={
    ev('rest',1.9,()=>{a.pose='idle';});drawRings();}},
  smoke1:{dur:1.9,run(s,t,o){const a=A();
    ev('p',0,()=>{a.pose='clap';a.glow=.5;});
-   ev('c',.3,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='cloud');const mk=(x,y,n,r)=>({type:'cloud',x,y,a:0,puffs:Array.from({length:n},()=>({dx:rnd(-r,r),dy:rnd(-r*.6,r*.3),r:rnd(5,9),ph:rnd(0,6),c:['#4a4542','#5a5552','#3e3a39','#6e6865'][ri(0,3)]}))});s.fx.push(mk(T.x,T.y,16,22),mk(a.x,GY-14,10,14));smoke(T.x,T.y,30,{jx:20,jy:10,speed:25});});
+   ev('c',.3,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='cloud');const mk=(x,y,n,r)=>({type:'cloud',x,y,a:0,until:S.t+45,puffs:Array.from({length:n},()=>({dx:rnd(-r,r),dy:rnd(-r*.6,r*.3),r:rnd(5,9),ph:rnd(0,6),c:['#4a4542','#5a5552','#3e3a39','#6e6865'][ri(0,3)]}))});s.fx.push(mk(T.x,T.y,16,22),mk(a.x,GY-14,10,14));smoke(T.x,T.y,30,{jx:20,jy:10,speed:25});});
    for(const f of s.fx)if(f.type==='cloud')f.a=ph(t,.3,1.1);
    a.alpha=lerp(1,.55,ph(t,.4,1.1));
    ev('r',.9,()=>{a.pose='idle';a.glow=0;S.shroud=true;});}},
@@ -948,13 +1102,13 @@ const SCR={
  lung:{dur:2.0,run(s,t,o){const a=A();
    ev('p',0,()=>{a.pose='clap';a.glow=.5;});
    if(inr(t,.25,.95)){const g=G(),T=TP();const ang=Math.atan2(T.y-g.y,T.x-g.x);for(let i=0;i<7;i++){const an=ang+rnd(-.32,.32),v=rnd(110,160);sp({x:g.x+2,y:g.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,drag:1.2,life:rnd(.6,1),pal:PAL.glass,ay:6,s:1});}}
-   ev('h',1.0,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='glass');s.fx.push({type:'glass',x:T.x-20,y:T.y});hitT(resultTxt(o),resultCls(o),2);S.tgt.silenced=8;floater('SILENCED',T.x,T.y-30,'miss');});
+   ev('h',1.0,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='glass');s.fx.push({type:'glass',x:T.x-20,y:T.y,until:S.t+12});hitT(resultTxt(o),resultCls(o),2);S.tgt.silenced=8;floater('SILENCED',T.x,T.y-30,'miss');});
    if(inr(t,1.0,1.6)&&!reduce)S.tgt.kx+=Math.sin(t*60)*.6;
    ev('r',1.1,()=>{a.pose='idle';a.glow=0;});}},
  quick:{dur:2.3,run(s,t,o){const a=A();
    ev('p',0,()=>{a.pose='kneel';a.glow=.6;});
    tCircle(a.x+6,GY+1,18,4,ph(t,.05,.45),'#c2c9d2',t);
-   ev('pool',.45,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='pool');s.fx.push({type:'pool',x:T.x,r:28,grow:0,state:'liquid'});});
+   ev('pool',.45,()=>{const T=TP();s.fx=s.fx.filter(f=>f.type!=='pool');s.fx.push({type:'pool',x:T.x,r:28,grow:0,state:'liquid',until:S.t+60});});
    const f=s.fx.find(f=>f.type==='pool');if(f&&t<1.3)f.grow=eo(ph(t,.45,1.1));
    S.tgt.sink=lerp(0,5,ph(t,.8,1.6));
    ev('st',1.4,()=>{S.tgt.stuck=1;S.tgt.stuckType='metal';const T=TP();floater('RESTRAINED',T.x,T.y-28,'miss');burst(T.x,GY,20,{pal:PAL.silver,add:false,speed:30,ay:60});});
@@ -966,7 +1120,7 @@ const SCR={
    ev('r',.8,()=>{a.pose='idle';a.glow=0;});}},
  friction:{dur:2.2,run(s,t,o){const a=A();
    ev('p',0,()=>{a.pose='snap';a.glow=.7;});
-   ev('sn',.18,()=>{const g=G();burst(g.x,g.y-2,12,{pal:PAL.spark,speed:40,life:.3,ay:0});s.fx=s.fx.filter(f=>f.type!=='slick');s.fx.push({type:'slick',x:(a.x+S.tgt.x)/2+20,r:80,grow:0});});
+   ev('sn',.18,()=>{const g=G();burst(g.x,g.y-2,12,{pal:PAL.spark,speed:40,life:.3,ay:0});s.fx=s.fx.filter(f=>f.type!=='slick');s.fx.push({type:'slick',x:(a.x+S.tgt.x)/2+20,r:80,grow:0,until:S.t+20});});
    const f=s.fx.find(f=>f.type==='slick');if(f&&t<1)f.grow=eo(ph(t,.2,.8));
    if(inr(t,.9,1.5)){S.tgt.kx=-30*eo(ph(t,.9,1.5));if(Math.random()<.5)sp({x:TP().x+12,y:GY-1,vx:30,life:.3,pal:PAL.ice});}
    ev('pr',1.25,()=>{S.tgt.prone=5;const T=TP();floater('PRONE',T.x,T.y-20,'miss');shake(3);});
@@ -986,7 +1140,7 @@ const SCR={
    ev('p',0,()=>{a.pose='snap';a.glow=.8;});
    ev('sn',.2,()=>{const g=G();burst(g.x,g.y-2,12,{pal:PAL.spark,speed:40,life:.3,ay:0});
      const n=o.count||3;const xs=[a.x-26,a.x+26,a.x-14,a.x+40,a.x+14,a.x-38];const tints=['#ff5a7a','#6bd5ff','#b6ff6b','#ffd36b','#c58bff','#ff9a4a'];
-     S.dupes=Array.from({length:n},(_,i)=>({x:xs[i],tint:tints[i],ph:i*1.7,a:0}));});
+     S.dupes=Array.from({length:n},(_,i)=>({x:xs[i],tint:tints[i],ph:i*1.7,a:0}));S.dupesUntil=S.t+60;});
    for(const d of S.dupes){d.a=ph(t,.25,.9);if(inr(t,.25,.9)&&Math.random()<.4)sp({x:d.x+rnd(-5,5),y:GY-rnd(2,30),life:.4,pal:PAL.force,vy:-12});}
    ev('r',1.0,()=>{a.pose='idle';a.glow=0;floater(S.dupes.length+' DUPLICATES',a.x,GY-42,'ce');});}},
  mirageBoom:{dur:2.0,run(s,t,o){const a=A();
@@ -1114,13 +1268,17 @@ let theaterOn=false,stageVisible=true;
 function frame(now){
   let dt=Math.min(.05,(now-last)/1000);last=now;
   if(S.freeze>0){S.freeze-=dt;dt=0;}
+  vesselTick(dt);
   const sdt=dt*(reduce?2.2:1);S.t+=sdt;
   const t=S.t;C=MAIN;C.setTransform(1,0,0,1,0,0);
   let sx=0,sy=0;if(S.shake>0){sx=Math.round(rnd(-S.shake,S.shake));sy=Math.round(rnd(-S.shake,S.shake)*.6);S.shake=Math.max(0,S.shake-dt*22);}
   C.setTransform(1,0,0,1,sx,sy);
   C.drawImage(bg,0,0);
+  if(st.domain.on){C.globalAlpha=.3;C.fillStyle='#4a0610';C.fillRect(0,0,W,GY);C.globalAlpha=1;tCircle(W/2,GY+3,118,9,1,'#e11d2a',t*.25);}
   if(Math.random()<.25)sp({x:rnd(0,W),y:GY,vx:rnd(-4,4),vy:rnd(-22,-8),life:rnd(1,2.2),pal:['#ffcf6a','#ff8a3d','#c74a1a','#5e2414'],s:1,drag:.2,ay:-2});
   S.fx=S.fx.filter(f=>!f.until||S.t<f.until);
+  if(S.shroud&&!S.fx.some(f=>f.type==='cloud')){S.shroud=false;if(!S.script)S.ash.alpha=1;}
+  if(S.dupes.length&&S.dupesUntil&&S.t>S.dupesUntil)S.dupes=[];
   drawFieldUnder(t);
   const T=S.tgt;T.hit=Math.max(0,T.hit-dt);T.kx*=Math.pow(.02,dt);
   if(Math.abs(T.kx)<.3&&!S.script)T.kx=0;
@@ -1180,7 +1338,14 @@ function endScript(interrupt){
   if(S.tgt.prone<=0){S.tgt.x=HOME.tgt;}
   S.script=null;$('#stage-wrap').classList.remove('playing');updateTheater();
 }
-function blackFlash(){S.bf=.45;const e=$('#edge');e.classList.remove('go');void e.offsetWidth;if(!reduce)e.classList.add('go');showBanner('黒閃  BLACK FLASH','natural 20 · critical',true);}
+function blackFlashFx(){S.bf=.45;shake(6);const e=$('#edge');e.classList.remove('go');void e.offsetWidth;if(!reduce)e.classList.add('go');drawBolts();const r=$('#result').closest('.panel');r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');showBanner('黒閃  BLACK FLASH','critical hit',true);}
+function blackFlash(){blackFlashFx();logIt('CRITICAL HIT · natural 20 · 黒閃 Black Flash');}
+function drawBolts(){const svg=$('#bolts');let h='';
+  const edge=pts=>{const p=pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');h+=`<polyline points="${p}" fill="none" stroke="#000" stroke-width="8" vector-effect="non-scaling-stroke"/><polyline points="${p}" fill="none" stroke="#b91c1c" stroke-width="3.5" vector-effect="non-scaling-stroke"/><polyline points="${p}" fill="none" stroke="#ffd6d6" stroke-width="1" vector-effect="non-scaling-stroke"/>`;};
+  const at=(side,u,d)=>side===0?[u,d]:side===1?[100-d,u]:side===2?[u,100-d]:[d,u];
+  for(let side=0;side<4;side++){for(let k=0;k<2;k++){const pts=[];for(let i=0;i<=12;i++)pts.push(at(side,i/12*100,rnd(0,4)+k*2.5));edge(pts);}
+    for(let b=0;b<3;b++){const u=rnd(8,92),len=rnd(8,20),pts=[];for(let i=0;i<=5;i++)pts.push(at(side,u+rnd(-3,3),i/5*len));edge(pts);}}
+  svg.innerHTML=h;svg.classList.remove('go');void svg.offsetWidth;if(!reduce)svg.classList.add('go');}
 let banT=0;
 function showBanner(n,sub,big){const b=$('#banner');$('#bn').textContent=n;$('#bs').textContent=sub||'';b.classList.toggle('big',!!big);b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),1800);}
 function updateTheater(){theaterOn=!!S.script&&!stageVisible;$('#theater').classList.toggle('on',theaterOn);}
@@ -1192,26 +1357,30 @@ if('IntersectionObserver'in window){new IntersectionObserver(es=>{stageVisible=e
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);}
 function logIt(text){const d=new Date();st.log.unshift({t:`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,x:text});st.log=st.log.slice(0,80);renderLog();save();}
 function renderLog(){$('#log').innerHTML=st.log.length?st.log.map(l=>`<div><time>${l.t}</time><span>${esc(l.x)}</span></div>`).join(''):'<div style="display:block;color:var(--muted)">No rolls yet.</div>';}
+let lastDmg=null;
 function showResult(title,meta,lines,crit){
+  const dl=/check|saving throw|initiative|death|recharge/i.test(meta+' '+title)?null:lines.find(l=>typeof l[1]==='number'&&l[1]>0&&!/attack|save|spikes|regained|drained|hp|d6|d20|heat|ac now|duplicates|harvest|recoil|cost/i.test(l[0]));
+  if(dl)lastDmg={title,v:dl[1]};
   $('#result').innerHTML=`<div class="rm">${esc(meta)}</div><div class="rt${crit?' crit':''}">${esc(title)}</div>`+lines.map(l=>`<div class="line"><span>${esc(l[0])}${l[2]?`<div class="dice">${esc(l[2])}</div>`:''}</span><b>${esc(l[1])}</b></div>`).join('');
 }
 
 function renderVitals(){
   const hpPct=st.hp/st.hpMax*100;
   $('#vitals').innerHTML=`
-   <div class="vital hp"><div class="lbl">Hit Points</div><div class="val">${st.hp}<span style="font-size:14px;color:var(--muted)">/${st.hpMax}</span></div><div class="sm">${st.temp?`+${st.temp} temp`:'no temp HP'} · ${Math.round(hpPct)}%</div></div>
+   <div class="vital hp"><div class="lbl">Hit Points</div><div class="val">${st.hp}<span style="font-size:14px;color:var(--muted)">/${st.hpMax}</span></div><div class="sm">${st.temp?`+${st.temp} temp`:'no temp HP'} · ${Math.round(hpPct)}%</div>${hpBar()}<div class="vq"><button data-hpq="-1" aria-label="Lose 1 HP">−1</button><button data-hpq="-5" aria-label="Lose 5 HP">−5</button><button data-hpq="5" aria-label="Gain 5 HP">+5</button><button data-hpq="full">Heal</button></div></div>
    <div class="vital"><div class="lbl">Armor Class</div><div class="val">${acTotal()}</div><div class="sm">Init +10 · Speed ${st.buffs.dance?'60':'30'} ft</div></div>
-   <div class="vital dc"><div class="lbl">CE Save DC</div><div class="val">${DC()}</div><div class="sm">${st.vow?'Binding vow active':'8 + 5 + 7 + 3'}</div></div>
+   <div class="vital dc"><div class="lbl">CE Save DC</div><div class="val">${DC()}</div><div class="sm">${dcNote()}</div></div>
    <div class="vital atk"><div class="lbl">CE Attack</div><div class="val">${sgn(ATK())}</div><div class="sm">Prof +5 · PP 22</div></div>`;
 }
 function renderCE(){
   const tot=ceTotal(),mx=ceMaxTotal();
-  let h=`<div class="ce-total"><span class="big" id="ce-big">${fmt(tot)}</span><span class="of">of ${fmt(mx)} CE</span></div><div class="ce-stack">`;
+  vesselSet(tot,mx);
+  let h=`<div class="ce-stack">`;
   for(const r of RES)h+=`<i style="width:${mx?resAvail(r)/mx*100:0}%;background:${r.col}" title="${esc(r.name)}"></i>`;
   h+='</div>';
-  for(const r of RES){const locked=r.glove&&!st.glove;const m=resMax(r);
+  for(const r of RES){const locked=resLocked(r);const m=resMax(r);
     h+=`<div class="res${locked?' locked':''}"><span class="rn"><i class="sw" style="background:${r.col}"></i>${esc(r.name)}${locked?' · unequipped':''}${r.rest?'':' <span class="badge red">no rest</span>'}</span><span class="rv">${fmt(resAvail(r))} / ${fmt(m)}</span><div class="bar"><i style="width:${m?resAvail(r)/m*100:0}%;background-color:${r.col}"></i></div></div>`;}
-  h+=`<div class="ce-ctrl"><input type="number" id="ce-amt" placeholder="amount" aria-label="CE amount" min="0"><button class="xbtn" data-ce="spend">Spend</button><button class="xbtn" data-ce="gain">Restore</button><button class="xbtn ok" data-ce="rest">Long rest</button></div>`;
+  h+=`<div class="ce-ctrl"><input type="number" id="ce-amt" placeholder="amount" aria-label="CE amount" min="0"><button class="xbtn" data-ce="spend">Spend</button><button class="xbtn" data-ce="gain">Restore</button><button class="xbtn ok" data-ce="rest">Long rest</button></div><div class="ce-ctrl"><span style="font-size:11px;color:var(--muted)">Quick</span><button class="xbtn" data-ceq="-100">−100</button><button class="xbtn" data-ceq="-1000">−1,000</button><button class="xbtn" data-ceq="1000">+1,000</button><button class="xbtn" data-ceq="5000">+5,000</button></div>`;
   if(st.after)h+=`<div class="flag">Follow Through: next ritual costs 25% less</div>`;
   if(st.vow)h+=`<div class="flag" style="color:var(--crimson);border-color:rgba(214,54,62,.5)">Vow: ${fmt(VOW_COST)} CE bound to the Knight</div>`;
   $('#ce-body').innerHTML=h;
@@ -1220,11 +1389,15 @@ function renderCE(){
 function renderTech(){
   const f=st.filter;
   const groups=[['all','All'],['lapse','Lapse & Extended'],['field','Field'],['body','Body'],['ult','Ultimate & Support']];
-  $('#filters').innerHTML=groups.map(([k,n])=>`<button data-filter="${k}" aria-pressed="${f===k}">${n}</button>`).join('');
-  $('#tech-cards').innerHTML=TECH.filter(t=>f==='all'||t.grp===f).map(t=>{
+  if(!$('#f-act')){$('#filters').innerHTML=groups.map(([k,n])=>`<button data-filter="${k}" aria-pressed="false">${n}</button>`).join('')+`<span class="fsep" aria-hidden="true"></span><label>Action <select id="f-act"><option value="all">Any</option><option value="circle">Full turn</option><option value="clap">Action</option><option value="snap">Bonus · reaction</option></select></label><label>Cost ≤ <input type="range" id="f-cost" min="50" max="1050" step="25" aria-label="Maximum CE cost"> <span class="num" id="f-cost-v"></span></label><label><input type="checkbox" id="f-aff"> Affordable now</label>`;}
+  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===f));
+  $('#f-act').value=st.fact;$('#f-cost').value=st.fcost;$('#f-cost-v').textContent=st.fcost>=1050?'any':fmt(st.fcost)+' CE';$('#f-aff').checked=st.faff;
+  const ceNow=ceTotal();
+  const list=TECH.filter(t=>(f==='all'||t.grp===f)&&(st.fact==='all'||t.mode===st.fact)&&(st.fcost>=1050||finalCost(costFor(t,t.mode))<=st.fcost)&&(!st.faff||finalCost(costFor(t,'circle'))<=ceNow));
+  $('#tech-cards').innerHTML=(list.length?'':'<p class="intro">No techniques match these filters.</p>')+list.map(t=>{
     const extras=techExtras(t);
     const casts=['circle','clap','snap'].map(m=>{const c=finalCost(costFor(t,m,extraCost(t)));return `<button class="cast${m===t.mode?' def':''}" data-cast="${t.id}" data-mode="${m}"><span class="k">${RIT[m].k}</span><span class="e">${RIT[m].e}</span><span class="c">${fmt(c)} CE</span></button>`;}).join('');
-    return `<article class="card" id="card-${t.id}"><div class="strip"><h4>${esc(t.name)}</h4><span class="cat">${esc(t.cat)}</span></div><div class="seal" aria-hidden="true">${t.jp}</div>
+    return `<article class="card" id="card-${t.id}"><div class="strip"><h4>${esc(t.name)}</h4><span class="cat">${esc(t.cat)}<span class="emp">領域 empowered</span></span></div><div class="seal" aria-hidden="true">${t.jp}</div>
       <div class="meta"><span>${esc(t.range)}</span><span class="s">${esc(t.roll)}${/save|DC/i.test(t.roll)&&!/DC/.test(t.roll)?' · DC '+DC():''}${/Attack/i.test(t.roll)?' '+sgn(ATK()):''}</span><span class="d">${esc(t.dmg)}</span></div>
       <p>${esc(t.text)}</p>${t.more?`<details><summary>More</summary>${esc(t.more)}</details>`:''}
       ${extras?`<div class="extras">${extras}</div>`:''}<div class="spacer"></div><div class="go">${casts}</div></article>`;}).join('');
@@ -1305,28 +1478,6 @@ function renderKnight(){
       <div class="act"><div><b>Soul Swap</b> <span class="t">Reaction · swap places, +5 AC vs that hit${v?' · unlimited':''}${st.glove?'':' · needs the glove'}</span></div><button class="xbtn hot" data-kact="swap" ${(k.hp>0||v)&&st.glove?'':'disabled'}>Use</button></div>
       ${v?`<div class="act"><div><b>Spectral Resonance</b> <span class="t">Action · synchronized blades: Ash gains Spectral Siphon for one strike, the Knight may use Total Soul Death free</span></div><button class="xbtn hot" data-kact="res">Use</button></div>`:''}
     </div>
-  </div>
-  <div class="panel vow${v?' on':''}">
-    <div class="ph"><h3>Binding Vow</h3><span class="tag">縛り</span></div>
-    <div class="pb">
-      <div class="stamp" aria-hidden="true">VOW ACTIVE</div>
-      <div style="font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:4px">The Alchemist's Shadow</div>
-      <p style="font-size:13px;color:var(--paper2);margin:0 0 10px;max-width:46ch">Bind the Spectral Edge Knight to your shadow so it stays manifested without a ritual.</p>
-      <label class="switch"><input type="checkbox" id="vow-toggle" ${v?'checked':''}> ${v?'Vow sworn':'Swear the vow'}</label>
-      <div class="field"><label>The cost</label></div>
-      <ul class="fx"><li>Permanently sacrifice <b>${fmt(VOW_COST)} CE</b> (20% of maximum) from the innate reserve to sustain the Knight.</li></ul>
-      <div class="field"><label>The benefit</label></div>
-      <ul class="fx">
-        <li>Knight AC 22; Soul Swap has no daily limit.</li>
-        <li>Shared Lifeline: split damage 50/50 between you and the Knight.</li>
-        <li>Sovereign Siphon: Harvest converts 75% of damage.</li>
-        <li>Alchemical Feedback: +2 CE DC on your next turn when the Knight gains temp HP.</li>
-        <li>Your CE DC rises to <b>28</b> and CE attack to <b>+21</b> (with the glove).</li>
-        <li>New action: Spectral Resonance.</li>
-      </ul>
-      ${v?`<div class="hprow" style="margin-top:10px"><label class="switch"><input type="checkbox" id="lifeline" ${lifeline?'checked':''}> Shared Lifeline on Ash's damage</label></div>
-           <div class="hprow"><label class="switch"><input type="checkbox" id="feedback" ${k.feedback?'checked':''}> Alchemical Feedback (+2 DC this turn)</label></div>`:''}
-    </div>
   </div>`;
   drawPortraits();
 }
@@ -1334,11 +1485,16 @@ let lifeline=false;
 function renderStats(){
   $('#abil').innerHTML=Object.keys(ABIL).map(k=>`<button class="ab" data-check="${k}"><div class="l">${k.toUpperCase()}</div><div class="m">${sgn(mod(ABIL[k]))}</div><span class="s">${ABIL[k]}</span></button>`).join('');
   $('#saves').innerHTML=SAVES.map(([k,v,p])=>`<button class="row" data-save="${k}" data-v="${v}"><span class="dot${p?' on':''}"></span><span>${ABN[k]}</span><span class="v">${sgn(v)}</span></button>`).join('');
-  $('#skills').innerHTML=SKILLS.map(([n,a,v,p])=>`<button class="row" data-skill="${esc(n)}" data-v="${v}"><span class="dot${p?' on':''}"></span><span>${esc(n)} <span class="a">${a}</span></span><span class="v">${sgn(v)}</span></button>`).join('');
+  $('#skills').innerHTML=SKILLS.map(([n,a,v,p])=>{const lv=st.skp[n]??p;const val=v+(lv-p)*5;return `<div class="row2"><button class="pipb" data-pip="${esc(n)}" title="Proficiency: click to cycle" aria-label="${esc(n)}: ${['not proficient','proficient','expertise'][lv]}"><i class="${lv>=1?'on':''}"></i><i class="${lv>=2?'on x':''}"></i></button><button class="rb" data-skill="${esc(n)}" data-v="${val}"><span>${esc(n)} <span class="a">${a}</span></span><span class="v">${sgn(val)}</span></button></div>`;}).join('');
   $('#passives').innerHTML=`<div><b>22</b>Passive Perception</div><div><b>12</b>Passive Insight</div><div><b>25</b>Passive Investigation</div>`;
-  $('#hp-panel').innerHTML=`<div class="hpbar"><i style="width:${st.hp/st.hpMax*100}%"></i></div>
+  const atks=[['Initiative','+10','Alert feat included','data-init="1"'],['Unarmed Strike',sgn(mod(ABIL.str)+PROF),'melee · 5 bludgeoning','data-atk="unarmed"'],['Flicker Flame',sgn(ATK()),'3d8+1 fire · snap '+fmt(finalCost(30))+' CE','data-cast="flicker" data-mode="snap"']];
+  if(st.buffs.dance)atks.push(['Pyro Dance kick',sgn(ATK()),'+8d8 bludgeoning · 3 recoil','data-x="kick"']);
+  if(st.buffs.fusion&&st.buffs.fusion.form==='weapon')atks.push(['Fused weapon strike',sgn(ATK()),'+16d8 '+st.buffs.fusion.elem,'data-x="fstrike"']);
+  $('#attacks').innerHTML=atks.map(([n,b,d,at])=>`<button class="row" ${at}><span class="dot on"></span><span>${esc(n)} <span class="a">${esc(d)}</span></span><span class="v">${b}</span></button>`).join('');
+  $('#hp-panel').innerHTML=`${hpBar()}<div class="vq" style="max-width:300px"><button data-hpq="-1">−1</button><button data-hpq="-5">−5</button><button data-hpq="5">+5</button><button data-hpq="full">Heal to full</button></div>
     <div class="hprow"><span class="num" style="font-size:18px">${st.hp} / ${st.hpMax}</span><span class="num" style="color:var(--ce)">+${st.temp} temp</span></div>
     <div class="hp-ctrl"><input type="number" id="hp-amt" placeholder="amount" min="0" aria-label="HP amount"><button class="xbtn hot" data-hp="dmg">Damage</button><button class="xbtn ok" data-hp="heal">Heal</button><button class="xbtn" data-hp="temp">Set temp</button></div>
+    <div class="hd" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px"><span>Hit Dice d6 · <b class="num">${13-st.hdUsed}</b>/13</span><span class="pips">${Array.from({length:13},(_,i)=>`<button aria-label="hit die ${i+1}" data-hdp="${i+1}" class="${i<13-st.hdUsed?'on':''}"></button>`).join('')}</span><button class="xbtn" data-hd="spend" ${st.hdUsed>=13?'disabled':''}>Spend 1d6+5</button></div>
     ${st.vow?`<div style="font-size:12px;color:var(--ce2);margin-top:6px">Shared Lifeline ${lifeline?'on: damage is split with the Knight':'off'}</div>`:''}
     <div class="death" style="margin-top:12px"><span>Death saves</span>
       <span>Success <span class="pips">${[1,2,3].map(n=>`<button aria-label="success ${n}" data-ds="s" data-n="${n}" class="${st.ds>=n?'on':''}"></button>`).join('')}</span></span>
@@ -1374,7 +1530,7 @@ function drawBigPortrait(){
 /* ====================================================================
    actions
 ==================================================================== */
-function attack(bonus){const d=d20();const nat=d.r;return{nat,total:nat+bonus,crit:nat===20,miss:nat===1,txt:d20txt(d)};}
+function attack(bonus,label='Attack roll'){const d=d20();const nat=d.r;cornerRoll(label,nat+bonus,nat);return{nat,total:nat+bonus,crit:nat===20,miss:nat===1,txt:d20txt(d)};}
 function castTech(id,mode){
   const t=TMAP[id];const extra=extraCost(t);let cost=finalCost(costFor(t,mode,extra));
   const wasAfter=st.after;
@@ -1431,7 +1587,7 @@ function shikiAct(id,i){
   const tb=d.titan?2:0;let lines=[],o={style:a.style,pal},crit=false;
   let expr=a.dmg;if(d.titan&&expr&&expr!=='0')expr=expr.replace(/(\d+)d/g,(m,n)=>(n*2)+'d');
   if(s.heat&&d.heat&&a.t==='atk'){expr+='+'+(d.heat*2)+'d8';}
-  if(a.t==='atk'){const adv=s.heat&&d.heat>=3?'adv':advMode;const dd=d20(adv);const tot=dd.r+a.hit+tb;crit=dd.r===20;const r=rollExpr(expr,crit);o.dmg=r.total;o.miss=dd.r===1;o.crit=crit;
+  if(a.t==='atk'){const adv=s.heat&&d.heat>=3?'adv':advMode;const dd=d20(adv);const tot=dd.r+a.hit+tb;crit=dd.r===20;cornerRoll(a.n,tot,dd.r);const r=rollExpr(expr,crit);o.dmg=r.total;o.miss=dd.r===1;o.crit=crit;
     lines=[['Attack',tot,d20txt(dd)+' '+sgn(a.hit+tb)],[a.dt,r.total,r.text]];
     if(s.heat&&d.heat){lines.push(['Heat spent',d.heat]);d.heat=0;}
     if(a.drain&&!o.miss){const dr=rollExpr('2d4');const g=restore(dr.total*100);o.gain=g;lines.push(['CE drained to Ash',fmt(g),dr.text+' × 100']);}
@@ -1461,7 +1617,7 @@ function summon(id){
 function knightAct(k){
   const K=st.knight,v=st.vow,dc=DC();
   if(k==='rech'){const r=ri(1,6);if(r>=5)K.rech=true;showResult('Cross-Slash recharge','Spectral Edge Knight',[['d6',r],['Result',r>=5?'recharged':'not yet']]);logIt(`Knight recharge d6 → ${r}`);refresh();return;}
-  if(k==='slash'){const dd=d20();const crit=dd.r===20;const s1=rollExpr('6d8',crit),s2=rollExpr('4d10',crit);const tot=s1.total+s2.total;const miss=dd.r===1;
+  if(k==='slash'){const dd=d20();const crit=dd.r===20;const s1=rollExpr('6d8',crit),s2=rollExpr('4d10',crit);cornerRoll('Spectral Siphon',dd.r+14,dd.r);const tot=s1.total+s2.total;const miss=dd.r===1;
     const h=miss?0:Math.floor(tot*(v?.75:.5));let where='';
     if(!miss){if(K.hp<K.max){K.hp=Math.min(K.max,K.hp+s2.total);K.temp+=h;where='Knight';}else{st.temp+=h;where='Ash (Ghost-Fire Shield)';}st.after=true;if(v)K.feedback=true;}
     if(crit)blackFlash();showBanner('Spectral Siphon','Spectral Edge Knight');play('kslash',{dmg:tot,miss,crit,thp:h});
@@ -1477,10 +1633,98 @@ function knightSummon(hp,mode){const base=hp*70;const cost=finalCost(mode==='cir
   S.comp.kind=null;st.stageComp=null;showBanner('Spectral Edge Knight',`${mode==='circle'?'Full Circle':'Clap'} · ${fmt(cost)} CE`,true);play('summon',{kind:'knight',pal:'ghost',mode,label:hp+' HP'});
   setTimeout(()=>{if(S.comp.kind==='knight')S.comp.kind=null;},2700);
   logIt(`Knight summoned (${hp} HP) for ${fmt(cost)} CE`);refresh();}
-function rollPlain(label,bonus,meta){const dd=d20();const tot=dd.r+bonus;if(dd.r===20)blackFlash();showResult(label,meta,[[label,tot,d20txt(dd)+' '+sgn(bonus)]],dd.r===20);logIt(`${label}: ${tot}${dd.r===20?' (nat 20)':dd.r===1?' (nat 1)':''}`);
+function rollPlain(label,bonus,meta){const dd=d20();const tot=dd.r+bonus;cornerRoll(label,tot,dd.r);if(dd.r===20)blackFlash();showResult(label,meta,[[label,tot,d20txt(dd)+' '+sgn(bonus)]],dd.r===20);logIt(`${label}: ${tot}${dd.r===20?' (nat 20)':dd.r===1?' (nat 1)':''}`);
   const a=S.ash;floater(String(tot),a.x,GY-42,dd.r===20?'crit':dd.r===1?'miss':'ce');}
 
-function refresh(){renderVitals();renderCE();renderTech();renderShiki();renderKnight();renderStats();renderGlove();save();
+/* ---- v2 helpers: vessel, corner tray, hp, vows, domain, inventory ---- */
+const V={L:0,T:0,v:0,A:3,t:0,init:false,shown:0,tot:0,last:0};
+const wB=$('#w-back'),wFl=$('#w-flame'),wFr=$('#w-front'),ceBig=$('#ce-big');
+function vesselSet(tot,mx){const f=mx?tot/mx:0;V.tot=tot;$('#ce-of').textContent='of '+fmt(mx)+' CE';
+  if(!V.init){V.L=V.T=f;V.shown=tot;V.init=true;V.last=tot;ceBig.textContent=fmt(tot);return;}
+  const d=tot-V.last;V.last=tot;V.T=f;if(d){V.A=Math.min(18,V.A+4+Math.abs(d)/(mx||1)*260);V.v+=(d<0?-1:1)*.15;vesselParticles(d);}}
+function vesselParticles(d){if(reduce)return;const box=$('#vessel-p');const n=clamp(Math.round(5+Math.abs(d)/300),5,24);const surf=(1-clamp(V.T,0,1))*100;
+  for(let i=0;i<n;i++){const el=document.createElement('i');el.className='vp '+(d<0?'e':'i');el.style.left=rnd(3,97)+'%';el.style.top=clamp(surf*.9+5,6,94)+'%';el.style.setProperty('--dx',rnd(-26,26)+'px');el.style.animationDelay=rnd(0,.4)+'s';box.appendChild(el);setTimeout(()=>el.remove(),1800);}}
+function wavePath(y0,amp,ph,sp){let d='M0 150 L0 '+y0.toFixed(1);for(let x=0;x<=400;x+=10){const y=y0+amp*Math.sin(x*.028+V.t*2.2*sp+ph)+amp*.45*Math.sin(x*.07-V.t*3.1*sp+ph*2);d+=' L'+x+' '+y.toFixed(1);}return d+' L400 150 Z';}
+function flamePath(y0,amp){let d='M0 150';for(let x=0;x<=400;x+=5){const base=y0+amp*Math.sin(x*.028+V.t*2.2)+amp*.45*Math.sin(x*.07-V.t*3.1);const tg=Math.max(0,Math.sin(x*.19+V.t*6.5)*Math.sin(x*.043-V.t*2.1+1.3));d+=' L'+x+' '+(base-3-tg*(9+amp*.9)).toFixed(1);}return d+' L400 150 Z';}
+function vesselTick(dt){if(!V.init)return;V.t+=dt;V.v+=(V.T-V.L)*38*dt;V.v*=Math.pow(.02,dt);V.L+=V.v*dt;V.A=lerp(V.A,2.6,1-Math.pow(.3,dt));
+  V.shown=lerp(V.shown,V.tot,1-Math.pow(.002,dt));if(Math.abs(V.shown-V.tot)<1)V.shown=V.tot;ceBig.textContent=fmt(V.shown);
+  const amp=reduce?Math.min(V.A,1.5):V.A;const y0=144-134*clamp(V.L,0,1);
+  wB.setAttribute('d',wavePath(y0+3,amp*.8,2.1,.8));wFl.setAttribute('d',flamePath(y0,amp));wFr.setAttribute('d',wavePath(y0+2,amp,0,1));}
+function cornerRoll(label,total,nat){const d=$('#d20'),n=$('#d20-n');$('#ct-label').textContent=label;
+  $('#ct-sub').textContent=nat!=null?`nat ${nat}${advMode!=='norm'?' · '+(advMode==='adv'?'advantage':'disadvantage'):''}${nat===20?' · critical':nat===1?' · fumble':''}`:'damage · dice';
+  d.classList.remove('roll','crit','fum');void d.offsetWidth;d.classList.add('roll');if(nat===20)d.classList.add('crit');if(nat===1)d.classList.add('fum');
+  n.style.fontSize=String(total).length>3?'12px':'';clearInterval(cornerRoll.iv);if(reduce){n.textContent=total;return;}
+  let k=0;cornerRoll.iv=setInterval(()=>{n.textContent=ri(1,20);if(++k>9){clearInterval(cornerRoll.iv);n.textContent=total;}},50);}
+function hpBar(){const p=clamp(st.hp/st.hpMax,0,1)*100,tw=clamp(st.temp/st.hpMax,0,1)*100;return `<div class="hpbar" title="${st.temp} temporary HP"><i style="width:${p}%"></i>${st.temp?`<i class="tmp" style="width:${tw}%"></i>`:''}</div>`;}
+function dcNote(){const p=['8','5','7'];if(st.glove)p.push('3');if(st.vow)p.push('5 vow');if(st.knight.feedback)p.push('2 feedback');if(st.vows.reveal)p.push('2 reveal');if(st.vows.custom&&+st.custom.dc)p.push(st.custom.dc+' vow');if(st.domain.on&&+st.domain.bonus)p.push(st.domain.bonus+' domain');return p.join(' + ');}
+const SEAL_SVG=$('#btn-domain svg').outerHTML;
+function renderVows(){const k=st.knight,v=st.vow,cv=st.custom,d=st.domain;
+  $('#vows-list').innerHTML=`  <div class="panel vow${v?' on':''}">
+    <div class="ph"><h3>Binding Vow</h3><span class="tag">縛り</span></div>
+    <div class="pb">
+      <div class="stamp" aria-hidden="true">VOW ACTIVE</div>
+      <div style="font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:4px">The Alchemist's Shadow</div>
+      <p style="font-size:13px;color:var(--paper2);margin:0 0 10px;max-width:46ch">Bind the Spectral Edge Knight to your shadow so it stays manifested without a ritual.</p>
+      <label class="switch"><input type="checkbox" id="vow-toggle" ${v?'checked':''}> ${v?'Vow sworn':'Swear the vow'}</label>
+      <div class="field"><label>The cost</label></div>
+      <ul class="fx"><li>Permanently sacrifice <b>${fmt(VOW_COST)} CE</b> (20% of maximum) from the innate reserve to sustain the Knight.</li></ul>
+      <div class="field"><label>The benefit</label></div>
+      <ul class="fx">
+        <li>Knight AC 22; Soul Swap has no daily limit.</li>
+        <li>Shared Lifeline: split damage 50/50 between you and the Knight.</li>
+        <li>Sovereign Siphon: Harvest converts 75% of damage.</li>
+        <li>Alchemical Feedback: +2 CE DC on your next turn when the Knight gains temp HP.</li>
+        <li>Your CE DC rises to <b>28</b> and CE attack to <b>+21</b> (with the glove).</li>
+        <li>New action: Spectral Resonance.</li>
+      </ul>
+      ${v?`<div class="hprow" style="margin-top:10px"><label class="switch"><input type="checkbox" id="lifeline" ${lifeline?'checked':''}> Shared Lifeline on Ash's damage</label></div>
+           <div class="hprow"><label class="switch"><input type="checkbox" id="feedback" ${k.feedback?'checked':''}> Alchemical Feedback (+2 DC this turn)</label></div>`:''}
+    </div>
+  </div>
+  <div class="panel vow${st.vows.reveal?' on':''}">
+    <div class="ph"><h3>Binding Vow</h3><span class="tag">縛り</span></div>
+    <div class="pb"><div class="stamp" aria-hidden="true">VOW ACTIVE</div>
+      <div class="vt">Revealing One's Hand</div>
+      <p class="vd">Explain how your technique works to the target before you use it. Giving the enemy information strengthens the technique.</p>
+      <label class="switch"><input type="checkbox" data-vow="reveal" ${st.vows.reveal?'checked':''}> ${st.vows.reveal?'Vow active':'Activate'}</label>
+      <ul class="fx"><li>+2 CE save DC and +2 CE attack while active.</li><li>Switch it off once the explained technique resolves.</li></ul>
+    </div>
+  </div>
+  <div class="panel vow${st.vows.custom?' on':''}">
+    <div class="ph"><h3>Binding Vow</h3><span class="tag">custom</span></div>
+    <div class="pb"><div class="stamp" aria-hidden="true">VOW ACTIVE</div>
+      <input class="inp" data-cv="name" value="${esc(cv.name)}" aria-label="Vow name" style="font-family:var(--display);font-size:18px">
+      <div class="field"><label for="cv-text">Terms: what you give up and what you gain</label><textarea id="cv-text" data-cv="text" style="min-height:70px">${esc(cv.text)}</textarea></div>
+      <div class="dm-grid"><label>DC bonus<input type="number" data-cv="dc" value="${+cv.dc||0}"></label><label>Attack bonus<input type="number" data-cv="atk" value="${+cv.atk||0}"></label><label>AC bonus<input type="number" data-cv="ac" value="${+cv.ac||0}"></label></div>
+      <div style="margin-top:12px"><label class="switch"><input type="checkbox" data-vow="custom" ${st.vows.custom?'checked':''}> ${st.vows.custom?'Vow sworn':'Swear the vow'}</label></div>
+    </div>
+  </div>`;
+  $('#domain-panel').innerHTML=`<div class="panel"><div class="ph"><h3>Domain Expansion</h3><span class="tag">領域展開</span></div><div class="pb">
+    <div class="dom-head">${SEAL_SVG}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not expanded'}</div></div></div>
+    <div class="field"><label for="dm-name">Domain name</label><input id="dm-name" class="inp" data-dm="name" value="${esc(d.name)}" placeholder="Name your domain"></div>
+    <div class="field"><label for="dm-eff">Sure-hit effect and rules</label><textarea id="dm-eff" data-dm="effect" placeholder="What the domain does to everyone inside it">${esc(d.effect)}</textarea></div>
+    <div class="dm-grid"><label>Duration (rounds)<input type="number" min="1" data-dm="max" value="${d.max}"></label><label>CE cost<input type="number" min="0" step="100" data-dm="cost" value="${d.cost}"></label><label>DC &amp; attack bonus<input type="number" min="0" data-dm="bonus" value="${d.bonus}"></label></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="xbtn hot" data-domain="1">${d.on?'Collapse domain':'Expand domain'}</button></div>
+    <p class="vd" style="margin-top:12px">While the domain is up, the sheet switches to Domain mode, technique and shikigami cards are marked empowered, the stage becomes the barrier, and a round counter tracks the duration. Your notes do not define Ash's domain yet, so fill in its name, effect and numbers here.</p>
+  </div></div>`;}
+function renderDomainHud(){const d=st.domain;$('#domain-hud').hidden=!d.on;$('#dh-name').textContent=d.name||'Domain Expansion';$('#dh-round').textContent=`Round ${d.round} / ${d.max}`;
+  $('#btn-domain').setAttribute('aria-pressed',!!d.on);$('#domain-sub').textContent=d.on?`領域展開 · round ${d.round} of ${d.max}`:'領域展開 · inactive';}
+function domainToggle(src){const d=st.domain;if(d.on){domainEnd('Domain collapsed');return;}
+  const c=+d.cost||0;if(c>0&&!spend(c))return;
+  const r=(src||$('#btn-domain')).getBoundingClientRect(),w=$('#domain-wash');w.style.setProperty('--dx',(r.left+r.width/2)+'px');w.style.setProperty('--dy',(r.top+r.height/2)+'px');
+  d.on=true;d.round=1;document.body.classList.add('domain');
+  showBanner('領域展開',(d.name||'Domain Expansion')+` · ${d.max} rounds`,true);flash('#e11d2a',.6);shake(5);
+  logIt(`Domain Expansion: ${d.name||'unnamed domain'}${c?` (${fmt(c)} CE)`:''}`);refresh();}
+function domainEnd(msg){st.domain.on=false;st.domain.round=0;document.body.classList.remove('domain');logIt(msg);toast(msg);refresh();}
+function renderInv(){
+  $('#inv-panel').innerHTML=`<div class="ph"><h3>Cursed Tools &amp; Inventory</h3><span class="tag">equip to use</span></div><div class="pb">${st.inv.map((it,i)=>`<div class="inv-row"><label class="switch"><input type="checkbox" data-ieq="${i}" ${it.eq?'checked':''} aria-label="Equip ${esc(it.n)}"></label><div><b>${esc(it.n)}</b>${it.id==='glove'?' <span class="badge red">Special Grade</span>':''}<div class="t">${esc(it.note||'')}${it.eq?'':' · not equipped'}</div></div>${it.fixed?'<span></span>':`<button class="xbtn" data-irm="${i}" aria-label="Remove ${esc(it.n)}">Remove</button>`}</div>`).join('')}
+    <div class="inv-add"><input id="inv-n" class="inp" placeholder="Item name" aria-label="New item name"><input id="inv-note" class="inp" placeholder="Notes" aria-label="New item notes"><button class="xbtn hot" data-iadd="1">Add item</button></div>
+    <p class="vd" style="margin-top:10px">Unequipping the glove or a philosopher's stone locks its CE reserve.</p></div>`;
+  $('#cur-panel').innerHTML=`<div class="ph"><h3>Currency</h3><span class="tag">wallet</span></div><div class="pb">${[['yen','Yen'],['gp','Gold pieces']].map(([k,n])=>`<div class="cur-row"><span>${n}</span><b class="num">${k==='yen'?'¥'+fmt(st.money[k]):fmt(st.money[k])+' gp'}</b><input type="number" min="0" class="inp" data-mamt="${k}" aria-label="${n} amount" placeholder="amount"><button class="xbtn ok" data-madd="${k}">Add</button><button class="xbtn" data-msub="${k}">Spend</button></div>`).join('')}</div>`;}
+const GRADE_JP={'Special Grade':'特級','Semi-Special Grade':'準特級','Grade 1':'一級','Semi-Grade 1':'準一級','Grade 2':'二級'};
+function renderGrade(){$('#grade-seal').innerHTML=`<div class="gs"><span>呪術師<big>${GRADE_JP[st.grade]||'—'}</big>${esc(st.grade)}</span></div><div><div class="vt">Ash</div><div class="vd" style="margin:2px 0 0">Jujutsu sorcerer · alchemist of Pyreholm · ${esc(st.grade)}</div></div>`;}
+
+function refresh(){renderVitals();renderCE();renderTech();renderShiki();renderKnight();renderVows();renderStats();renderGlove();renderInv();renderDomainHud();renderGrade();save();
   S.ash.diamond=st.buffs.carbon&&!S.script?1:S.ash.diamond;
   if(!st.buffs.fusion){if(!S.script){S.ash.weapon=null;S.ash.aura=null;}}
 }
@@ -1490,6 +1734,17 @@ function refresh(){renderVitals();renderCE();renderTech();renderShiki();renderKn
 ==================================================================== */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-check]');if(!b)return;const ds=b.dataset;
+  if(ds.hpq){const q=ds.hpq;if(q==='full'){floater('+'+(st.hpMax-st.hp),S.ash.x,GY-40,'heal');st.hp=st.hpMax;logIt('Ash heals to full');}else{const n=+q;if(n<0){let dmg=-n;const ab=Math.min(st.temp,dmg);st.temp-=ab;st.hp=Math.max(0,st.hp-(dmg-ab));floater(String(n),S.ash.x,GY-40,'dmg');}else{st.hp=Math.min(st.hpMax,st.hp+n);floater('+'+n,S.ash.x,GY-40,'heal');}}refresh();return;}
+  if(ds.hd==='spend'){if(st.hdUsed>=13)return;const r=rollExpr('1d6+5');st.hdUsed++;st.hp=Math.min(st.hpMax,st.hp+r.total);showResult('Hit die','short rest',[['Healing',r.total,r.text]]);logIt(`Spent a hit die: +${r.total} HP`);floater('+'+r.total,S.ash.x,GY-40,'heal');refresh();return;}
+  if(ds.hdp){const n=+ds.hdp;const left=13-st.hdUsed;st.hdUsed=13-(left>=n?n-1:n);refresh();return;}
+  if(ds.ceq){const n=+ds.ceq;if(n<0){if(spend(-n))logIt(`Spent ${fmt(-n)} CE`);}else{const g=restore(n);logIt(`Restored ${fmt(g)} CE`);}refresh();return;}
+  if(ds.pip){const sk=SKILLS.find(x=>x[0]===ds.pip);const cur=st.skp[ds.pip]??sk[3];st.skp[ds.pip]=(cur+1)%3;renderStats();save();return;}
+  if(ds.init){rollPlain('Initiative',10,'initiative');return;}
+  if(ds.atk==='unarmed'){const bn=mod(ABIL.str)+PROF;const a=attack(bn,'Unarmed Strike');const dmg=a.miss?0:1+mod(ABIL.str)+(a.crit?1:0);if(a.crit)blackFlash();play('strike',{dmg,miss:a.miss,crit:a.crit});showResult('Unarmed Strike','melee',[['Attack',a.total,a.txt+' '+sgn(bn)],['Bludgeoning',dmg,'1 + Str']],a.crit);logIt(`Unarmed Strike → ${a.miss?'miss':dmg}`);return;}
+  if(ds.domain){domainToggle(b);return;}
+  if(ds.iadd){const n=$('#inv-n').value.trim();if(!n){toast('Name the item first');return;}st.inv.push({id:'i'+Date.now(),n,note:$('#inv-note').value.trim(),eq:false});logIt('Added '+n+' to inventory');refresh();return;}
+  if(ds.irm){const it=st.inv[+ds.irm];if(it&&!it.fixed){st.inv.splice(+ds.irm,1);logIt('Removed '+it.n);refresh();}return;}
+  if(ds.madd||ds.msub){const k=ds.madd||ds.msub;const n=Math.max(0,+($(`[data-mamt="${k}"]`).value)||0);if(!n)return;if(ds.msub&&n>st.money[k]){toast('Not enough '+(k==='yen'?'yen':'gold'));return;}st.money[k]+=ds.madd?n:-n;logIt(`${ds.madd?'Gained':'Spent'} ${k==='yen'?'¥'+fmt(n):n+' gp'}`);refresh();return;}
   if(ds.tab){$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tabpanel').forEach(p=>p.hidden=p.id!=='tab-'+ds.tab);st.tab=ds.tab;save();return;}
   if(ds.filter){st.filter=ds.filter;renderTech();save();return;}
   if(ds.cast){castTech(ds.cast,ds.mode);return;}
@@ -1497,12 +1752,12 @@ document.addEventListener('click',e=>{
   if(ds.ce){const n=Math.max(0,+($('#ce-amt').value)||0);
     if(ds.ce==='spend'&&n){if(spend(n)){logIt(`Spent ${fmt(n)} CE`);}}
     if(ds.ce==='gain'&&n){const g=restore(n);logIt(`Restored ${fmt(g)} CE`);play('rest',{label:'+'+fmt(g)+' CE'});}
-    if(ds.ce==='rest'){const before=ceTotal();for(const r of RES)if(r.rest)st.ce[r.id]=resMax(r);st.hp=st.hpMax;st.ds=0;st.df=0;for(const id in st.shiki){const d=st.shiki[id];d.rech={};}st.knight.rech=true;const g=ceTotal()-before;logIt(`Long rest: +${fmt(g)} CE, HP full (stones do not refill)`);play('rest',{label:'+'+fmt(g)+' CE'});}
+    if(ds.ce==='rest'){const before=ceTotal();for(const r of RES)if(r.rest)st.ce[r.id]=resMax(r);st.hp=st.hpMax;st.ds=0;st.df=0;for(const id in st.shiki){const d=st.shiki[id];d.rech={};}st.knight.rech=true;st.hdUsed=Math.max(0,st.hdUsed-6);const g=ceTotal()-before;logIt(`Long rest: +${fmt(g)} CE, HP full (stones do not refill)`);play('rest',{label:'+'+fmt(g)+' CE'});}
     refresh();return;}
-  if(ds.adv){advMode=ds.adv;$$('#advseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#adv-tag').textContent=advMode==='norm'?'normal':advMode==='adv'?'advantage':'disadvantage';return;}
+  if(ds.adv){advMode=ds.adv;$$('[data-adv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.adv===advMode));$('#adv-tag').textContent=advMode==='norm'?'normal':advMode==='adv'?'advantage':'disadvantage';return;}
   if(ds.die){const sides=+ds.die,n=clamp(+($('#tray-n').value)||1,1,99),m=+($('#tray-mod').value)||0;
-    if(sides===20&&n===1){const dd=d20();const tot=dd.r+m;if(dd.r===20)blackFlash();showResult('d20','dice tray',[['Total',tot,d20txt(dd)+' '+sgn(m)]],dd.r===20);logIt(`d20${m?sgn(m):''} → ${tot}`);floater(String(tot),S.ash.x,GY-42,dd.r===20?'crit':'ce');}
-    else{const r=rollExpr(`${n}d${sides}${m?(m>0?'+':'')+m:''}`);showResult(`${n}d${sides}${m?sgn(m):''}`,'dice tray',[['Total',r.total,r.text]]);logIt(`${n}d${sides}${m?sgn(m):''} → ${r.total}`);floater(String(r.total),S.ash.x,GY-42,'ce');}
+    if(sides===20&&n===1){const dd=d20();const tot=dd.r+m;cornerRoll('d20',tot,dd.r);if(dd.r===20)blackFlash();showResult('d20','dice tray',[['Total',tot,d20txt(dd)+' '+sgn(m)]],dd.r===20);logIt(`d20${m?sgn(m):''} → ${tot}`);floater(String(tot),S.ash.x,GY-42,dd.r===20?'crit':'ce');}
+    else{const r=rollExpr(`${n}d${sides}${m?(m>0?'+':'')+m:''}`);cornerRoll(`${n}d${sides}`,r.total,null);showResult(`${n}d${sides}${m?sgn(m):''}`,'dice tray',[['Total',r.total,r.text]]);logIt(`${n}d${sides}${m?sgn(m):''} → ${r.total}`);floater(String(r.total),S.ash.x,GY-42,'ce');}
     b.animate?.([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:reduce?1:400});return;}
   if(ds.check){const k=ds.check;rollPlain(ABN[k]+' check',mod(ABIL[k]),'ability check');return;}
   if(ds.save){rollPlain(ABN[ds.save]+' save',+ds.v,'saving throw');return;}
@@ -1532,27 +1787,43 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target,ds=el.dataset;
+  if(el.id==='f-act'){st.fact=el.value;renderTech();save();return;}
+  if(el.id==='f-aff'){st.faff=el.checked;renderTech();save();return;}
+  if(ds.vow){st.vows[ds.vow]=el.checked;const nm=ds.vow==='reveal'?"Revealing One's Hand":(st.custom.name||'Custom vow');if(el.checked){showBanner('縛り  BINDING VOW',nm,true);flash('#b91c1c',.4);}logIt(`${el.checked?'Vow sworn':'Vow released'}: ${nm}`);refresh();return;}
+  if(ds.cv){const k=ds.cv;st.custom[k]=el.type==='number'?(+el.value||0):el.value;if(el.type==='number'||k==='name')refresh();else save();return;}
+  if(ds.dm){const k=ds.dm;st.domain[k]=el.type==='number'?Math.max(0,+el.value||0):el.value;if(k==='max')st.domain.max=Math.max(1,st.domain.max);refresh();return;}
+  if(ds.ieq){const it=st.inv[+ds.ieq];it.eq=el.checked;if(it.id==='glove')st.glove=it.eq;logIt(`${it.eq?'Equipped':'Unequipped'} ${it.n}`);refresh();return;}
   if(el.id==='pyro-shout'){pyroShout=el.checked;return;}
   if(el.id==='oh-extra'){ohExtra=clamp(+el.value||0,0,24);renderTech();return;}
   if(el.id==='vow-toggle'){st.vow=el.checked;if(st.vow){if(st.knight.hp<=0){st.knight.hp=st.knight.max;}for(const r of RES)st.ce[r.id]=Math.min(st.ce[r.id],resMax(r));showBanner('縛り  BINDING VOW','The Alchemist\'s Shadow',true);flash('#d6363e',.5);logIt('Binding Vow sworn: The Alchemist\'s Shadow');}else{st.knight.feedback=false;logIt('Binding Vow released');}refresh();return;}
-  if(el.id==='glove-toggle'){st.glove=el.checked;logIt(st.glove?'Glove equipped':'Glove removed');refresh();return;}
+  if(el.id==='glove-toggle'){st.glove=el.checked;{const gi=st.inv.find(i=>i.id==='glove');if(gi)gi.eq=st.glove;}logIt(st.glove?'Glove equipped':'Glove removed');refresh();return;}
   if(el.id==='lifeline'){lifeline=el.checked;renderStats();return;}
   if(el.id==='feedback'){st.knight.feedback=el.checked;refresh();return;}
   if(el.id==='k-hp'){st.knight.hp=clamp(+el.value||0,0,st.knight.max);refresh();return;}
   if(ds.shpset){const d=st.shiki[ds.shpset];d.hp=clamp(+el.value||0,0,d.max);refresh();return;}
   if(ds.unit){const d=st.shiki[ds.unit];d.units[+ds.i]=Math.max(0,+el.value||0);save();return;}
-  if(el.id==='grade'){st.grade=el.value;save();return;}
+  if(el.id==='grade'){st.grade=el.value;renderGrade();save();return;}
 });
-document.addEventListener('input',e=>{const el=e.target;if(el.dataset.trait){st.traits[el.dataset.trait]=el.value;save();}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.trait){st.traits[el.dataset.trait]=el.value;save();}
+  if(el.id==='f-cost'){st.fcost=+el.value;renderTech();save();}
+  if(el.dataset.cv&&el.type!=='number'){st.custom[el.dataset.cv]=el.value;save();}
+  if(el.dataset.dm&&el.type!=='number'){st.domain[el.dataset.dm]=el.value;save();if(el.dataset.dm==='name')renderDomainHud();}});
+$('#btn-domain').onclick=e=>domainToggle(e.currentTarget);
+$('#dh-next').onclick=()=>{const d=st.domain;d.round++;if(d.round>d.max){domainEnd('Domain duration ended. The barrier collapses.');return;}logIt('Domain round '+d.round);showBanner('領域展開',`round ${d.round} of ${d.max}`);refresh();};
+$('#dh-end').onclick=()=>domainEnd('Domain collapsed');
+$('#btn-bf').onclick=()=>{if(!lastDmg){toast('Roll some damage first, then trigger Black Flash.');return;}const v=lastDmg.v,tot=Math.round(v*2.5),title=lastDmg.title;blackFlashFx();play('strike',{dmg:tot,crit:true});showResult('BLACK FLASH',title+' × 2.5',[['Original damage',v],['Black Flash damage',tot,'2.5 × '+v]],true);lastDmg=null;cornerRoll('Black Flash',tot,null);logIt(`CRITICAL · 黒閃 Black Flash on ${title}: ${v} → ${tot}`);};
+let DLNS=null;try{(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).then(n=>{DLNS=n;},()=>{});}catch(err){}
+$('#modal-dl').onclick=async()=>{const data=$('#modal-text').value;
+  if(DLNS){try{await DLNS.save({filename:'ash-character.json',data});toast('Saved ash-character.json');}catch(err){toast(err&&err.code==='declined'?'Download cancelled':err&&err.code==='rate_limited'?'A save prompt is already open':'Download is not available here. Use Copy.');}return;}
+  if(window.claude){toast('Download is not available here. Use Copy.');return;}
+  try{const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ash-character.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast('Downloaded ash-character.json');}catch(err){toast('Download blocked. Use Copy.');}};
 
-$('#btn-tgt').onclick=()=>{Object.assign(S.tgt,{x:HOME.tgt,kx:0,hit:0,burn:0,sink:0,prone:0,stuck:0,silenced:0,haunted:0});toast('Target reset');};
-$('#btn-clear').onclick=()=>{S.fx=[];S.dupes=[];S.shroud=false;S.ash.alpha=1;S.parts=[];renderTech();toast('Field cleared');};
 $('#btn-clearlog').onclick=()=>{st.log=[];renderLog();save();};
 $('#btn-motion').onclick=()=>{reduce=!reduce;st.reduce=reduce;document.body.classList.toggle('reduce',reduce);$('#btn-motion').setAttribute('aria-pressed',reduce);save();};
 $('#btn-reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.armed){st=defaults();b.dataset.armed='';b.textContent='Reset sheet';S.fx=[];S.dupes=[];boot();toast('Sheet reset to the original values');}else{b.dataset.armed='1';b.textContent='Click again to reset';setTimeout(()=>{b.dataset.armed='';b.textContent='Reset sheet';},3000);}};
 function openModal(mode){const m=$('#modal');m.hidden=false;$('#modal-title').textContent=mode==='export'?'Export character':'Import character';
-  $('#modal-help').textContent=mode==='export'?'Copy this JSON and keep it somewhere safe. Import it later to restore HP, CE, shikigami, vow and notes.':'Paste exported JSON below or choose a .json file, then press Load.';
-  $('#modal-text').value=mode==='export'?JSON.stringify(st,null,1):'';$('#modal-load').hidden=mode==='export';$('#modal-file').hidden=mode==='export';$('#modal-copy').hidden=mode!=='export';}
+  $('#modal-help').textContent=mode==='export'?'Your full character as JSON: HP, CE, shikigami, vows, domain, inventory and notes. Download saves it as ash-character.json, or use Copy.':'Paste exported JSON below or choose a .json file, then press Load.';
+  $('#modal-text').value=mode==='export'?JSON.stringify(st,null,1):'';$('#modal-load').hidden=mode==='export';$('#modal-file').hidden=mode==='export';$('#modal-copy').hidden=mode!=='export';$('#modal-dl').hidden=mode!=='export';}
 $('#btn-export').onclick=()=>openModal('export');$('#btn-import').onclick=()=>openModal('import');
 $('#modal-close').onclick=()=>$('#modal').hidden=true;
 $('#modal-copy').onclick=()=>{const ta=$('#modal-text');navigator.clipboard?.writeText(ta.value).then(()=>toast('Copied'),()=>{ta.select();toast('Select all and copy');})??(ta.select(),toast('Select all and copy'));};
@@ -1566,6 +1837,7 @@ $('#tray').innerHTML=[4,6,8,10,12,20,100].map(d=>`<button class="die" data-die="
 function boot(){
   reduce=!!st.reduce||(!!window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorageHas());
   document.body.classList.toggle('reduce',reduce);$('#btn-motion').setAttribute('aria-pressed',reduce);
+  document.body.classList.toggle('domain',!!st.domain.on);{const gi=st.inv.find(i=>i.id==='glove');if(gi)gi.eq=st.glove;}
   $('#grade').value=st.grade;
   for(const el of $$('[data-trait]'))el.value=st.traits[el.dataset.trait]||'';
   const tab=st.tab||'tech';$$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$$('.tabpanel').forEach(p=>p.hidden=p.id!=='tab-'+tab);
