@@ -223,6 +223,74 @@ details.rule table { margin-top: 6px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(56px + env(safe-area-inset-bottom, 0px)); background: var(--parch); color: #1d150b; font-weight: 700; padding: 7px 14px; border-radius: 3px; z-index: 50; max-width: calc(100% - 32px); box-shadow: 0 6px 16px #000a; }
 #app.pv .dmonly { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .tok { transition: none; } }
+
+/* ---------- living world ---------- */
+.tool.clock { font-family: var(--serif); font-size: 13px; min-width: 0; }
+select.tool { padding: 5px 6px; }
+.flow { animation: flow 3.2s linear infinite; }
+.flow.slow { animation-duration: 5.5s; }
+@keyframes flow { to { stroke-dashoffset: -52; } }
+.smoke { transform-box: fill-box; transform-origin: center; animation: smoke 4.2s ease-out infinite; opacity: 0; }
+@keyframes smoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .5; } 100% { transform: translate(-7px, -30px) scale(2.4); opacity: 0; } }
+.lamp { transform-box: fill-box; transform-origin: center top; animation: sway 3.4s ease-in-out infinite alternate; }
+@keyframes sway { 0% { transform: translateX(-1px); opacity: .7; } 100% { transform: translateX(1.2px); opacity: 1; } }
+.mote { animation: mote 12s ease-in-out infinite alternate; }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: .2; } 50% { opacity: .8; } 100% { transform: translate(18px, -14px); opacity: .25; } }
+.npc { transition: transform 1.4s ease-in-out; }
+.npc.asleep { opacity: .55; }
+#wx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#wx::before, #wx::after { content: ""; position: absolute; inset: -60px; opacity: 0; }
+#wx.wx-rain::before, #wx.wx-storm::before { opacity: .35; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(210, 220, 230, .55) 14px 15px, transparent 15px 31px); animation: rain .45s linear infinite; }
+#wx.wx-storm::before { opacity: .5; animation-duration: .3s; }
+#wx.wx-storm::after { background: #f5f0e0; animation: flash 9s infinite; }
+#wx.wx-fog::before { opacity: .55; background: radial-gradient(ellipse at 30% 40%, rgba(225, 218, 205, .7), transparent 60%), radial-gradient(ellipse at 75% 65%, rgba(225, 218, 205, .6), transparent 55%); animation: haze 30s ease-in-out infinite alternate; }
+#wx.wx-overcast::before { opacity: .18; background: #6f7479; }
+@keyframes rain { to { transform: translate(-8px, 31px); } }
+@keyframes flash { 0%, 91%, 93.5%, 100% { opacity: 0; } 92% { opacity: .35; } 93% { opacity: .05; } }
+@keyframes haze { to { transform: translateX(40px); } }
+#prompt { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(60px + env(safe-area-inset-bottom, 0px)); z-index: 45; width: min(380px, calc(100% - 32px));
+  background: linear-gradient(180deg, #c9a565, #b08a4c); color: #22180c; border: 1px solid #6b4f22; border-radius: 3px; box-shadow: 0 3px 0 #4a3615, 0 10px 24px rgba(0,0,0,.5); padding: 9px 12px; }
+#prompt .ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--serif); }
+#prompt .ph button { background: none; border: 1px solid #6b4f22; border-radius: 2px; cursor: pointer; color: #22180c; padding: 0 6px; }
+#prompt ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 4px; }
+#app.pv ~ #prompt { display: none !important; }
+.clockface { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border: 1px solid var(--leather); background: #26221f; padding: 10px 12px; }
+.clockface b { font-family: var(--serif); font-size: 24px; font-weight: 400; }
+.clockface span { color: var(--brass-hi); }
+.clocks { display: grid; gap: 8px; }
+.fclock { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: start; border: 1px solid var(--leather); background: #26221f; padding: 8px; }
+.fclock path:hover { filter: brightness(1.25); }
+.st-open { color: #9fc07f; } .st-closing { color: var(--brass-hi); } .st-closed { color: var(--crimson-hi); }
+.tag.st-open { color: #9fc07f; } .tag.st-closing { color: var(--brass-hi); } .tag.st-closed { color: var(--crimson-hi); }
+.live { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.live .mood { font-family: var(--serif); font-style: italic; color: var(--brass-hi); margin-right: 4px; }
+#board { position: fixed; inset: 0; z-index: 42; background: rgba(10, 9, 8, .82); display: grid; place-items: center; padding: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.boardwrap { width: min(1100px, 100%); max-height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #6b4a2e; border: 10px solid #3a2a1c; outline: 1px solid var(--brass); box-shadow: 0 16px 40px #000; }
+.boardwrap header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: #3a2a1c; }
+.boardwrap h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 20px; flex: 1; }
+#boardTabs { display: flex; gap: 4px; flex-wrap: wrap; }
+#boardTabs button { background: #2a1f15; border: 1px solid #5a4330; color: var(--parch); border-radius: 2px; padding: 3px 9px; cursor: pointer; font-size: 12.5px; }
+#boardTabs button[aria-pressed="true"] { background: var(--brass); color: #1d150b; }
+#boardNotes { overflow-y: auto; padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; align-content: start;
+  background: radial-gradient(circle at 20% 30%, #8a6440 0 1px, transparent 2px) 0 0 / 9px 9px, radial-gradient(circle at 70% 60%, #5e4128 0 1px, transparent 2px) 0 0 / 13px 13px, #7a5636; }
+.note { margin: 0; }
+article.note { position: relative; background: #efe5cf; color: #2b1d12; padding: 16px 14px 12px; box-shadow: 0 4px 8px rgba(0,0,0,.45); font-size: 13px; }
+article.note.bounty { background: #f2e3c2; } article.note.rumor { background: #e6dccb; } article.note.news { background: #efe9dc; }
+article.note small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #7a6446; }
+article.note h4 { font-family: var(--serif); font-size: 16px; font-weight: 700; margin: 4px 0; }
+article.note p { margin: 4px 0; }
+article.note .reward { font-weight: 700; color: #7a2223; }
+article.note .tack { position: absolute; top: 6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0d79e, #8a6a32); box-shadow: 0 2px 2px #0008; }
+article.note.locked, article.note.hidden-post { opacity: .55; }
+article.note.done { opacity: .75; }
+article.note .stamp { position: absolute; right: 10px; top: 28px; transform: rotate(-12deg); border: 2px solid #9e2a2b; color: #9e2a2b; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 1px 6px; font-size: 12px; }
+article.note .dmctl { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; border-top: 1px dashed #b9a98a; padding-top: 6px; }
+article.note .dmctl button { font-size: 11px; background: #fff8e8; border: 1px solid #b9a98a; border-radius: 2px; cursor: pointer; padding: 1px 6px; color: #2b1d12; }
+article.note .lk { font-size: 11px; color: #7a2223; width: 100%; }
+.empty { color: var(--parch); }
+#boardAdd { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; background: #3a2a1c; }
+#boardAdd input { flex: 1; min-width: 110px; }
+@media (prefers-reduced-motion: reduce) { .flow, .smoke, .lamp, .mote, #wx::before, #wx::after { animation: none !important; } .npc { transition: none; } }
 </style>
 </head>
 <body>
@@ -246,12 +314,25 @@ details.rule table { margin-top: 6px; }
       <button class="tool" type="button" id="gridBtn" aria-pressed="true">Grid <kbd>G</kbd></button>
       <button class="tool" type="button" id="artBtn">Scene art</button>
       <button class="tool dmonly" type="button" id="binderBtn" aria-pressed="true">Binder <kbd>B</kbd></button>
+      <div class="group dmonly" role="group" aria-label="In-world time">
+        <button class="tool clock" type="button" id="clockBtn" title="Open the World tab"></button>
+        <button class="tool" type="button" id="hourBtn" title="Advance one hour (T)">+1 h <kbd>T</kbd></button>
+        <button class="tool" type="button" id="restBtn" title="Long rest: 8 hours">Rest</button>
+        <select id="wxSel" class="tool" aria-label="Weather"><option value="clear">Clear</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="fog">Fog</option></select>
+      </div>
+      <button class="tool" type="button" id="boardBtn">Town board</button>
+      <div class="group dmonly" role="group" aria-label="World state">
+        <button class="tool" type="button" id="saveWorldBtn" title="Download everything as a .json file">Save world</button>
+        <button class="tool" type="button" id="loadWorldBtn" title="Load a saved world or a campaign state.json">Load world</button>
+      </div>
+      <input type="file" id="loadWorldFile" accept=".json,application/json" hidden>
       <button class="tool pvbtn" type="button" id="pvBtn" aria-pressed="false">Player view <kbd>P</kbd></button>
     </div>
   </header>
   <div id="main">
     <section id="stage" aria-label="Map table">
       <div id="vp"><div id="world"></div></div>
+      <div id="wx" aria-hidden="true"></div>
       <div id="plate"><b id="plateName"></b><span id="plateTurn"></span></div>
       <div id="legend"></div>
       <div id="hint"></div>
@@ -260,6 +341,7 @@ details.rule table { margin-top: 6px; }
     <aside id="binder" class="dmonly" aria-label="GM binder">
       <div id="ftabs" role="tablist">
         <button type="button" role="tab" data-tab="notes">Notes</button>
+        <button type="button" role="tab" data-tab="world">World</button>
         <button type="button" role="tab" data-tab="combat">Combat</button>
         <button type="button" role="tab" data-tab="tokens">Tokens</button>
         <button type="button" role="tab" data-tab="party">Party</button>
@@ -268,6 +350,7 @@ details.rule table { margin-top: 6px; }
         <button type="button" role="tab" data-tab="dice">Dice &amp; Log</button>
       </div>
       <div class="page" id="p-notes" role="tabpanel"></div>
+      <div class="page" id="p-world" role="tabpanel" hidden></div>
       <div class="page" id="p-combat" role="tabpanel" hidden></div>
       <div class="page" id="p-tokens" role="tabpanel" hidden></div>
       <div class="page" id="p-party" role="tabpanel" hidden></div>
@@ -289,6 +372,18 @@ details.rule table { margin-top: 6px; }
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div id="prompt" class="dmonly" role="status" hidden></div>
+<div id="board" hidden>
+  <div class="boardwrap" role="dialog" aria-labelledby="boardTitle">
+    <header><h2 id="boardTitle">Town board</h2><nav id="boardTabs"></nav><button class="btn" type="button" id="boardClose">Close</button></header>
+    <div id="boardNotes"></div>
+    <form id="boardAdd" class="dmonly">
+      <select id="bType" aria-label="Kind"><option value="bounty">Bounty</option><option value="news">News</option><option value="rumor">Rumor</option></select>
+      <input type="text" id="bTitle" placeholder="Title" aria-label="Title"><input type="text" id="bBody" placeholder="Text" aria-label="Text"><input type="text" id="bReward" placeholder="Reward" aria-label="Reward"><input type="text" id="bBy" placeholder="Posted by" aria-label="Posted by">
+      <button class="btn go" type="submit">Pin to board</button>
+    </form>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -822,27 +917,69 @@ function scaleBar(x, y, segs, segW, labels, unit) {
 }
 
 /* ---------- town ---------- */
+/* ---------- town (15 km city) ---------- */
+// The whole sheet is 15 km wide: 1400 px / 15 km. The walled core is drawn 5% smaller
+// than the original district map, which leaves a farmland band out to the city limits.
+const K = 0.95, PXKM = 1400 / 15;
+const CITY_T = `translate(700 470) scale(${K}) translate(-700 -470)`;
+const WALL = [[240, 55], [440, 25], [700, 12], [960, 28], [1140, 75], [1230, 200], [1260, 400], [1240, 620], [1190, 800], [1010, 910], [700, 940], [390, 910], [210, 800], [120, 620], [100, 400], [115, 200]];
+const cityPt = (x, y) => [700 + (x - 700) * K, 470 + (y - 470) * K];
+function inPoly(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+let _outskirts = null;
+function outskirts(m) {
+  if (_outskirts) return _outskirts;
+  const wall = WALL.map(([x, y]) => cityPt(x, y));
+  let seed = 21; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let s = '<g pointer-events="none">';
+  // roads from the gates to the city limits
+  const gates = [[700, 22, 700, 30], [1244, 471, 1372, 471], [700, 934, 700, 952], [106, 471, 28, 471]];
+  s += '<g filter="url(#ink)">';
+  for (const [gx, gy, ex, ey] of gates) { const [x, y] = cityPt(gx, gy); s += `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#5a4330" stroke-width="9"/><line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#e6d9bc" stroke-width="5.5"/>`; }
+  s += "</g>";
+  // field patches
+  for (let i = 0; i < 260; i++) {
+    const x = 30 + r() * 1340, y = 30 + r() * 920;
+    if (inPoly(x, y, wall)) continue;
+    const w = 18 + r() * 34, h = 12 + r() * 24, rot = (r() * 40 - 20).toFixed(1), tone = ["#cdbf96", "#c4b98c", "#d3c49b", "#bfb489"][i % 4];
+    if (inPoly(x + w, y + h, wall) || inPoly(x + w, y, wall) || inPoly(x, y + h, wall)) continue;
+    s += `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${tone}" stroke="#7a6446" stroke-width=".5"/>${i % 3 ? `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="url(#hatch)" opacity=".35"/>` : ""}</g>`;
+  }
+  // small hamlets by the gates
+  for (const [gx, gy, ex, ey] of gates) {
+    const [x0, y0] = cityPt(gx, gy);
+    for (let k = 0; k < 7; k++) { const t = 0.3 + r() * 0.6, x = x0 + (ex - x0) * t + (r() * 26 - 13), y = y0 + (ey - y0) * t + (r() * 26 - 13); if (!inPoly(x, y, wall)) s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="5" height="4" fill="#6b5236"/>`; }
+  }
+  s += `<rect x="24" y="24" width="1352" height="932" rx="28" fill="none" stroke="#5a4330" stroke-width="1.6" stroke-dasharray="10 7" opacity=".7"/>
+    <text x="700" y="44" text-anchor="middle" font-size="11" letter-spacing="5" fill="#5a4330" opacity=".85">CITY LIMITS</text>
+    <g font-size="12" font-style="italic" fill="#6b5236" opacity=".6" letter-spacing="3" text-anchor="middle">
+      <text x="72" y="250" transform="rotate(-90 72 250)">Outer Farmlands</text><text x="1340" y="700" transform="rotate(90 1340 700)">Outer Farmlands</text>
+      <text x="330" y="955">Outer Farmlands</text><text x="560" y="955">Outer Farmlands</text></g></g>`;
+  return (_outskirts = s);
+}
 function renderTown(m) {
   const fog = fogOf(m), pv = S.pv;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" font-family="Georgia, 'Times New Roman', serif">${defs("town")}
-  ${SHAPES.map(([id, el]) => "").join("")}
+  <radialGradient id="lampglow"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset=".45" stop-color="#f3b45a" stop-opacity=".35"/><stop offset="1" stop-color="#f3b45a" stop-opacity="0"/></radialGradient>
   <rect width="${m.width}" height="${m.height}" fill="#ddcfae"/>
   <rect width="${m.width}" height="${m.height}" filter="url(#mottle)"/>
   <rect width="${m.width}" height="${m.height}" filter="url(#paper)"/>
   <rect x="10" y="10" width="${m.width - 20}" height="${m.height - 20}" fill="none" stroke="#3b2a1c" stroke-width="2"/>
   <rect x="16" y="16" width="${m.width - 32}" height="${m.height - 32}" fill="none" stroke="#3b2a1c" stroke-width=".7"/>
+  ${outskirts(m)}
+  <g id="cityG" transform="${CITY_T}">
   <g filter="url(#ink)">
-    <polygon points="240,55 440,25 700,12 960,28 1140,75 1230,200 1260,400 1240,620 1190,800 1010,910 700,940 390,910 210,800 120,620 100,400 115,200" fill="#d4c39f" stroke="#3b2a1c" stroke-width="9"/>
-    <polygon points="240,55 440,25 700,12 960,28 1140,75 1230,200 1260,400 1240,620 1190,800 1010,910 700,940 390,910 210,800 120,620 100,400 115,200" fill="none" stroke="#e3d6b8" stroke-width="4" stroke-dasharray="7 9"/>
-    <path d="M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298" fill="none" stroke="#3b2a1c" stroke-width="27"/>
-    <path d="M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298" fill="none" stroke="#8fa9b2" stroke-width="23"/>
-    <path d="M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298" fill="none" stroke="url(#ripple)" stroke-width="21"/>
+    <polygon points="${WALL.join(" ")}" fill="#d4c39f" stroke="#3b2a1c" stroke-width="9"/>
+    <polygon points="${WALL.join(" ")}" fill="none" stroke="#e3d6b8" stroke-width="4" stroke-dasharray="7 9"/>
+    <path d="${RIVER}" fill="none" stroke="#3b2a1c" stroke-width="27"/>
+    <path d="${RIVER}" fill="none" stroke="#8fa9b2" stroke-width="23"/>
+    <path d="${RIVER}" fill="none" stroke="url(#ripple)" stroke-width="21"/>
     <path d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#3b2a1c" stroke-width="17"/>
     <path d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#8fa9b2" stroke-width="13"/>
-    <g stroke="#5a4330" stroke-width="10" stroke-linecap="round"><line x1="700" y1="305" x2="700" y2="40"/><line x1="700" y1="635" x2="700" y2="930"/><line x1="505" y1="470" x2="115" y2="470"/><line x1="895" y1="470" x2="1250" y2="470"/><line x1="562" y1="332" x2="260" y2="80"/><line x1="838" y1="332" x2="1080" y2="68"/><line x1="562" y1="608" x2="258" y2="860"/><line x1="838" y1="608" x2="1090" y2="870"/></g>
-    <g stroke="#e6d9bc" stroke-width="6.5" stroke-linecap="round"><line x1="700" y1="305" x2="700" y2="40"/><line x1="700" y1="635" x2="700" y2="930"/><line x1="505" y1="470" x2="115" y2="470"/><line x1="895" y1="470" x2="1250" y2="470"/><line x1="562" y1="332" x2="260" y2="80"/><line x1="838" y1="332" x2="1080" y2="68"/><line x1="562" y1="608" x2="258" y2="860"/><line x1="838" y1="608" x2="1090" y2="870"/></g>
+    <g stroke="#5a4330" stroke-width="10" stroke-linecap="round">${SPOKES}</g>
+    <g stroke="#e6d9bc" stroke-width="6.5" stroke-linecap="round">${SPOKES}</g>
     <ellipse cx="700" cy="470" rx="340" ry="290" fill="none" stroke="#5a4330" stroke-width="9"/><ellipse cx="700" cy="470" rx="340" ry="290" fill="none" stroke="#e6d9bc" stroke-width="5.5"/>
   </g>
+  <g pointer-events="none"><path class="flow" d="${RIVER}" fill="none" stroke="#f1f6f4" stroke-width="1.4" stroke-dasharray="2 24" opacity=".55" transform="translate(0 -5)"/><path class="flow slow" d="${RIVER}" fill="none" stroke="#f1f6f4" stroke-width="1.2" stroke-dasharray="3 31" opacity=".45" transform="translate(0 6)"/><path class="flow" d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#f1f6f4" stroke-width="1" stroke-dasharray="2 18" opacity=".5"/></g>
   <text x="250" y="398" font-size="11" font-style="italic" fill="#2f4a56" letter-spacing="3" transform="rotate(-7,250,398)">Embervein River</text>`;
   s += '<g filter="url(#ink)">';
   for (const [id, el] of SHAPES) {
@@ -855,37 +992,36 @@ function renderTown(m) {
       ${el.replace(/^<(\w+)/, `<$1 fill="url(#hatch)" opacity=".25" pointer-events="none"`)}</g>`;
   }
   s += "</g>";
-  // gates
-  s += `<g fill="#5a4330" stroke="#3b2a1c" stroke-width="1.2" filter="url(#ink)"><rect x="684" y="12" width="32" height="20"/><rect x="1232" y="458" width="24" height="26"/><rect x="684" y="924" width="32" height="20"/><rect x="94" y="458" width="24" height="26"/></g>
-  <g font-size="9" fill="#3b2a1c" text-anchor="middle" letter-spacing="1.6" font-style="italic"><text x="700" y="50">North Gate</text><text x="700" y="916">South Gate</text><text x="1243" y="502">East Gate</text><text x="107" y="502">Port Gate</text></g>`;
-  // labels
+  s += `<g fill="#5a4330" stroke="#3b2a1c" stroke-width="1.2" filter="url(#ink)"><rect x="684" y="12" width="32" height="20"/><rect x="1232" y="458" width="24" height="26"/><rect x="684" y="924" width="32" height="20"/><rect x="94" y="458" width="24" height="26"/></g>`;
   for (const [id, , [lx, ly]] of SHAPES) {
     const d = DIST[id];
     if (pv && (d.dm || fog[id])) continue;
     s += `<g pointer-events="none" text-anchor="middle"><text x="${lx}" y="${ly + 14}" font-size="12.5" font-weight="700" fill="#2b1d12" letter-spacing="1.6" stroke="#e3d6b8" stroke-width="3" paint-order="stroke">${esc(d.name.toUpperCase())}</text>
       <text x="${lx}" y="${ly + 27}" font-size="9.5" font-style="italic" fill="#4a3624" stroke="#e3d6b8" stroke-width="2.5" paint-order="stroke">${esc(d.sub.split(" · ")[0])}</text></g>`;
   }
-  // fog shroud
   for (const [id, el] of SHAPES) {
     const d = DIST[id];
     if (!fog[id] || (pv && d.dm)) continue;
     s += `<g data-district="${id}" class="hot" opacity="${pv ? 1 : 0.62}" filter="url(#shroud)">${el.replace(/^<(\w+)/, `<$1 fill="#2a221c" stroke="#2a221c" stroke-width="${pv ? 8 : 2}"`)}</g>`;
   }
-  // landmark pins
   for (const [id, , [lx, ly]] of SHAPES) {
     const d = DIST[id];
     if (pv && (d.dm || fog[id])) continue;
     const [glyph, enamel] = LANDMARK[id] || ["star", "#3a3a44"];
     s += pinSvg({ x: lx, y: ly - 2, glyph, enamel, attrs: `data-district="${id}"`, dm: d.dm });
   }
-  if (!pv) for (const p of m.npcPins || []) s += pinSvg({ x: p.x, y: p.y, num: p.tag, enamel: "#5a3a2a", label: p.label, attrs: `data-district="${p.district}"`, scale: 0.8, dm: true });
   s += customPins(m);
+  s += `</g>
+  <rect id="tintR" width="${m.width}" height="${m.height}" fill="#000" opacity="0" style="mix-blend-mode:multiply" pointer-events="none"/>
+  <g transform="${CITY_T}"><g id="ambL" pointer-events="none"></g><g id="moodL" pointer-events="none"></g><g id="gateL" pointer-events="none"></g><g id="npcL"></g><g id="tokL">${renderTokens(m)}</g><g id="ovL"></g></g>`;
   s += compass(1300, 862, 46);
-  s += scaleBar(50, 940, 4, 40, ["0", "", "0.25", "", "0.5"].slice(0, 5), "kilometres");
+  s += scaleBar(1000, 942, 4, PXKM / 2, ["0", "0.5", "1", "1.5", "2 km"], "city 15 km across");
   s += `<g transform="translate(40,30)" pointer-events="none"><path d="M0 8 h250 l-10 18 l10 18 h-250 l10 -18 z" fill="#e8dcc0" stroke="#3b2a1c" stroke-width="1.2" filter="url(#ink)"/><text x="125" y="32" text-anchor="middle" font-size="18" letter-spacing="4" fill="#2b1d12">PYROHELM</text></g>`;
-  s += `<g id="tokL">${renderTokens(m)}</g><g id="ovL"></g></svg>`;
-  return s;
+  return s + "</svg>";
 }
+const RIVER = "M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298";
+const SPOKES = '<line x1="700" y1="305" x2="700" y2="40"/><line x1="700" y1="635" x2="700" y2="930"/><line x1="505" y1="470" x2="115" y2="470"/><line x1="895" y1="470" x2="1250" y2="470"/><line x1="562" y1="332" x2="260" y2="80"/><line x1="838" y1="332" x2="1080" y2="68"/><line x1="562" y1="608" x2="258" y2="860"/><line x1="838" y1="608" x2="1090" y2="870"/>';
+
 function customPins(m) {
   let s = "";
   const fog = fogOf(m);
@@ -1020,7 +1156,7 @@ let view = { s: 1, x: 0, y: 0 }, lastMap = null;
 function draw() {
   const m = curMap();
   $("world").innerHTML = m.type === "town" ? renderTown(m) : renderBattle(m);
-  renderLegend(m); renderPlate(); renderHint(); drawOverlay();
+  renderLegend(m); renderPlate(); renderHint(); drawOverlay(); updateLiving();
   if (lastMap !== m.id) { lastMap = m.id; requestAnimationFrame(fit); }
 }
 function apply() { $("world").style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; }
@@ -1031,8 +1167,8 @@ function zoomAt(f, cx, cy) {
   const ns = clamp(view.s * f, 0.15, 6); view.x = cx - (cx - view.x) * ns / view.s; view.y = cy - (cy - view.y) * ns / view.s; view.s = ns; apply();
 }
 function toMap(clientX, clientY) {
-  const svg = $("mapsvg"); const pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
+  const svg = $("mapsvg"), ref = $("cityG") || svg; const pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
+  return pt.matrixTransform(ref.getScreenCTM().inverse());
 }
 
 /* ---------- measure & templates ---------- */
@@ -1054,7 +1190,7 @@ function drawOverlay() {
   if (kind === "ruler") {
     let label;
     if (m.type === "battle") { const sq = Math.max(Math.abs(Math.round(dx / G)), Math.abs(Math.round(dy / G))); label = `${sq * 5} ft · ${sq} sq`; }
-    else { const km = len / 160; label = `${km.toFixed(2)} km · ~${Math.max(1, Math.round(km / 5 * 60))} min walk`; }
+    else { const km = len * K / PXKM; label = `${km.toFixed(2)} km · ~${Math.max(1, Math.round(km / 5 * 60))} min walk`; }
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2b2118" stroke-width="6" stroke-linecap="round" opacity=".35"/>
       <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#b89355" stroke-width="3" stroke-dasharray="10 6" stroke-linecap="round"/>
       <circle cx="${a.x}" cy="${a.y}" r="5" fill="#b89355" stroke="#2b2118"/><circle cx="${b.x}" cy="${b.y}" r="5" fill="#b89355" stroke="#2b2118"/>`;
@@ -1195,6 +1331,8 @@ function handleClick(e) {
     save(); setTool("select"); select({ kind: "pin", id: pin.id }); toast("Pin dropped. Fill in its notes in the binder.");
     return;
   }
+  const nEl = e.target.closest("[data-npc]");
+  if (nEl) return select({ kind: "npc", id: nEl.dataset.npc });
   if (pEl) select({ kind: "pin", id: pEl.dataset.pin });
   else if (mEl) select({ kind: "marker", id: mEl.dataset.marker });
   else if (dEl) select({ kind: "district", id: dEl.dataset.district });
@@ -1203,13 +1341,12 @@ function handleClick(e) {
 
 /* ---------- chrome ---------- */
 function renderPlate() {
-  const m = curMap(), I = S.init;
+  const m = curMap(), I = S.init, w = S.world || { day: 1, hour: 9, weather: "clear" };
   $("plateName").textContent = m.name;
-  if (I.list.length) {
-    const vis = I.list[I.turn];
-    const who = vis && !(S.pv && vis.hidden) ? vis.name : "Hidden";
-    $("plateTurn").textContent = `Round ${I.round} · ${who}'s turn`;
-  } else $("plateTurn").textContent = m.type === "town" ? "Exploring the city" : m.sub.split(" · ")[0];
+  const timeLine = `Day ${w.day} · ${String(w.hour).padStart(2, "0")}:00 ${PERIOD_NAME[periodOf(w.hour)]} · ${WEATHER[w.weather]}`;
+  if (I.list.length) { const c = I.list[I.turn]; $("plateTurn").textContent = `Round ${I.round} · ${c && !(S.pv && c.hidden) ? c.name : "Hidden"}'s turn`; }
+  else $("plateTurn").textContent = timeLine;
+  const ck = $("clockBtn"); if (ck) ck.textContent = timeLine;
 }
 function renderHint() {
   const h = $("hint"), m = curMap();
@@ -1279,6 +1416,7 @@ function creatureCard(c, mkId) {
 }
 function renderNotes() {
   const p = $("p-notes"), m = curMap(), sel = S.sel, fog = fogOf(m);
+  if (sel && sel.kind === "npc") { p.innerHTML = npcNotes(sel.id); return; }
   if (sel && sel.kind === "pin") {
     const pin = (S.pins[m.id] || []).find(x => x.id === sel.id);
     if (pin) {
@@ -1301,7 +1439,7 @@ function renderNotes() {
     if (sel && sel.kind === "district" && DIST[sel.id]) {
       const d = DIST[sel.id], link = d.link && maps().find(x => x.id === d.link);
       p.innerHTML = `<div class="row"><span class="tag" style="color:${esc(d.color)}">District</span>${d.dm ? '<span class="tag dm">Hidden from players</span>' : ""}${fog[sel.id] ? '<span class="tag">Fogged</span>' : ""}</div>
-        <h2>${esc(d.name)}</h2><div class="sub">${esc(d.sub)}</div><p class="desc">${esc(d.desc)}</p>
+        <h2>${esc(d.name)}</h2><div class="sub">${esc(d.sub)}</div>${districtLive(sel.id)}<p class="desc">${esc(d.desc)}</p>
         <div class="row"><button class="btn sm" type="button" data-togglefog="${esc(sel.id)}">${fog[sel.id] ? "Reveal to players" : "Hide from players"}</button>${link ? `<button class="btn sm go" type="button" data-goto="${esc(link.id)}">Open battlemap: ${esc(link.short)}</button>` : ""}</div>
         ${d.hooks?.length ? `<h3>Session hooks</h3>${d.hooks.map(h => `<div class="hook">${esc(h)}</div>`).join("")}` : ""}
         ${d.npcs?.length ? `<h3>Key NPCs</h3>${d.npcs.map(n => `<div class="npc"><i style="background:${esc(n.color)}"></i><div><b>${esc(n.name)}</b><span>${esc(n.note)}</span></div></div>`).join("")}` : ""}
@@ -1517,7 +1655,7 @@ function renderParty() {
     <div class="tw"><table class="party"><thead><tr>${F.map(f => `<th>${f[1]}</th>`).join("")}<th></th></tr></thead><tbody>
     ${S.party.map(pc => `<tr data-pid="${pc.id}">${F.map(([k, , t]) => `<td>${t === "hunger" ? `<select data-k="hunger" aria-label="Hunger">${HUNGER.map((h, i) => `<option value="${i}"${+pc.hunger === i ? " selected" : ""}>${i} ${h}</option>`).join("")}</select>` : `<input type="${t}" data-k="${k}" value="${esc(pc[k] ?? "")}" aria-label="${k}">`}</td>`).join("")}<td><button class="btn sm red" type="button" data-rmpc="${pc.id}" aria-label="Remove">✕</button></td></tr>`).join("")}
     </tbody></table></div>
-    <div class="row"><button class="btn" type="button" data-addpc="1">Add PC</button><button class="btn" type="button" data-hour="1">Advance 1 hour</button><button class="btn" type="button" data-longrest="1">Long rest: clear food Temp HP</button></div>
+    <div class="row"><button class="btn" type="button" data-addpc="1">Add PC</button><button class="btn" type="button" data-hour="1">Advance 1 hour</button><button class="btn" type="button" data-longrest="1">Long rest (+8 h, clears food Temp HP)</button></div>
     <h3>At a glance</h3>
     <div class="dc">${S.party.map(pc => `<b>${esc(pc.name)}</b><span>PP ${pc.pp} · Ins ${pc.ins} · Inv ${pc.inv} · AC ${pc.ac} · DC ${pc.dc} · <span class="hp">HP ${pc.hp}/${pc.max}</span>${pc.tmp ? ` +${pc.tmp} temp (cap ${tmpCap(pc)})` : ""} · Essence ${pc.ess}/${pc.essMax} · ED ${pc.ed}/${pc.edMax}${+pc.hunger ? ` · <span class="warn">${HUNGER[pc.hunger]}</span>` : ""}${pc.fed ? ` · fed ${pc.fed} h` : ` · <span class="warn">no food buffer</span>`}${pc.cond ? " · " + esc(pc.cond) : ""}</span>`).join("")}</div>`;
 }
@@ -1534,8 +1672,8 @@ $("p-party").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.addpc) { S.party.push({ id: uid(), name: "New PC", cls: "", lvl: 1, con: 12, ac: 12, hp: 10, max: 10, tmp: 0, pp: 10, ins: 10, inv: 10, dc: 12, ess: 12, essMax: 12, ed: 1, edMax: 1, hunger: 0, fed: 0, cond: "" }); S.partyExample = false; }
   else if (b.dataset.rmpc) S.party = S.party.filter(x => x.id !== b.dataset.rmpc);
-  else if (b.dataset.hour) { const out = []; S.party.forEach(p => { if (p.fed > 0) { p.fed--; if (!p.fed) out.push(p.name); } }); logEvent("One hour passes."); if (out.length) toast(`${out.join(", ")}: food buffer used up. Hunger can escalate again.`); }
-  else if (b.dataset.longrest) { S.party.forEach(p => p.tmp = 0); logEvent("Long rest: food Temp HP cleared."); toast("Food Temp HP cleared for the party"); }
+  else if (b.dataset.hour) { advanceHours(1); return; }
+  else if (b.dataset.longrest) { longRest(); return; }
   else return;
   save(); renderParty(); renderPurse();
 });
@@ -1702,9 +1840,9 @@ async function exportLog() {
 /* ---------- binder tabs ---------- */
 function showTab() {
   document.querySelectorAll("#ftabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
-  ["notes", "combat", "tokens", "party", "purse", "rules", "dice"].forEach(t => $("p-" + t).hidden = t !== S.tab);
+  ["notes", "world", "combat", "tokens", "party", "purse", "rules", "dice"].forEach(t => $("p-" + t).hidden = t !== S.tab);
 }
-$("ftabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; save(); showTab(); if (S.tab === "notes") renderNotes(); if (S.tab === "tokens") renderTokensTab(); });
+$("ftabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; save(); showTab(); if (S.tab === "notes") renderNotes(); if (S.tab === "tokens") renderTokensTab(); if (S.tab === "world") renderWorld(); });
 
 /* ---------- scene art ---------- */
 function openArt() { const src = artData || DEFAULT_ART; $("artImg").src = src && !src.startsWith("__") ? src : ""; $("artImg").alt = `Scene art: ${curMap().name}`; $("artTitle").textContent = curMap().name; $("art").hidden = false; $("artClose").focus(); }
@@ -1713,11 +1851,431 @@ $("artBtn").addEventListener("click", openArt); $("artClose").addEventListener("
 $("artReset").addEventListener("click", () => { artData = null; try { localStorage.removeItem(KEY + "-art"); } catch (e) {} openArt(); });
 $("artFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { artData = rd.result; try { localStorage.setItem(KEY + "-art", artData); } catch (err) { toast("Shown, but too large to remember after reload."); } openArt(); }; rd.readAsDataURL(f); });
 
+/* =====================================================================
+   LIVING WORLD: clock, weather, NPC routines, shop hours, moods,
+   faction clocks, town board, event prompts, world save/load.
+   ===================================================================== */
+const PERIODS = ["dawn", "morning", "afternoon", "dusk", "night", "midnight"];
+const PERIOD_NAME = { dawn: "Dawn", morning: "Morning", afternoon: "Afternoon", dusk: "Dusk", night: "Night", midnight: "Midnight" };
+const periodOf = h => h < 5 ? "midnight" : h < 8 ? "dawn" : h < 12 ? "morning" : h < 17 ? "afternoon" : h < 20 ? "dusk" : "night";
+const WEATHER = { clear: "Clear", overcast: "Overcast", rain: "Rain", storm: "Storm", fog: "Fog" };
+const hh = h => String(h).padStart(2, "0") + ":00";
+
+/* NPC routines: where each named NPC is in [dawn, morning, afternoon, dusk, night, midnight]. */
+const NPCS = [
+  { id: "dusk", name: "Dusk", tag: "D", face: "#433258", at: "eclipse|guild|guild|eclipse|eclipse|eclipse", act: "Training rangers|Eclipse Veil desk, Charter Hall|Reviewing trial applicants|Briefing night scouts|Running night operations|Asleep" },
+  { id: "clerk", name: "Watchog Clerk", tag: "W", face: "#2f5560", at: "workers|guild|guild|admin|entertainment|workers", act: "Breakfast at home|Registration desk|Registration desk, stamping|Dropping the day's flags at the Filing Halls|Drinking at a music hall|Asleep" },
+  { id: "velour", name: "Purugly Velour", tag: "V", face: "#5e4a2a", at: "noble|admin|admin|workers|noble|noble", act: "Reading reports at home|Third floor, east wing|Processing acquisition files|Walking the Low Quarter in plain clothes|Dinner in the Gilt Row|Asleep" },
+  { id: "sable", name: "Sable", tag: "S", face: "#4c6236", at: "port|market|medical|port|underbelly|port", act: "Loading her barge|Selling herbs, never the same stall twice|Buying from the Mending Ward apothecary|Checking the south dock|Passing messages below the Low Quarter|Asleep on the barge" },
+  { id: "gavel", name: "Gavel", tag: "G", face: "#7a3a1a", at: "forge|forge|forge|entertainment|workers|workers", act: "Lighting the furnace|At the anvil|Finishing commissions|Drinking at the Stage|Home in the Low Quarter|Asleep" },
+  { id: "gardevoir", name: "Dr. Gardevoir", tag: "Gd", face: "#6b3a5a", at: "education|education|education|palace|education|education", act: "Walking the archive|Teaching|Advanced Essence Theory (weekly)|Council at the Genesis Throne|Alone in the restricted archive|Asleep" },
+  { id: "machamp", name: "Cmdr. Machamp", tag: "M", face: "#5a3f28", at: "garrison|garrison|garrison|workers|palace|garrison", act: "Morning drills|Reviewing reports|Garrison business|Inspecting the 'liaison' detachment|Overseeing palace guard|Asleep" },
+  { id: "meridian", name: "Meridian", tag: "Me", face: "#5a3a64", at: "entertainment|market|entertainment|entertainment|entertainment|entertainment", act: "Asleep|Listening to market gossip|Rehearsal|Warming up|Performing the founding satire|Asleep" },
+  { id: "florges", name: "Florges", tag: "F", face: "#2f6a50", at: "medical|medical|medical|medical|medical|medical", act: "Rounds|Treating patients|Cataloguing essence rupture cases|Shift change|Night ward|Asleep in her office" },
+  { id: "slowbro", name: "Head Clergy Slowbro", tag: "Sb", face: "#6a4030", at: "temple|temple|temple|temple|temple|temple", act: "Dawn prayers|Receiving visitors|Tending the First Room door|Evening bells|Reading old texts|Asleep" },
+  { id: "midnight", name: "Midnight", tag: "Mi", face: "#3f2f4f", at: "underbelly|underbelly|underbelly|underbelly|underbelly|underbelly", act: "Asleep|Asleep|Waking up|Opening the tunnels|Running the night market|Settling disputes" },
+  { id: "family", name: "The Family", tag: "⊘", face: "#6b5a2a", at: "workers|workers|workers|workers|workers|workers", act: "Heading to work|At work|At work|Home, quiet|Home, the mother watching the street|Asleep" },
+];
+const SLEEP_ACT = /^Asleep/;
+const PATROL_RING = Array.from({ length: 8 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 4; return [700 + Math.cos(a) * 340, 470 + Math.sin(a) * 290]; });
+const PATROL_NIGHT = ["workers", "entertainment", "market", "port", "workers", "eclipse"];
+
+/* Shops and gates: [name, district, opens, closes]. 0–24 = always open. */
+const SHOPS = [
+  ["Charter Hall", "guild", 7, 22], ["Kecleon Shop (covered arcade)", "market", 7, 20], ["Open Exchange stalls", "market", 6, 19],
+  ["Marill fish stall", "port", 5, 14], ["Dock authority", "port", 4, 23], ["Gavel's forge", "forge", 6, 19],
+  ["Universal School", "education", 8, 17], ["Restricted archive", "education", 9, 16, true], ["Filing Halls", "admin", 9, 17],
+  ["Embassy Row", "diplomatic", 9, 17], ["Temple Row", "temple", 5, 21], ["Mending Ward", "medical", 0, 24],
+  ["Mending Ward apothecary", "medical", 8, 20], ["Theaters and music halls", "entertainment", 16, 2], ["Workers' bathhouse", "workers", 5, 22],
+  ["Eastern Dark Floor arch (guild access)", "dungeon", 6, 22], ["Underbelly night market", "underbelly", 22, 4, true],
+];
+const GATES = [["North Gate", 700, 22, 6, 22], ["East Gate", 1244, 471, 6, 22], ["South Gate", 700, 934, 6, 22], ["Port Gate", 106, 471, 4, 23]];
+function shopStatus(h, open, close) {
+  if (open === 0 && close === 24) return "open";
+  const inside = x => open < close ? (x >= open && x < close) : (x >= open || x < close);
+  if (!inside(h)) return "closed";
+  return inside((h + 1) % 24) ? "open" : "closing";
+}
+const STATUS_TXT = { open: "Open", closing: "Closing soon", closed: "Locked" };
+
+/* District moods: [day, dusk, night, storm]. */
+const MOOD = {
+  palace: ["Courtiers and petitioners", "Flame towers lit", "Torchlit, silent guards", "Shuttered, guards doubled"],
+  guild: ["Bustling with teams", "Teams returning", "Night desk only", "Teams stranded indoors"],
+  education: ["Students between lectures", "Late lectures", "One archive lamp lit", "Halls full of shelterers"],
+  noble: ["Carriages and couriers", "Dinner parties begin", "Private and quiet", "Empty streets, lit windows"],
+  diplomatic: ["Formal visits", "Receptions", "Locked gates, watchful", "Couriers delayed"],
+  market: ["Bustling market", "Stalls packing up", "Shuttered stalls", "Half-empty, awnings flapping"],
+  forge: ["Hammers and furnaces", "Last pours", "Banked fires", "Furnaces roaring, smoke low"],
+  admin: ["Queues at every window", "Clerks leaving", "Locked and dark", "Queues spill indoors"],
+  temple: ["Quiet prayer", "Evening bells", "Candles burning", "Shelterers in the nave"],
+  entertainment: ["Rehearsals and touts", "Crowds gathering", "Shows in full swing", "Packed indoors"],
+  workers: ["Everyone at work", "Crowded homecoming", "Close-knit, watchful", "Flooded lanes"],
+  medical: ["Steady patients", "Shift change", "Night ward", "Injuries coming in"],
+  port: ["Cargo moving", "Last barges in", "Quiet docks, deals in shadow", "Docks closed"],
+  eclipse: ["Narrow lanes, few faces", "Lamps lit deliberately", "Shadow work", "Perfect cover"],
+  garrison: ["Drills in the yard", "Shift change", "Patrols out", "Patrols cut short"],
+  underbelly: ["Sleeping tunnels", "Stirring", "Night market open", "Tunnels flooding"],
+  dungeon: ["Guild teams at the arch", "Teams coming up", "The arch hums", "Water pouring down the steps"],
+};
+const GUARDED = ["workers", "entertainment", "market", "port", "eclipse"];
+
+const DEFAULT_CLOCKS = [
+  { id: "flag", name: "Velour's acquisition flag", seg: 4, fill: 1, note: "When full, Velour reopens the shiny Eevee file and Furfrou signs it." },
+  { id: "susp", name: "Guard suspicion (Ghost types)", seg: 6, fill: 2, note: "When full, the garrison moves on the Entertainment Quarter." },
+  { id: "flame", name: "Palace flame irregularity", seg: 8, fill: 3, note: "When full, something happens in public at Emboar's address." },
+  { id: "cold", name: "Cold beneath the Eastern Floor", seg: 6, fill: 1, note: "When full, the B3F cold breaches B2F and the guild closes the dungeon." },
+  { id: "unrest", name: "Badlands unrest", seg: 8, fill: 2, note: "When full, the Badlands make formal contact with the Diplomatic Enclave." },
+  { id: "policy", name: "Variant registration policy", seg: 4, fill: 1, note: "When full, the secondary ID rule for shinies and variants is announced." },
+];
+/* Town board. unlock: {day}, {clock:[id,n]}, {after: postId}. until: hide once {after: postId} is done. */
+const DEFAULT_POSTS = [
+  { id: "b2scout", type: "bounty", title: "Scouts wanted: Eastern Dark Floor, B2F", body: "Observation only. Report frost patterns and anything that looks wrong. Eclipse Veil desk, Charter Hall.", reward: "120 S", by: "Eclipse Veil" },
+  { id: "returned", type: "news", title: "Rescue team returns one short", body: "A Charter Hall team came back from the Eastern Floor this morning missing a member. The guild asks for patience and privacy.", by: "Charter Hall" },
+  { id: "quill", type: "bounty", title: "Arcane Quill scholarship", body: "Open to students showing unusual psychic attunement. Apply at the Universal School.", reward: "Tuition", by: "Arcane Quill" },
+  { id: "flyer", type: "rumor", title: "Lost-item flyer", body: "A closed circle with a line through it, drawn small in the corner. Nothing else. Third column, near the bottom.", by: "Unsigned" },
+  { id: "prices", type: "news", title: "Northern goods up 15%", body: "Traders on the Frosted Crown routes say something changed up north. Prices follow.", by: "Market crier" },
+  { id: "alert", type: "news", title: "Garrison on elevated alert", body: "For 'dungeon instability monitoring'. Citizens are asked to report unusual cold or sounds.", by: "Garrison" },
+  { id: "forgefire", type: "rumor", title: "The fire that turned blue-green", body: "Three smiths swear the flame changed color before it ran hot. The official report says bad fuel.", unlock: { day: 2 }, by: "Forge Quarter" },
+  { id: "crate", type: "bounty", title: "Courier: one crate, no questions", body: "Port District, south dock. 'Botanical samples.' Warm to the touch. Handle carefully.", reward: "80 S", unlock: { day: 2 }, by: "Dock agent" },
+  { id: "pastoral", type: "rumor", title: "The Pastoral Audience", body: "Twelve front-row seats, one name, again. Nobody has seen who sits in them.", unlock: { day: 3 }, by: "Theater gossip" },
+  { id: "snorunt", type: "news", title: "Snorunt rescued from B2F", body: "A grateful Froslass near the arch thanks the team that brought her child home.", unlock: { after: "b2scout" }, by: "Charter Hall" },
+  { id: "policy", type: "news", title: "Proposed: secondary ID for 'variants'", body: "Shinies, regional forms and Megas may soon need to carry a second registration card.", unlock: { clock: ["policy", 3] }, by: "Filing Halls" },
+  { id: "flames", type: "rumor", title: "The flame towers flickered blue", body: "For a few breaths last night the palace towers burned the wrong color.", unlock: { clock: ["flame", 5] }, by: "Night watch" },
+  { id: "closed", type: "news", title: "Eastern Floor closed below B1F", body: "By guild order, until further notice.", unlock: { clock: ["cold", 4] }, by: "Charter Hall" },
+  { id: "informers", type: "bounty", title: "Reward for information", body: "On unregistered travelers lodging in the Entertainment Quarter.", reward: "100 S", unlock: { clock: ["susp", 4] }, by: "Garrison" },
+];
+
+/* ---------- state ---------- */
+if (!S.world) S.world = { day: 1, hour: 9, weather: "clear" };
+if (!Array.isArray(S.clocks)) S.clocks = JSON.parse(JSON.stringify(DEFAULT_CLOCKS));
+if (!Array.isArray(S.posts)) S.posts = DEFAULT_POSTS.map(p => ({ ...p, shown: true, done: false }));
+if (!Array.isArray(S.prompts)) S.prompts = [];
+const period = () => periodOf(S.world.hour);
+const pIdx = () => PERIODS.indexOf(period());
+const clockVal = id => { const c = S.clocks.find(x => x.id === id); return c ? c.fill : 0; };
+const clockHalf = id => { const c = S.clocks.find(x => x.id === id); return c ? c.fill >= Math.ceil(c.seg / 2) : false; };
+const anchor = id => { const s = SHAPES.find(x => x[0] === id); return s ? s[2] : [700, 470]; };
+function npcState(n, i) {
+  const at = n.at.split("|")[pIdx()], act = n.act.split("|")[pIdx()];
+  const [ax, ay] = anchor(at), a = i * 2.39 + 0.6, r = 30 + (i % 3) * 8;
+  return { at, act, asleep: SLEEP_ACT.test(act), x: ax + Math.cos(a) * r, y: ay + 14 + Math.sin(a) * r * 0.7 };
+}
+function patrols() {
+  const h = S.world.hour, list = [];
+  const [x, y] = PATROL_RING[h % 8];
+  list.push({ id: "patrolA", name: "Ring-road patrol", tag: "P1", x, y, act: "Walking the ring road" });
+  const nightish = ["dusk", "night", "midnight"].includes(period());
+  if (nightish || clockHalf("susp")) {
+    const d = PATROL_NIGHT[h % PATROL_NIGHT.length], [ax, ay] = anchor(d);
+    list.push({ id: "patrolB", name: clockHalf("susp") ? "Heavy patrol" : "Night patrol", tag: "P2", x: ax - 30, y: ay + 34, act: `Sweeping the ${DIST[d].name}`, at: d });
+  } else { const [ax, ay] = anchor("garrison"); list.push({ id: "patrolB", name: "Night patrol", tag: "P2", x: ax + 40, y: ay + 10, act: "Resting at the garrison", at: "garrison" }); }
+  return list;
+}
+function moodFor(id) {
+  const p = period(), w = S.world.weather;
+  if (GUARDED.includes(id) && clockHalf("susp") && ["dusk", "night", "midnight"].includes(p)) return "Heavy guard presence";
+  const m = MOOD[id]; if (!m) return "";
+  if (w === "storm" || w === "rain") return m[3];
+  return p === "dusk" ? m[1] : p === "night" || p === "midnight" ? m[2] : m[0];
+}
+
+/* ---------- living layers (updated without redrawing the map) ---------- */
+function updateLiving() {
+  const m = curMap();
+  renderPlate();
+  const wx = $("wx");
+  wx.className = m.type === "town" ? "wx-" + S.world.weather + (period() === "night" || period() === "midnight" ? " wx-dark" : "") : "";
+  if (m.type !== "town" || !$("ambL")) { renderWorld(); return; }
+  const p = period(), w = S.world.weather, dark = ["dusk", "night", "midnight"].includes(p);
+  const tint = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p];
+  const wet = w === "rain" || w === "storm" || w === "overcast" || w === "fog";
+  const t = $("tintR"); t.setAttribute("fill", wet && !dark ? "#7b8088" : tint[0]); t.setAttribute("opacity", String(Math.max(tint[1], wet ? 0.18 : 0)));
+  // ambient: smoke, lanterns, motes
+  let a = "";
+  const smoke = (x, y, k) => [0, 1, 2].map(i => `<circle class="smoke" cx="${x}" cy="${y}" r="${3 + i}" fill="#6d645a" style="animation-delay:${-(k * 1.3 + i * 1.4)}s"/>`).join("");
+  const forgeOn = S.world.hour >= 6 && S.world.hour < 19;
+  if (forgeOn) a += smoke(943, 512, 0) + smoke(968, 502, 1);
+  if (["dawn", "dusk", "night"].includes(p)) a += smoke(244, 400, 2) + smoke(292, 398, 3) + smoke(324, 400, 4) + smoke(408, 324, 5);
+  if (p === "dawn" || p === "dusk") a += smoke(643, 612, 6);
+  if (dark) {
+    const lamps = [];
+    for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8; lamps.push([700 + Math.cos(an) * 340, 470 + Math.sin(an) * 290]); }
+    [[700, 200], [700, 760], [300, 470], [1080, 470], [430, 240], [960, 220], [430, 700], [960, 720]].forEach(q => lamps.push(q));
+    a += lamps.map(([x, y], i) => `<g class="lamp" style="animation-delay:${-(i % 7) * 0.45}s"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="13" fill="url(#lampglow)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.8" fill="#fff2c8"/></g>`).join("");
+  }
+  if (w === "clear" && !dark) { let sd = 3; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 18; i++) a += `<circle class="mote" cx="${(250 + r() * 900).toFixed(0)}" cy="${(160 + r() * 620).toFixed(0)}" r="${(0.8 + r()).toFixed(1)}" fill="#fff6d8" style="animation-delay:${-(r() * 12).toFixed(1)}s"/>`; }
+  $("ambL").innerHTML = a;
+  // moods
+  const fog = fogOf(m);
+  $("moodL").innerHTML = SHAPES.filter(([id]) => !(S.pv && (DIST[id].dm || fog[id]))).map(([id, , [lx, ly]]) => {
+    const t = moodFor(id); if (!t) return "";
+    const heavy = t === "Heavy guard presence", w2 = t.length * 5.1 + 14;
+    return `<g transform="translate(${lx},${ly + 40})"><rect x="${-w2 / 2}" y="-9" width="${w2}" height="14" rx="2" fill="${heavy ? "#7a2223" : "#efe4cb"}" fill-opacity=".9" stroke="${heavy ? "#4a1414" : "#7a6446"}" stroke-width=".6"/><text y="1.5" text-anchor="middle" font-size="8.6" font-style="italic" fill="${heavy ? "#f3e6c8" : "#3b2a1c"}">${esc(t)}</text></g>`;
+  }).join("");
+  // gates
+  $("gateL").innerHTML = GATES.map(([name, gx, gy, o, c]) => {
+    const st = shopStatus(S.world.hour, o, c), col = st === "open" ? "#4c6236" : st === "closing" ? "#8a6a32" : "#7a2223";
+    const dx = gx < 300 ? 30 : gx > 1100 ? -30 : 0, dy = gy < 100 ? 30 : gy > 800 ? -30 : 0;
+    return `<g transform="translate(${gx + dx},${gy + dy})"><rect x="-27" y="-8" width="54" height="15" rx="2" fill="${col}" stroke="#2b1d12" stroke-width=".8"/><text y="3" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing=".8" fill="#f3e6c8">${STATUS_TXT[st].toUpperCase()}</text></g>`;
+  }).join("");
+  // NPCs: keep elements so moves animate
+  const layer = $("npcL");
+  if (S.pv) { layer.innerHTML = ""; renderWorld(); return; }
+  const all = [...NPCS.map((n, i) => ({ ...n, ...npcState(n, i), kind: "npc" })), ...patrols().map(pt => ({ ...pt, face: "#4a4a52", kind: "patrol" }))];
+  for (const n of all) {
+    let el = layer.querySelector(`[data-npc="${n.id}"]`);
+    if (!el) {
+      el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      el.setAttribute("data-npc", n.id); el.setAttribute("class", "npc hot");
+      el.style.transform = `translate(${n.x}px,${n.y}px)`;
+      layer.appendChild(el);
+    }
+    el.innerHTML = `<circle r="9.5" cy="1.5" fill="#000" opacity=".3" filter="url(#soft)"/><circle r="9" fill="${n.kind === "patrol" ? "url(#iron)" : "url(#brass)"}" stroke="#1a1411" stroke-width=".8"/><circle r="6.6" fill="${n.face}"/><text y="${n.tag.length > 1 ? 2.6 : 3}" text-anchor="middle" font-size="${n.tag.length > 1 ? 6.5 : 8}" font-weight="700" fill="#f3e6c8">${esc(n.tag)}</text>
+      <text x="12" y="3" font-size="8.5" fill="#2b1d12" stroke="#e8dcc0" stroke-width="2.4" paint-order="stroke">${esc(n.name)}${n.asleep ? " · zz" : ""}</text>`;
+    el.classList.toggle("asleep", !!n.asleep);
+    requestAnimationFrame(() => { el.style.transform = `translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px)`; });
+  }
+  renderWorld();
+}
+
+/* ---------- time ---------- */
+function partyDistrict() {
+  const pc = tokensOf(TOWN).find(t => t.side === "pc");
+  if (!pc) return "guild";
+  let best = "guild", bd = 1e9;
+  for (const [id, , [x, y]] of SHAPES) { const d = Math.hypot(pc.x - x, pc.y - y); if (d < bd && !DIST[id].dm) { bd = d; best = id; } }
+  return best;
+}
+function advanceHours(n, why) {
+  const before = { day: S.world.day, period: period() };
+  for (let i = 0; i < n; i++) {
+    S.world.hour++;
+    if (S.world.hour >= 24) { S.world.hour = 0; S.world.day++; }
+    S.party.forEach(p => { if (p.fed > 0) p.fed--; });
+  }
+  const msg = `${why || `${n} hour${n > 1 ? "s" : ""} pass`}. Day ${S.world.day}, ${hh(S.world.hour)} (${PERIOD_NAME[period()]}).`;
+  logEvent(msg);
+  const unlocked = refreshPosts();
+  save(); updateLiving(); renderParty();
+  if (curMap().type === "town" && before.period !== period()) draw();
+  showPrompt(buildPrompts(why === "Long rest"), unlocked);
+}
+function longRest() {
+  S.party.forEach(p => p.tmp = 0);
+  advanceHours(8, "Long rest");
+  renderParty();
+}
+function setWeather(w) { S.world.weather = w; $("wxSel").value = w; logEvent(`Weather turns ${WEATHER[w].toLowerCase()}.`); save(); updateLiving(); showPrompt(buildPrompts(false), []); }
+
+/* ---------- event prompts ---------- */
+function buildPrompts(rest) {
+  const p = period(), w = S.world.weather, d = partyDistrict(), D = DIST[d], out = [];
+  const npcsHere = NPCS.map((n, i) => ({ n, s: npcState(n, i) })).filter(x => x.s.at === d && !x.s.asleep);
+  if (rest) out.push(`While the party rests (${PERIOD_NAME[p].toLowerCase()}): roll 1d6. On a 1, a visitor arrives: ${pick(["a guild runner with a summons", "Sable, quietly, with a message", "a garrison officer asking questions", "a frightened neighbor"])}.`);
+  if (["dusk", "night", "midnight"].includes(p) && GUARDED.includes(d)) out.push(`Patrol check in the ${D.name}: Stealth DC ${12 + Math.floor(clockVal("susp") / 2)} or the party is stopped and questioned. A bad answer ticks Guard Suspicion.`);
+  if (p === "dusk" && clockVal("flag") < 4) out.push("The Watchog clerk heads to the Filing Halls with today's flags. Intercept before Velour's office (Persuasion DC 15), or tick Velour's acquisition flag.");
+  for (const { n, s } of npcsHere.slice(0, 2)) out.push(`${n.name} is here: ${s.act.toLowerCase()}.`);
+  if (w === "rain" || w === "storm") out.push(`${w === "storm" ? "The storm" : "Rain"} drives crowds indoors: advantage on Stealth outside, disadvantage on Perception beyond 30 ft.`);
+  if (w === "fog") out.push("Fog off the Embervein: anyone 60 ft away is heavily obscured. A perfect night for the Underbelly.");
+  if (clockVal("flame") >= 5 && ["night", "midnight"].includes(p)) out.push("The palace flame towers flicker blue-green for a heartbeat. Insight DC 14 to read it as distress, not ritual.");
+  if (clockVal("cold") >= 3) out.push("Frost creeps up the Eastern Floor arch. Anyone near it hears the hum change pitch.");
+  if (clockHalf("susp") && d === "entertainment") out.push("Garrison faces in the crowd. The Ghost types' cover is thinning: one more mistake fills a segment.");
+  if (D.hooks && D.hooks.length) out.push(`Thread in the ${D.name}: ${D.hooks[(S.world.day + S.world.hour) % D.hooks.length]}`);
+  return out.slice(0, 4);
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+let promptT = 0;
+function showPrompt(lines, unlocked) {
+  if (unlocked && unlocked.length) lines = [...lines, `New on the town board: ${unlocked.map(p => p.title).join("; ")}.`];
+  if (!lines.length) return;
+  S.prompts.unshift({ t: Date.now(), day: S.world.day, hour: S.world.hour, lines }); S.prompts = S.prompts.slice(0, 30); save();
+  if (S.tab === "world") renderWorld();
+  const el = $("prompt");
+  el.innerHTML = `<div class="ph"><b>Day ${S.world.day} · ${hh(S.world.hour)} · ${PERIOD_NAME[period()]}</b><button type="button" aria-label="Dismiss" id="promptX">✕</button></div><ul>${lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  el.hidden = false;
+  clearTimeout(promptT); promptT = setTimeout(() => el.hidden = true, 14000);
+}
+
+/* ---------- board ---------- */
+function postUnlocked(p) {
+  const u = p.unlock; if (!u) return true;
+  if (u.day && S.world.day < u.day) return false;
+  if (u.clock && clockVal(u.clock[0]) < u.clock[1]) return false;
+  if (u.after && !S.posts.find(x => x.id === u.after && x.done)) return false;
+  return true;
+}
+function refreshPosts() {
+  const fresh = [];
+  for (const p of S.posts) { const now = postUnlocked(p); if (now && !p.seen) { p.seen = true; if (p.unlock) fresh.push(p); } }
+  return fresh;
+}
+let boardFilter = "all";
+function openBoard() { $("board").hidden = false; renderBoard(); $("boardClose").focus(); }
+function renderBoard() {
+  const pv = S.pv;
+  const list = S.posts.filter(p => (boardFilter === "all" || p.type === boardFilter) && (pv ? postUnlocked(p) && p.shown && !p.done : true));
+  $("boardTitle").textContent = `Town board · Day ${S.world.day}`;
+  $("boardTabs").innerHTML = ["all", "bounty", "news", "rumor"].map(f => `<button type="button" data-bf="${f}" aria-pressed="${boardFilter === f}">${f === "all" ? "Everything" : f === "bounty" ? "Bounties" : f === "news" ? "News" : "Rumors"}</button>`).join("");
+  $("boardNotes").innerHTML = list.map((p, i) => {
+    const locked = !postUnlocked(p), rot = ((i * 37) % 7 - 3) * 0.6;
+    return `<article class="note ${p.type}${locked ? " locked" : ""}${p.done ? " done" : ""}${!p.shown ? " hidden-post" : ""}" style="transform:rotate(${rot}deg)">
+      <span class="tack"></span><small>${p.type === "bounty" ? "Bounty" : p.type === "news" ? "News" : "Rumor"} · ${esc(p.by || "")}</small>
+      <h4>${esc(p.title)}</h4><p>${esc(p.body)}</p>${p.reward ? `<p class="reward">Reward: ${esc(p.reward)}</p>` : ""}
+      ${p.done ? `<span class="stamp">${p.type === "bounty" ? "Claimed" : "Old news"}</span>` : ""}
+      ${pv ? "" : `<div class="dmctl">${locked ? `<span class="lk">Locked: ${esc(unlockText(p.unlock))}</span>` : ""}
+        <button type="button" data-ps="${p.id}">${p.shown ? "Hide from players" : "Show players"}</button><button type="button" data-pd="${p.id}">${p.done ? "Reopen" : p.type === "bounty" ? "Mark completed" : "Retire"}</button><button type="button" data-px="${p.id}">Delete</button></div>`}
+    </article>`;
+  }).join("") || `<p class="empty">Nothing posted${boardFilter === "all" ? "" : " here"} yet.</p>`;
+  $("boardAdd").hidden = pv;
+}
+function unlockText(u) { if (!u) return ""; if (u.day) return `Day ${u.day}`; if (u.clock) { const c = S.clocks.find(x => x.id === u.clock[0]); return `${c ? c.name : u.clock[0]} at ${u.clock[1]}`; } if (u.after) { const p = S.posts.find(x => x.id === u.after); return `after "${p ? p.title : u.after}"`; } return ""; }
+
+/* ---------- faction clocks ---------- */
+function clockSvg(c, size) {
+  const r = size / 2 - 3, cx = size / 2, cy = size / 2;
+  let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(c.name)}: ${c.fill} of ${c.seg}">`;
+  for (let i = 0; i < c.seg; i++) {
+    const a0 = -Math.PI / 2 + i * 2 * Math.PI / c.seg, a1 = a0 + 2 * Math.PI / c.seg;
+    const x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r, x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+    s += `<path data-seg="${i}" data-clock="${c.id}" d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${i < c.fill ? (c.fill >= c.seg ? "#9e2a2b" : "#b89355") : "#2a2623"}" stroke="#e6dcc8" stroke-width="1.4" style="cursor:pointer"/>`;
+  }
+  return s + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e6dcc8" stroke-width="2"/></svg>`;
+}
+function tickClock(id, seg) {
+  const c = S.clocks.find(x => x.id === id); if (!c) return;
+  const before = c.fill;
+  c.fill = seg + 1 === c.fill ? seg : seg + 1;
+  logEvent(`Clock "${c.name}": ${before} → ${c.fill}/${c.seg}.`);
+  if (c.fill >= c.seg && before < c.seg) { toast(`Clock full: ${c.name}`); showPrompt([`${c.name} is complete. ${c.note || ""}`], refreshPosts()); }
+  else { const fresh = refreshPosts(); if (fresh.length) showPrompt([], fresh); }
+  save(); renderWorld(); updateLiving();
+}
+
+/* ---------- World tab ---------- */
+function renderWorld() {
+  const el = $("p-world"); if (!el) return;
+  const w = S.world, p = period();
+  const npcRows = NPCS.map((n, i) => { const s = npcState(n, i); return `<button type="button" data-npcsel="${n.id}"><span class="num">${esc(n.tag)}</span><span style="flex:1"><b>${esc(n.name)}</b><br><span class="note">${esc(s.act)}</span></span><span class="tag${s.asleep ? "" : " brass"}">${esc(DIST[s.at].name)}</span></button>`; }).join("")
+    + patrols().map(pt => `<button type="button" data-npcsel="${pt.id}"><span class="num">${pt.tag}</span><span style="flex:1"><b>${esc(pt.name)}</b><br><span class="note">${esc(pt.act)}</span></span><span class="tag dm">Patrol</span></button>`).join("");
+  el.innerHTML = `<h2>World</h2>
+    <div class="clockface"><b>Day ${w.day}</b><span>${hh(w.hour)} · ${PERIOD_NAME[p]} · ${WEATHER[w.weather]}</span></div>
+    <div class="row"><button class="btn go" type="button" data-adv="1">+1 hour</button><button class="btn" type="button" data-adv="3">+3 hours</button><button class="btn" type="button" data-rest="1">Long rest (+8 h)</button>
+      <select id="wHour" aria-label="Set hour">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === w.hour ? " selected" : ""}>${hh(h)}</option>`).join("")}</select>
+      <select id="wWeather" aria-label="Weather">${Object.entries(WEATHER).map(([k, v]) => `<option value="${k}"${k === w.weather ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+    <p class="note">The party is near the ${esc(DIST[partyDistrict()].name)} (where their first pog stands on the town map).</p>
+    <h3>Faction and threat clocks</h3>
+    <p class="note">Click a segment to fill up to it; click the last filled one to step back.</p>
+    <div class="clocks">${S.clocks.map(c => `<div class="fclock">${clockSvg(c, 74)}<div><b>${esc(c.name)}</b> <span class="stat">${c.fill}/${c.seg}</span><p class="note">${esc(c.note || "")}</p>
+      <div class="row"><select data-cseg="${c.id}" aria-label="Segments">${[4, 6, 8].map(n => `<option${n === c.seg ? " selected" : ""}>${n}</option>`).join("")}</select><button class="btn sm red" type="button" data-cdel="${c.id}">Remove</button></div></div></div>`).join("")}</div>
+    <div class="grid4"><label class="f">New clock<input type="text" id="cName" placeholder="Cult ritual"></label><label class="f">Segments<select id="cSeg"><option>4</option><option selected>6</option><option>8</option></select></label><label class="f">When full<input type="text" id="cNote" placeholder="What happens"></label><label class="f">&nbsp;<button class="btn" type="button" data-cadd="1">Add</button></label></div>
+    <h3>Who is where</h3><div class="list">${npcRows}</div>
+    <h3>Shops and gates</h3>
+    <div class="tw"><table><thead><tr><th>Place</th><th>District</th><th>Hours</th><th>Now</th></tr></thead><tbody>
+      ${GATES.map(([n, , , o, c]) => { const st = shopStatus(w.hour, o, c); return `<tr><td>${n}</td><td>City wall</td><td class="n">${hh(o)}–${hh(c)}</td><td class="st-${st}">${STATUS_TXT[st]}</td></tr>`; }).join("")}
+      ${SHOPS.map(([n, d, o, c, dm]) => { const st = shopStatus(w.hour, o, c); return `<tr><td>${esc(n)}${dm ? ' <span class="tag dm">GM</span>' : ""}</td><td>${esc(DIST[d].name)}</td><td class="n">${o === 0 && c === 24 ? "Always" : hh(o) + "–" + hh(c)}</td><td class="st-${st}">${STATUS_TXT[st] === "Locked" ? "Closed" : STATUS_TXT[st]}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <h3>Recent prompts</h3>${S.prompts.slice(0, 6).map(pr => `<div class="card"><span class="stat">Day ${pr.day} · ${hh(pr.hour)}</span>${pr.lines.map(l => `<span>${esc(l)}</span>`).join("")}</div>`).join("") || '<p class="note">Advance time to get suggestions.</p>'}`;
+}
+
+/* ---------- save / load ---------- */
+async function saveWorld() {
+  const data = JSON.stringify({ format: "pyrohelm-world", version: 2, savedAt: new Date().toISOString(), state: S }, null, 1);
+  const filename = `pyrohelm-world-day${S.world.day}-${hh(S.world.hour).replace(":", "")}.json`;
+  try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename, data }); toast("World state saved"); return; } }
+  catch (e) { toast("The save was cancelled."); return; }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast("World state downloaded"); }
+  catch (e) { toast("Couldn't save a file here."); }
+}
+function loadWorld(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o; try { o = JSON.parse(rd.result); } catch (e) { toast("That file isn't valid JSON."); return; }
+    if (o && o.format === "pyrohelm-world" && o.state && typeof o.state === "object") {
+      Object.assign(S, o.state);
+    } else if (o && typeof o === "object") {
+      // a plain campaign state.json: take clocks, time and weather if present
+      const cl = o.clocks || o.factionClocks || o.factions;
+      if (Array.isArray(cl)) S.clocks = cl.map((c, i) => ({ id: String(c.id || "c" + i), name: String(c.name || c.title || "Clock"), seg: [4, 6, 8].includes(+(c.seg || c.segments)) ? +(c.seg || c.segments) : 6, fill: Math.max(0, +(c.fill ?? c.filled ?? c.value ?? 0) || 0), note: String(c.note || c.consequence || "") }));
+      if (o.day) S.world.day = +o.day || S.world.day;
+      if (o.hour != null) S.world.hour = clamp(+o.hour || 0, 0, 23);
+      if (o.weather && WEATHER[o.weather]) S.world.weather = o.weather;
+      if (!cl && !o.day && o.hour == null) { toast("No world state, clocks or time found in that file."); return; }
+    } else { toast("No world state found in that file."); return; }
+    S.world = S.world || { day: 1, hour: 9, weather: "clear" };
+    save(); renderAll(); toast(`Loaded: Day ${S.world.day}, ${hh(S.world.hour)}`);
+  };
+  rd.readAsText(file);
+}
+function renderAll() { renderTabs(); syncChrome(); syncTpl(); showTab(); draw(); renderNotes(); renderCombat(); renderTokensTab(); renderParty(); renderPurse(); renderDice(); renderWorld(); }
+
+/* ---------- wiring ---------- */
+$("p-world").addEventListener("click", e => {
+  const seg = e.target.closest("[data-seg]"); if (seg) return tickClock(seg.dataset.clock, +seg.dataset.seg);
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.adv) advanceHours(+b.dataset.adv);
+  else if (b.dataset.rest) longRest();
+  else if (b.dataset.cdel) { if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Confirm"; return; } S.clocks = S.clocks.filter(c => c.id !== b.dataset.cdel); save(); renderWorld(); }
+  else if (b.dataset.cadd) { const name = $("cName").value.trim(); if (!name) return toast("Name the clock first."); S.clocks.push({ id: uid(), name, seg: +$("cSeg").value, fill: 0, note: $("cNote").value.trim() }); save(); renderWorld(); }
+  else if (b.dataset.npcsel) { if (S.map !== "pyrohelm") switchMap("pyrohelm"); select({ kind: "npc", id: b.dataset.npcsel }); }
+});
+$("p-world").addEventListener("change", e => {
+  if (e.target.id === "wHour") { S.world.hour = +e.target.value; save(); draw(); updateLiving(); }
+  else if (e.target.id === "wWeather") setWeather(e.target.value);
+  else if (e.target.dataset.cseg) { const c = S.clocks.find(x => x.id === e.target.dataset.cseg); c.seg = +e.target.value; c.fill = Math.min(c.fill, c.seg); save(); renderWorld(); }
+});
+$("hourBtn").addEventListener("click", () => advanceHours(1));
+$("restBtn").addEventListener("click", longRest);
+$("wxSel").addEventListener("change", e => setWeather(e.target.value));
+$("boardBtn").addEventListener("click", openBoard);
+$("boardClose").addEventListener("click", () => { $("board").hidden = true; $("boardBtn").focus(); });
+$("boardTabs").addEventListener("click", e => { const b = e.target.closest("[data-bf]"); if (b) { boardFilter = b.dataset.bf; renderBoard(); } });
+$("boardNotes").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.ps || b.dataset.pd || b.dataset.px, p = S.posts.find(x => x.id === id); if (!p) return;
+  if (b.dataset.ps) p.shown = !p.shown;
+  else if (b.dataset.pd) { p.done = !p.done; logEvent(`Board: "${p.title}" ${p.done ? "completed" : "reopened"}.`); const fresh = refreshPosts(); if (fresh.length) showPrompt([], fresh); }
+  else if (b.dataset.px) { if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Confirm delete"; return; } S.posts = S.posts.filter(x => x.id !== id); }
+  save(); renderBoard();
+});
+$("boardAdd").addEventListener("submit", e => {
+  e.preventDefault();
+  const title = $("bTitle").value.trim(); if (!title) return toast("Give the post a title.");
+  S.posts.unshift({ id: uid(), type: $("bType").value, title, body: $("bBody").value.trim(), reward: $("bReward").value.trim(), by: $("bBy").value.trim(), shown: true, done: false, seen: true });
+  $("boardAdd").reset(); save(); renderBoard(); toast("Posted");
+});
+$("saveWorldBtn").addEventListener("click", saveWorld);
+$("loadWorldBtn").addEventListener("click", () => $("loadWorldFile").click());
+$("loadWorldFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) loadWorld(f); e.target.value = ""; });
+$("prompt").addEventListener("click", e => { if (e.target.id === "promptX") $("prompt").hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "t" || e.key === "T") { if (!S.pv) advanceHours(1); }
+  else if (e.key === "Escape" && !$("board").hidden) $("board").hidden = true;
+});
+refreshPosts();
+
+function npcNotes(id) {
+  const i = NPCS.findIndex(n => n.id === id);
+  if (i < 0) { const pt = patrols().find(x => x.id === id); return pt ? `<span class="tag dm">Patrol</span><h2>${esc(pt.name)}</h2><p class="desc">${esc(pt.act)}.</p><p class="note">The ring-road patrol moves one stop every hour. The second patrol sweeps a new district each hour from dusk to dawn, and all day once Guard Suspicion is half full.</p>` : ""; }
+  const n = NPCS[i], s = npcState(n, i), ats = n.at.split("|"), acts = n.act.split("|");
+  return `<div class="row"><span class="tag brass">NPC</span><span class="tag">${esc(DIST[s.at].name)}</span>${s.asleep ? '<span class="tag">Asleep</span>' : ""}</div>
+    <h2>${esc(n.name)}</h2><p class="desc"><b>Now:</b> ${esc(s.act)}, ${esc(DIST[s.at].name)}.</p>
+    <h3>Daily routine</h3><div class="dc">${PERIODS.map((p, k) => `<b>${PERIOD_NAME[p]}</b><span${k === pIdx() ? ' style="color:var(--brass-hi)"' : ""}>${esc(acts[k])} · ${esc(DIST[ats[k]].name)}</span>`).join("")}</div>
+    ${extraBox()}`;
+}
+function districtLive(id) {
+  const shops = SHOPS.filter(x => x[1] === id), here = NPCS.map((n, i) => ({ n, s: npcState(n, i) })).filter(x => x.s.at === id);
+  return `<div class="live"><span class="mood">${esc(moodFor(id))}</span>${shops.map(([n, , o, c, dm]) => { const st = shopStatus(S.world.hour, o, c); return `<span class="tag st-${st}">${esc(n)}: ${st === "closed" ? "Closed" : STATUS_TXT[st]}</span>`; }).join("")}
+    ${here.length ? `<span class="note">Here now: ${here.map(x => esc(x.n.name) + (x.s.asleep ? " (asleep)" : "")).join(", ")}</span>` : ""}</div>`;
+}
+$("clockBtn").addEventListener("click", () => { S.tab = "world"; S.binder = true; save(); syncChrome(); showTab(); renderWorld(); });
+
 /* ---------- boot ---------- */
 if (!maps().some(m => m.id === S.map)) S.map = "pyrohelm";
 if (S.tab === "init") S.tab = "combat";
 renderTabs(); syncChrome(); setTool(S.pv && (S.tool === "pin" || S.tool === "fog") ? "select" : (S.tool || "select")); showTab(); draw();
-renderNotes(); renderCombat(); renderTokensTab(); renderParty(); renderPurse(); renderRules(); renderDice();
+renderNotes(); renderCombat(); renderTokensTab(); renderParty(); renderPurse(); renderRules(); renderDice(); renderWorld(); $("wxSel").value = S.world.weather;
 // glyph sprite for binder icons
 document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(GLYPHS).map(([k, v]) => `<symbol id="g-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")}</svg>`);
 })();
