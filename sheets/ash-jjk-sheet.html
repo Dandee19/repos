@@ -410,6 +410,36 @@ body.domain .emp{display:inline-block}
 .styles{flex-wrap:wrap}.styles button{padding:4px 9px;font-size:11.5px}
 .cutl{font-size:11.5px;color:var(--paper2);display:inline-flex;gap:5px;align-items:center}
 #stage.table{cursor:grab;touch-action:none}
+.name{text-transform:uppercase}
+.ed,.ed-row{display:none}
+body.editing .ed{display:inline-flex}
+body.editing .ed-row{display:flex;gap:6px;flex-wrap:wrap}
+.edb{align-items:center;gap:5px;background:transparent;border:1px dashed var(--gold);color:var(--gold);font-size:11px;padding:3px 8px;letter-spacing:.04em;white-space:nowrap}
+.edb:hover{background:rgba(197,155,39,.14)}
+.card .strip .edb{border-color:var(--crimson-d);color:var(--crimson-d);margin-left:8px;padding:1px 6px}
+.addcard{border:1px dashed var(--line2);background:transparent;color:var(--paper2);min-height:150px;justify-content:center;align-items:center;font-family:var(--display);font-size:18px}
+.addcard:hover{border-color:var(--gold);color:var(--gold)}
+.editbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:#21190a;border:1px solid var(--gold);color:#f3e2b0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:13px;margin-top:10px}
+.editbar b{font-family:var(--display);font-size:15px}
+body.editing .card,body.editing .sk,body.editing .panel{outline:1px dashed rgba(197,155,39,.28);outline-offset:2px}
+#btn-edit[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.ed-box{width:min(780px,100%);max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.ed-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ed-head h3{margin:0;font-family:var(--display);font-size:20px}
+#ed-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.ef{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ef.wide{grid-column:1/-1}
+.ef label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ef input,.ef select,.ef textarea{background:var(--ink2);border:1px solid var(--line2);padding:6px 8px;width:100%;min-height:0}
+.ef textarea{min-height:60px}
+.ef input[type=color]{padding:2px;height:32px}
+.ef input[type=checkbox]{width:18px;height:18px;accent-color:var(--crimson)}
+.ef .hint{font-size:11px;color:var(--muted)}
+.elist{display:flex;flex-direction:column;gap:8px}
+.erow{display:grid;gap:8px;align-items:end;padding:8px;border:1px solid var(--line);background:var(--panel2)}
+.erow .ef label{font-size:9px}
+.ed-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:560px){#ed-form{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="vfx-edge" id="edge"></div>
@@ -425,33 +455,21 @@ body.domain .emp{display:inline-block}
   <header class="topbar">
     <div class="mark"><b>呪</b> Sorcerer Dossier · Ash of Pyreholm</div>
     <div class="tools">
+      <button class="tbtn" id="btn-edit" aria-pressed="false">Edit sheet</button>
       <button class="tbtn" id="btn-export">Export character (.json)</button>
       <button class="tbtn" id="btn-import">Import (.json)</button>
       <button class="tbtn" id="btn-reset">Reset sheet</button>
       <button class="motion" id="btn-motion" aria-pressed="false">Reduce motion</button>
     </div>
   </header>
+  <div class="editbar" id="editbar" hidden><b>Edit mode</b><span>Every card has an Edit button now, and you can add new techniques, shikigami, feats, vows, reserves and items. Changes save as you go.</span><span style="flex:1"></span><button class="xbtn" data-edraw="1">Edit raw data (JSON)</button><button class="xbtn hot" id="btn-edit-done">Done editing</button></div>
 
   <section class="ident">
-    <div class="kanji-bg" aria-hidden="true">灰</div>
-    <div>
-      <div class="eyebrow">錬金術師 · Alchemist Sorcerer</div>
-      <h1 class="name">ASH<span>.</span></h1>
-      <div class="subtitle">The ember-glove alchemist of Pyreholm</div>
-      <div class="chips">
-        <span class="chip">Class <b>Sorcery · Lv 13</b></span>
-        <span class="chip">Race <b>Human</b></span>
-        <span class="chip">Alignment <b>Social Good</b></span>
-        <span class="chip">Hit Dice <b class="num">13d6</b></span>
-        <span class="chip">Grade
-          <select id="grade" aria-label="Sorcerer grade">
-            <option>Special Grade</option><option>Semi-Special Grade</option><option>Grade 1</option><option>Semi-Grade 1</option><option>Grade 2</option>
-          </select>
-        </span>
-      </div>
-    </div>
+    <div class="kanji-bg" aria-hidden="true" id="kanji-bg">灰</div>
+    <div id="ident-left"></div>
     <div class="ident-right">
       <div class="vitals" id="vitals"></div>
+      <div class="ed-row"><button class="ed edb" data-edcombat="1">Edit HP, AC, DC &amp; other numbers</button><button class="ed edb" data-edres="1">Edit CE reserves</button></div>
       <div class="rail">
         <button class="domain-btn" id="btn-domain" aria-pressed="false"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.5 2"/><path d="M12 31 L20 8 L28 31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14.2 25.5h11.6M15.6 21.5h8.8M17 17.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M11 31q9 5.5 18 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="8" r="1.3" fill="currentColor"/></svg><span><b>DOMAIN EXPANSION</b><small id="domain-sub">領域展開 · inactive</small></span></button>
         <button class="bf-btn" id="btn-bf"><svg viewBox="0 0 28 36" aria-hidden="true"><polyline points="17,1 6,17 13,18 4,35 24,13 15,13 22,1" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="miter"/><polyline points="17,1 6,17 13,18 4,35 24,13 15,13 22,1" fill="#b91c1c" stroke="#ff6b6b" stroke-width=".8"/></svg><span><b>BLACK FLASH (2.5×)</b><small>黒閃 · multiplies your last damage roll</small></span></button>
@@ -496,15 +514,16 @@ body.domain .emp{display:inline-block}
       </section>
 
       <section class="tabpanel" id="tab-stats" hidden>
+        <div class="ed-row" style="margin-bottom:10px"><button class="ed edb" data-edabil="1">Edit ability scores</button></div>
         <div class="abil" id="abil"></div>
         <div class="two">
-          <div class="panel"><div class="ph"><h3>Saving Throws</h3><span class="tag">click to roll</span></div><div class="pb"><div class="list" id="saves"></div></div></div>
-          <div class="panel"><div class="ph"><h3>Skills</h3><span class="tag">click to roll</span></div><div class="pb"><div class="list" id="skills"></div></div></div>
+          <div class="panel"><div class="ph"><h3>Saving Throws</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">click to roll</span><button class="ed edb" data-edsaves="1">Edit</button></span></div><div class="pb"><div class="list" id="saves"></div></div></div>
+          <div class="panel"><div class="ph"><h3>Skills</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">click to roll</span><button class="ed edb" data-edskills="1">Edit</button></span></div><div class="pb"><div class="list" id="skills"></div></div></div>
         </div>
         <div class="passives" id="passives"></div>
         <div class="panel" style="margin-top:14px"><div class="ph"><h3>Attacks &amp; Initiative</h3><span class="tag">click to roll</span></div><div class="pb"><div class="list" id="attacks"></div></div></div>
         <div class="two" style="margin-top:14px">
-          <div class="panel"><div class="ph"><h3>Hit Points</h3><span class="tag">max 245</span></div><div class="pb" id="hp-panel"></div></div>
+          <div class="panel"><div class="ph"><h3>Hit Points</h3><span class="tag" id="hp-tag"></span></div><div class="pb" id="hp-panel"></div></div>
           <div class="panel"><div class="ph"><h3>Armor Class</h3><span class="tag">base + active effects</span></div><div class="pb" id="ac-panel"></div></div>
         </div>
       </section>
@@ -513,14 +532,8 @@ body.domain .emp{display:inline-block}
         <div class="two">
           <div class="panel" id="glove-panel"></div>
           <div class="panel">
-            <div class="ph"><h3>Feats &amp; Traits</h3><span class="tag">other proficiencies</span></div>
-            <div class="pb">
-              <div class="feat"><b>Alert</b><br>+5 to initiative. You can't be surprised while conscious, and hidden attackers gain no advantage against you.</div>
-              <div class="feat"><b>Skilled</b><br>Proficiency in three extra skills or tools.</div>
-              <div class="feat"><b>Observant</b><br>+5 to passive Perception and passive Investigation. You can read lips.</div>
-              <div class="feat"><b>Resilient</b><br>+1 to an ability score and proficiency in that ability's saving throws.</div>
-              <div class="feat"><b>Cursed Perception</b> <span class="badge gold">Rare</span><br>Your senses detect cursed energy disturbances. 30 ft CE sight. Invisible curses within range gain no advantage against you. Advantage on checks to detect barriers, curses and CE signatures.</div>
-            </div>
+            <div class="ph"><h3>Feats &amp; Traits</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">other proficiencies</span><button class="ed edb" data-edfeats="1">Edit</button></span></div>
+            <div class="pb" id="feats"></div>
           </div>
         </div>
         <div class="two" style="margin-top:14px"><div class="panel" id="inv-panel"></div><div class="panel" id="cur-panel"></div></div>
@@ -530,21 +543,15 @@ body.domain .emp{display:inline-block}
         <div class="grade-seal" id="grade-seal"></div>
         <div class="two">
           <div class="panel">
-            <div class="ph"><h3>Backstory</h3><span class="tag">Pyreholm incident</span></div>
-            <div class="pb prose">
-              <p>Ash grew up in Pyreholm, an alchemist village built on ancient ley lines where transmutation has been practiced for centuries. The air crackles with residual energy and the streets are paved in obsidian and emberstone, leftovers of old experiments. Its people built tools that turned cursed energy into alchemy and back again.</p>
-              <p>Pyreholm was never safe. Rival towns raided it. Anti-alchemists, sorcerers who could transmute but refused to because alchemy might one day reverse life itself, opposed it. Worse were the alchemists who used the craft for gain, fusing people into what they called chimera.</p>
-              <p>One day a rogue alchemist fused about ten people into a single Flame Chimera. The alchemist fled, but dropped a white glove marked with a transmutation circle. The chimera raged through the town, wailing in anger and terror; its pain fed its flames until the air turned hot, dry and hard to breathe, and the strongest alchemists on the front line faltered.</p>
-              <p>Ash walked toward it. Burning debris caught his face and left burn marks across the top of his forehead. He drew a circle and summoned an Ember Hound, but its fire was nothing beside the chimera's. Then Ash picked up the white glove and pulled it onto his right hand. He saw the truth of alchemy. His power surged, his hound grew stronger, and for the first time its flames clashed with the chimera's on equal terms.</p>
-              <p>The glove was later given back to him by his adoptive father, Gojo Senzoku.</p>
-            </div>
+            <div class="ph"><h3>Backstory</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag" id="story-tag"></span><button class="ed edb" data-edstory="1">Edit</button></span></div>
+            <div class="pb prose" id="story"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px">
             <div class="panel">
-              <div class="ph"><h3>Appearance</h3><span class="tag">pixel portrait</span></div>
+              <div class="ph"><h3>Appearance</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">pixel portrait</span><button class="ed edb" data-edstory="1">Edit</button></span></div>
               <div class="pb portrait">
                 <canvas id="portrait" width="32" height="40" aria-label="Pixel portrait of Ash"></canvas>
-                <div style="font-size:13px;color:var(--paper2)">Black hair that falls over the eyes. Burn scars across the top of the forehead from the chimera's debris. A dark military greatcoat with brass trim over a navy uniform. On the right hand, a white glove stitched with a crimson transmutation circle. Snaps produce sparks; claps produce a low ringing hum.</div>
+                <div style="font-size:13px;color:var(--paper2);white-space:pre-line" id="appearance"></div>
               </div>
             </div>
             <div class="panel">
@@ -572,7 +579,7 @@ body.domain .emp{display:inline-block}
       </div>
 
       <div class="panel" id="ce-panel">
-        <div class="ph"><h3>Cursed Energy</h3><span class="tag">CE reservoir</span></div>
+        <div class="ph"><h3>Cursed Energy</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">CE reservoir</span><button class="ed edb" data-edres="1">Edit</button></span></div>
         <div class="vessel" id="vessel">
           <svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -621,6 +628,13 @@ body.domain .emp{display:inline-block}
 </div>
 
 <div class="theater" id="theater"><canvas id="theater-cv" width="512" height="256"></canvas></div>
+<div class="modal" id="ed-modal" hidden>
+  <div class="box ed-box" role="dialog" aria-modal="true" aria-labelledby="ed-title">
+    <div class="ed-head"><h3 id="ed-title">Edit</h3><button class="xbtn" id="ed-x" type="button">Close</button></div>
+    <div id="ed-form"></div>
+    <div class="ed-foot"><button type="button" class="xbtn" id="ed-del" hidden>Delete</button><button type="button" class="xbtn" id="ed-dup" hidden>Duplicate</button><button type="button" class="xbtn" id="ed-reset" hidden>Restore default</button><span style="flex:1"></span><button type="button" class="xbtn" id="ed-cancel">Cancel</button><button type="button" class="xbtn hot" id="ed-save">Save</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden>
   <div class="box">
@@ -670,66 +684,63 @@ function d20txt(x){return x.mode==='norm'?`d20[${x.a}]`:`d20[${x.a},${x.b}] ${x.
 /* ====================================================================
    character data
 ==================================================================== */
-const ABIL={str:18,dex:24,con:20,int:24,wis:15,cha:14};
 const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
 const mod=s=>Math.floor((s-10)/2);
-const PROF=5;
-const SAVES=[['str',9,0],['dex',12,1],['con',5,0],['int',11,1],['wis',2,0],['cha',7,1]];
-const SKILLS=[
+
+const MULT={circle:.5,clap:1,snap:2};
+const RIT={circle:{k:'Circle',e:'full turn'},clap:{k:'Clap',e:'action'},snap:{k:'Snap',e:'bonus · reaction'}};
+
+
+const DEF={
+ ident:{name:'Ash',kanji:'灰',eyebrow:'錬金術師 · Alchemist Sorcerer',subtitle:'The ember-glove alchemist of Pyreholm',chips:[{l:'Class',v:'Sorcery · Lv 13'},{l:'Race',v:'Human'},{l:'Alignment',v:'Social Good'},{l:'Hit Dice',v:'13d6'}]},
+ abil:{str:18,dex:24,con:20,int:24,wis:15,cha:14},prof:5,saves:[['str',9,0],['dex',12,1],['con',5,0],['int',11,1],['wis',2,0],['cha',7,1]],skills:[
  ['Acrobatics','dex',10,1],['Animal Handling','wis',2,0],['Arcana','int',12,1],['Athletics','str',4,0],['Deception','cha',2,0],['History','int',7,0],
  ['Insight','wis',2,0],['Intimidation','cha',2,0],['Investigation','int',10,1],['Medicine','wis',2,0],['Nature','int',5,0],['Perception','wis',7,1],
- ['Performance','cha',2,0],['Persuasion','cha',2,0],['Religion','int',5,0],['Sleight of Hand','dex',7,0],['Stealth','dex',7,0],['Survival','wis',2,0]];
-
-const RES=[
+ ['Performance','cha',2,0],['Persuasion','cha',2,0],['Religion','int',5,0],['Sleight of Hand','dex',7,0],['Stealth','dex',7,0],['Survival','wis',2,0]],res:[
  {id:'body',name:'Innate reserve',max:29100,col:'#6a62f0',rest:true},
  {id:'glove',name:"Alchemist's Glove",max:15000,col:'#e7e1d2',rest:true,glove:true},
  {id:'shards',name:"Broken Philosopher's Stones",max:24600,col:'#b91c1c',rest:false,item:true},
  {id:'stone',name:"Half-polished Philosopher's Stone",max:40000,col:'#ff8a3d',rest:false,item:true},
-];
-const VOW_COST=15950;
-const MULT={circle:.5,clap:1,snap:2};
-const RIT={circle:{k:'Circle',e:'full turn'},clap:{k:'Clap',e:'action'},snap:{k:'Snap',e:'bonus · reaction'}};
-
-const TECH=[
- {id:'flicker',name:'Flicker Flame',jp:'火',cat:'Lapse',grp:'lapse',mode:'snap',cost:30,range:'30 ft',act:'Action / bonus / attack',roll:'Attack roll',dmg:'3d8+1 fire',
+],vowCost:15950,
+ combat:{init:10,speed:30,pp:22,pins:12,pinv:25,dcBase:8,dcMisc:0,atkMisc:4,gloveBonus:3,vowDC:5,vowAtk:4,hdCount:13,hdDie:'1d6+5',acOpts:'14, 20',castAbil:'int'},
+ tech:[
+ {id:'flicker',dice:'3d8+1',name:'Flicker Flame',jp:'火',cat:'Lapse',grp:'lapse',mode:'snap',cost:30,range:'30 ft',act:'Action / bonus / attack',roll:'Attack roll',dmg:'3d8+1 fire',
   text:'Snap your fingers and launch a wisp of smoke at a target. On contact it ignites for 3d8+1 fire damage and keeps burning until the target spends an action to put it out.'},
- {id:'overhaul',name:'Overhaul',jp:'棘',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:285,range:'20 ft',act:'Ritual on the ground',roll:'Dex save',dmg:'2d12 pierce + 2d12 bludg.',
+ {id:'overhaul',dice:'2d12+2d12',name:'Overhaul',jp:'棘',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:285,range:'20 ft',act:'Ritual on the ground',roll:'Dex save',dmg:'2d12 pierce + 2d12 bludg.',
   text:'Perform the ritual on the ground and raise 2d4+1 spikes within 20 ft. Anything in the way makes a Dex save or takes 2d12 piercing + 2d12 bludgeoning. Extra spikes cost 70 CE each, up to 2,000 CE in total.'},
- {id:'pyro',name:'Pyro Shot',jp:'炎',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:375,range:'60 ft · 10 ft burst',act:'Action',roll:'Dex save (half)',dmg:'11d8+6 fire',
+ {id:'pyro',dice:'11d8+6',name:'Pyro Shot',jp:'炎',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:375,range:'60 ft · 10 ft burst',act:'Action',roll:'Dex save (half)',dmg:'11d8+6 fire',
   text:'A basketball-sized fireball carrying explosive force detonates on impact. Dex save for half; on a failure the target is ignited for 1d4+1 per turn until it puts the fire out.',
   more:'Physical Pyro Shot: scream the name to keep the same price. You roll to hit instead of forcing a save, and a hit always deals full damage.'},
- {id:'smoke',name:'Explosive Smokescreen',jp:'煙',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:70,range:'20 ft cloud · 30 ft blast',act:'Clap, then snap next turn',roll:'No save',dmg:'18d12+CE mod fire',
+ {id:'smoke',dice:'',dice2:'18d12+7',cost2:280,name:'Explosive Smokescreen',jp:'煙',cat:'Extended Technique',grp:'lapse',mode:'clap',cost:70,range:'20 ft cloud · 30 ft blast',act:'Clap, then snap next turn',roll:'No save',dmg:'18d12+CE mod fire',
   text:'Clap and blow a cloud of impenetrable ash around the enemies and yourself (20 ft). Inside it you are shrouded and have advantage on Stealth. Next turn, snap to set the cloud off: 30 ft of explosions for 18d12 + CE modifier fire damage, no save.'},
- {id:'lung',name:'Ash Lung Trap',jp:'肺',cat:'Field Alchemy',grp:'field',mode:'clap',cost:150,range:'20 ft cone',act:'Bonus action',roll:'Con save',dmg:'6d8 pierce + 5d6 cold',
+ {id:'lung',dice:'6d8+5d6',name:'Ash Lung Trap',jp:'肺',cat:'Field Alchemy',grp:'field',mode:'clap',cost:150,range:'20 ft cone',act:'Bonus action',roll:'Con save',dmg:'6d8 pierce + 5d6 cold',
   text:'Glass dust ravages the lungs. On a failed save: silenced for 1 minute, disadvantage on concentration, -1 AC from impaired breathing. On a success: half damage and no silence.',
   more:'The shards hang in the air for 3 turns, then fall and turn the area into rough terrain that deals 1d6 piercing to anyone walking through.'},
- {id:'quick',name:'Mercury Quicksand',jp:'沼',cat:'Field Alchemy',grp:'field',mode:'clap',cost:450,range:'20 ft radius',act:'Action',roll:'Str/Dex DC 22',dmg:'Solidify 4d10 bludg.',
+ {id:'quick',dice:'',dice2:'4d10',name:'Mercury Quicksand',jp:'沼',cat:'Field Alchemy',grp:'field',mode:'clap',cost:450,range:'20 ft radius',act:'Action',roll:'Str/Dex DC 22',dmg:'Solidify 4d10 bludg.',
   text:'Touch the ground and turn a 20 ft radius into a pit of liquid mercury and sand (difficult terrain). Foes entering or starting there make a Str/Dex DC 22 save or are restrained at half speed. Lasts 1 minute.',
   more:'Solidify (snap, bonus, free): the pit hardens into stone and metal. Escape auto-fails, 4d10 bludgeoning, restrained for 1 minute or until a Str DC 22.'},
- {id:'friction',name:'Friction Modification',jp:'滑',cat:'Field Alchemy',grp:'field',mode:'snap',cost:180,range:'30 ft radius',act:'Bonus action',roll:'Dex DC 22',dmg:'Prone + slide 20 ft',
+ {id:'friction',dice:'',name:'Friction Modification',jp:'滑',cat:'Field Alchemy',grp:'field',mode:'snap',cost:180,range:'30 ft radius',act:'Bonus action',roll:'Dex DC 22',dmg:'Prone + slide 20 ft',
   text:'The floor becomes zero-friction, like oiled ice. Foes moving more than 5 ft make a Dex DC 22 save or fall prone and slide 20 ft in a straight line, repeating the save every 5 ft. Allies can be made immune. Lasts 30 seconds; a clap refreshes it for free.'},
- {id:'carbon',name:'Carbon Hardening',jp:'鋼',cat:'Body Alchemy',grp:'body',mode:'clap',cost:500,range:'Self',act:'Action',roll:'Buff · 3 turns',dmg:'+2 AC · resist slash/pierce',
+ {id:'carbon',dice:'',dice2:'4d8',cost2:1000,name:'Carbon Hardening',jp:'鋼',cat:'Body Alchemy',grp:'body',mode:'clap',cost:500,range:'Self',act:'Action',roll:'Buff · 3 turns',dmg:'+2 AC · resist slash/pierce',
   text:'Transmute your skin and clothes into a diamond lattice: resistance to slashing and piercing for 3 turns and +2 AC. Stacks with Armor Fusion.',
   more:'Shard Burst (snap, reaction, 2× cost): the lattice bursts into shards in a 10 ft radius for 4d8 piercing, Dex save for half.'},
- {id:'mirage',name:'Matter Mirage',jp:'幻',cat:'Lapse Extension',grp:'body',mode:'snap',cost:1000,range:'60 ft radius',act:'Bonus action · concentration',roll:'Wis save',dmg:'1d8 force per duplicate',
+ {id:'mirage',dice:'1d6',dice2:'1d8',name:'Matter Mirage',jp:'幻',cat:'Lapse Extension',grp:'body',mode:'snap',cost:1000,range:'60 ft radius',act:'Bonus action · concentration',roll:'Wis save',dmg:'1d8 force per duplicate',
   text:'Transmute air and dust into 1d6 shimmering duplicates of yourself, each slightly wrong in colour or texture. Anyone whose passive Perception is below your DC makes a Wis save; on a failure every attack against you has a 50% chance to hit a duplicate.',
   more:'Second snap (bonus action): detonate any number of duplicates. Each burst is 1d8 force in a 5 ft radius, Dex save for half, blinded until their next turn on a failure.'},
- {id:'dance',name:'Pyro Dance',jp:'舞',cat:'Body Alchemy',grp:'body',mode:'clap',cost:200,range:'Self',act:'Action',roll:'Buff',dmg:'+8d8 bludg. kicks',
+ {id:'dance',dice:'8d8',dice2:'11d8+6',cost2:300,name:'Pyro Dance',jp:'舞',cat:'Body Alchemy',grp:'body',mode:'clap',cost:200,range:'Self',act:'Action',roll:'Buff',dmg:'+8d8 bludg. kicks',
   text:'Flames under your feet grant +30 ft speed, semi-flight at half speed and wall-running. Kicks deal an extra 8d8 bludgeoning, but each one deals 3 damage back to you.',
   more:'Devour Kick (+300 CE): leap upward and land a Pyro Shot kick. It deals 1/6 of the shot\'s damage back to you.'},
- {id:'siphon',name:'Cursed Siphon',jp:'吸',cat:'Support',grp:'ult',mode:'clap',cost:50,range:'30 ft (touch on corpses)',act:'Action',roll:'Con save',dmg:'6d8+CE mod necrotic',
+ {id:'siphon',dice:'6d8+7',name:'Cursed Siphon',jp:'吸',cat:'Support',grp:'ult',mode:'clap',cost:50,range:'30 ft (touch on corpses)',act:'Action',roll:'Con save',dmg:'6d8+CE mod necrotic',
   text:'Drain cursed energy from a bloodied foe: on a failed Con save they take 6d8 + CE modifier necrotic and you regain 50× the damage as CE. Works on a body dead for no more than a turn (touch range).',
   more:'On a destroyed shikigami you regain 50% of the CE spent on it. Use the Siphon button on a fallen shikigami card.'},
- {id:'fusion',name:'Catalyst Fusion',jp:'融',cat:'Ultimate',grp:'ult',mode:'clap',cost:500,range:'Self + shikigami',act:'Action',roll:'Transform',dmg:'+16d8 element or +3 AC',
+ {id:'fusion',dice:'16d8',name:'Catalyst Fusion',jp:'融',cat:'Ultimate',grp:'ult',mode:'clap',cost:500,range:'Self + shikigami',act:'Action',roll:'Transform',dmg:'+16d8 element or +3 AC',
   text:'Fuse the staged shikigami into you. Weapon form: strikes deal an extra 16d8 of its element. Armor form: +3 AC and resistance to its element and whatever it resists, but you take on its weaknesses.'},
- {id:'titan',name:'Ashen Titan',jp:'巨',cat:'Ultimate Shikigami Technique',grp:'ult',mode:'clap',cost:1050,range:'Fallen shikigami',act:'Action',roll:'Revive',dmg:'Size, HP, damage ×2',
+ {id:'titan',dice:'',name:'Ashen Titan',jp:'巨',cat:'Ultimate Shikigami Technique',grp:'ult',mode:'clap',cost:1050,range:'Fallen shikigami',act:'Action',roll:'Revive',dmg:'Size, HP, damage ×2',
   text:'After a shikigami dies, revive it in burning form. Its size, health and damage double, it gains +2 to all rolls and resistance to all damage on its first turn. It fades after 3 turns.'},
- {id:'soul',name:'Total Soul Death',jp:'魂',cat:'Ultimate',grp:'ult',mode:'clap',cost:1050,range:'Touch',act:'Action',roll:'Attack vs Dex-only AC',dmg:'11d8+6 · always full',
+ {id:'soul',dice:'11d8+6',name:'Total Soul Death',jp:'魂',cat:'Ultimate',grp:'ult',mode:'clap',cost:1050,range:'Touch',act:'Action',roll:'Attack vs Dex-only AC',dmg:'11d8+6 · always full',
   text:'Perform a Pyro Shot inside the target\'s soul. It targets Dex-based AC only (armor does not help) and always deals its full damage, ignoring resistances.'},
-];
-const TMAP=Object.fromEntries(TECH.map(t=>[t.id,t]));
-
-const SHIKI=[
+],
+ shiki:[
  {id:'hound',name:'Ash Hound',mat:'ash & soot',elem:'fire',kind:'hound',max:150,perHp:50,role:'Skirmisher · burn',move:'30 ft',
   acts:[{n:'Flame Fang',t:'atk',hit:5,dmg:'4d10+3',dt:'fire',style:'lunge',note:'DC 16 Dex or ignite 3d6/turn'},
         {n:'Inferno Pounce',t:'save',rech:5,dmg:'4d6+5d8',dt:'bludg. + fire',style:'lunge',note:'Leap 20 ft · Str DC 16 or prone'},
@@ -774,8 +785,20 @@ const SHIKI=[
         {n:'Core Overload',t:'save',dmg:'5d10+5d10',dt:'lightning + force',style:'explode',note:'Suicide · 20 ft · Dex 19',self:true},
         {n:'Magnetic Field',t:'buff',style:'guard',note:'Bonus · push: allies +2 AC',ac:'magnet'}],
   pas:[['Metal Core Body','Resistance to slashing, piercing and lightning.'],['Magnetic Parry','Reaction · disadvantage on one metal weapon attack.']]},
-];
-const SMAP=Object.fromEntries(SHIKI.map(s=>[s.id,s]));
+],
+ feats:[{n:'Alert',badge:'',t:"+5 to initiative. You can't be surprised while conscious, and hidden attackers gain no advantage against you."},
+  {n:'Skilled',badge:'',t:'Proficiency in three extra skills or tools.'},
+  {n:'Observant',badge:'',t:'+5 to passive Perception and passive Investigation. You can read lips.'},
+  {n:'Resilient',badge:'',t:"+1 to an ability score and proficiency in that ability's saving throws."},
+  {n:'Cursed Perception',badge:'Rare',t:'Your senses detect cursed energy disturbances. 30 ft CE sight. Invisible curses within range gain no advantage against you. Advantage on checks to detect barriers, curses and CE signatures.'}],
+ story:"Ash grew up in Pyreholm, an alchemist village built on ancient ley lines where transmutation has been practiced for centuries. The air crackles with residual energy and the streets are paved in obsidian and emberstone, leftovers of old experiments. Its people built tools that turned cursed energy into alchemy and back again.\n\nPyreholm was never safe. Rival towns raided it. Anti-alchemists, sorcerers who could transmute but refused to because alchemy might one day reverse life itself, opposed it. Worse were the alchemists who used the craft for gain, fusing people into what they called chimera.\n\nOne day a rogue alchemist fused about ten people into a single Flame Chimera. The alchemist fled, but dropped a white glove marked with a transmutation circle. The chimera raged through the town, wailing in anger and terror; its pain fed its flames until the air turned hot, dry and hard to breathe, and the strongest alchemists on the front line faltered.\n\nAsh walked toward it. Burning debris caught his face and left burn marks across the top of his forehead. He drew a circle and summoned an Ember Hound, but its fire was nothing beside the chimera's. Then Ash picked up the white glove and pulled it onto his right hand. He saw the truth of alchemy. His power surged, his hound grew stronger, and for the first time its flames clashed with the chimera's on equal terms.\n\nThe glove was later given back to him by his adoptive father, Gojo Senzoku.",storyTag:'Pyreholm incident',appearance:"Black hair that falls over the eyes. Burn scars across the top of the forehead from the chimera's debris. A dark military greatcoat with brass trim over a navy uniform. On the right hand, a white glove stitched with a crimson transmutation circle. Snaps produce sparks; claps produce a low ringing hum.",
+ knight:{name:'Spectral Edge Knight',type:'medium construct · shikigami',ac:20,vowAc:22,speed:'80 ft · fly 50 ft (hover)',saves:'Dex +14 · Wis +8',perHp:70,slashHit:14,slashDice:'6d8',slashNec:'4d10',crossDice:'10d6',crossDC:22,dashDice:'3d8',resDice:'11d8+6',harvest:50,harvestVow:75,notes:'',presets:[{n:'Tank',hp:200},{n:'Skirmisher',hp:80}]},
+ glove:{name:"The Alchemist's Glove",badge:'Special Grade Cursed Tool',text:'Given to you by your adoptive father, Gojo Senzoku. Its power is tied to you: to your cursed technique and to your reserves.',bullets:"Holds a separate reserve of 15,000 CE.\n+3 to cursed-technique rolls and +3 to your CE DC.\nRequired for the Knight's Soul Swap."}
+};
+const BUILTIN=new Set(DEF.tech.map(t=>t.id));
+const DEFT=Object.fromEntries(DEF.tech.map(t=>[t.id,t]));
+const DEFS=Object.fromEntries(DEF.shiki.map(x=>[x.id,x]));
+let ABIL,PROF,SAVES,SKILLS,RES,VOW_COST,TECH,TMAP,SHIKI,SMAP,CB;
 const ELEM={fire:'fire',ice:'ice',metal:'silver',poison:'poison',lightning:'volt',ghost:'ghost',water:'water',ash:'smoke'};
 
 /* ====================================================================
@@ -783,7 +806,7 @@ const ELEM={fire:'fire',ice:'ice',metal:'silver',poison:'poison',lightning:'volt
 ==================================================================== */
 function defaults(){
   const shiki={};
-  for(const s of SHIKI){const hp=s.hp0!=null?s.hp0:s.max;shiki[s.id]={hp,max:s.max,inv:Math.round(s.max*s.perHp),titan:false,heat:0,rech:{},units:s.units?s.units.map(u=>u[1]):null};}
+  for(const s of DEF.shiki){const hp=s.hp0!=null?s.hp0:s.max;shiki[s.id]={hp,max:s.max,inv:Math.round(s.max*s.perHp),titan:false,heat:0,rech:{},units:s.units?s.units.map(u=>u[1]):null};}
   return {v:1,hp:245,hpMax:245,temp:85,ds:0,df:0,
     ce:{body:29100,glove:15000,shards:24600,stone:40000},
     glove:true,vow:false,after:false,acBase:14,
@@ -793,7 +816,7 @@ function defaults(){
     knight:{hp:0,max:200,temp:0,rech:true,feedback:false},
     traits:{pers:'',ideals:'',bonds:'',flaws:'',notes:''},
     grade:'Special Grade',reduce:false,log:[],filter:'all',tab:'tech',
-    vows:{reveal:false,custom:false},custom:{name:'Custom vow',text:'',dc:0,atk:0,ac:0},
+    vows:{reveal:false},customVows:[{name:'Custom vow',text:'',dc:0,atk:0,ac:0,on:false}],edit:false,data:JSON.parse(JSON.stringify(DEF)),
     domain:{on:false,round:0,max:5,name:'',effect:'',bonus:0,cost:0},
     skp:{},hdUsed:0,money:{yen:0,gp:0},fact:'all',fcost:1050,faff:false,style:'anime',cutins:true,
     inv:[{id:'glove',n:"Alchemist's Glove",note:'15,000 CE reserve · +3 to technique rolls and DC',eq:true,fixed:true},
@@ -803,22 +826,22 @@ function defaults(){
 }
 let st=defaults();
 const KEY='ash-jjk-sheet-v1';
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);st=merge(defaults(),d);}}catch(e){}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);st=merge(defaults(),d);if(d.custom&&!d.customVows)st.customVows=[Object.assign({},d.custom,{on:!!(d.vows&&d.vows.custom)})];}}catch(e){}}
 function merge(a,b){if(!b||typeof b!=='object')return a;for(const k in b){if(a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])&&b[k]&&typeof b[k]==='object')a[k]=merge(a[k],b[k]);else a[k]=b[k];}return a;}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}},200);}
 
 /* derived */
-const ceMod=()=>mod(ABIL.int);
-const vowB=k=>(st.vows.reveal?2:0)+(st.vows.custom?(+st.custom[k]||0):0)+(st.domain.on?(+st.domain.bonus||0):0);
-const DC=()=>8+PROF+ceMod()+(st.glove?3:0)+(st.vow?5:0)+(st.knight.feedback?2:0)+vowB('dc');
-const ATK=()=>PROF+ceMod()+4+(st.glove?3:0)+(st.vow?4:0)+vowB('atk');
-function resMax(r){if(r.id==='body')return r.max-(st.vow?VOW_COST:0);return r.max;}
+const ceMod=()=>mod(ABIL[CB.castAbil||'int']||10);
+const vowB=k=>(st.vows.reveal?2:0)+st.customVows.reduce((a,v)=>a+(v.on?(+v[k]||0):0),0)+(st.domain.on?(+st.domain.bonus||0):0);
+const DC=()=>(+CB.dcBase||0)+PROF+ceMod()+(+CB.dcMisc||0)+(st.glove?+CB.gloveBonus||0:0)+(st.vow?+CB.vowDC||0:0)+(st.knight.feedback?2:0)+vowB('dc');
+const ATK=()=>PROF+ceMod()+(+CB.atkMisc||0)+(st.glove?+CB.gloveBonus||0:0)+(st.vow?+CB.vowAtk||0:0)+vowB('atk');
+function resMax(r){if(r===RES[0])return r.max-(st.vow?VOW_COST:0);return r.max;}
 const invEq=id=>{const it=st.inv.find(i=>i.id===id);return !it||it.eq;};
 const resLocked=r=>(r.glove&&!st.glove)||(r.item&&!invEq(r.id));
 function resAvail(r){return resLocked(r)?0:Math.min(st.ce[r.id],resMax(r));}
 const ceTotal=()=>RES.reduce((a,r)=>a+resAvail(r),0);
 const ceMaxTotal=()=>RES.reduce((a,r)=>a+(resLocked(r)?0:resMax(r)),0);
-function acTotal(){let a=st.acBase;if(st.ac.carbon)a+=2;if(st.ac.serpent)a+=2;if(st.ac.fusion)a+=3;if(st.ac.magnet)a+=2;if(st.ac.furnace)a+=2;if(st.vows.custom)a+=(+st.custom.ac||0);return a;}
+function acTotal(){let a=st.acBase;if(st.ac.carbon)a+=2;if(st.ac.serpent)a+=2;if(st.ac.fusion)a+=3;if(st.ac.magnet)a+=2;if(st.ac.furnace)a+=2;a+=st.customVows.reduce((s2,v)=>s2+(v.on?(+v.ac||0):0),0);return a;}
 
 function spend(cost){
   cost=Math.round(cost);
@@ -1692,7 +1715,7 @@ function drawToken(D,id,x,y,o={}){
   D.lineWidth=3;D.strokeStyle=id==='ash'?'#c59b27':id==='tgt'?'#d6363e':id==='knight'?'#6fb0ff':titan?'#ff3a1a':(sh&&ELC[sh.elem])||'#8a84ff';D.beginPath();D.arc(x,y,r,0,6.283);D.stroke();
   if(id==='tgt'&&T.stuck>0){D.save();D.strokeStyle='#c2c9d2';D.lineWidth=2;D.setLineDash([2,3]);D.beginPath();D.arc(x,y,r+3,0,6.283);D.stroke();D.restore();}
   if(!o.noLabel){
-    const name=id==='ash'?'Ash':id==='tgt'?'Cursed Spirit':id==='knight'?'Edge Knight':(sh?sh.name:'Shikigami');pill(D,x,y+r+13,name,'#e8e2d5');
+    const name=id==='ash'?st.data.ident.name:id==='tgt'?'Cursed Spirit':id==='knight'?'Edge Knight':(sh?sh.name:'Shikigami');pill(D,x,y+r+13,name,'#e8e2d5');
     let bar=null;if(id==='ash')bar=st.hp/st.hpMax;else if(id==='knight')bar=st.knight.max?st.knight.hp/st.knight.max:null;else if(id==='comp'&&sh){const d=st.shiki[sh.id];bar=d&&d.max?d.hp/d.max:null;}
     if(bar!=null){D.fillStyle='rgba(0,0,0,.7)';D.fillRect(x-22,y-r-11,44,6);D.fillStyle=bar>.5?'#6fcf97':bar>.25?'#f0c23a':'#e04848';D.fillRect(x-22,y-r-11,44*clamp(bar,0,1),6);}
     if(id==='tgt'){const cs=[];if(T.burn>0)cs.push(['BURNING','#ff8a3d']);if(pr)cs.push(['PRONE','#bdb3a0']);if(T.stuck>0)cs.push(['RESTRAINED','#c2c9d2']);if(T.silenced>0)cs.push(['SILENCED','#a99cff']);if(T.haunted>0)cs.push(['HAUNTED','#a585ff']);cs.forEach((c2,i)=>pill(D,x+r+48,y-14+i*20,c2[0],c2[1]));}
@@ -1833,9 +1856,9 @@ function renderVitals(){
   const hpPct=st.hp/st.hpMax*100;
   $('#vitals').innerHTML=`
    <div class="vital hp"><div class="lbl">Hit Points</div><div class="val">${st.hp}<span style="font-size:14px;color:var(--muted)">/${st.hpMax}</span></div><div class="sm">${st.temp?`+${st.temp} temp`:'no temp HP'} · ${Math.round(hpPct)}%</div>${hpBar()}<div class="vq"><button data-hpq="-1" aria-label="Lose 1 HP">−1</button><button data-hpq="-5" aria-label="Lose 5 HP">−5</button><button data-hpq="5" aria-label="Gain 5 HP">+5</button><button data-hpq="full">Heal</button></div></div>
-   <div class="vital"><div class="lbl">Armor Class</div><div class="val">${acTotal()}</div><div class="sm">Init +10 · Speed ${st.buffs.dance?'60':'30'} ft</div></div>
+   <div class="vital"><div class="lbl">Armor Class</div><div class="val">${acTotal()}</div><div class="sm">Init ${sgn(+CB.init||0)} · Speed ${(+CB.speed||0)+(st.buffs.dance?30:0)} ft</div></div>
    <div class="vital dc"><div class="lbl">CE Save DC</div><div class="val">${DC()}</div><div class="sm">${dcNote()}</div></div>
-   <div class="vital atk"><div class="lbl">CE Attack</div><div class="val">${sgn(ATK())}</div><div class="sm">Prof +5 · PP 22</div></div>`;
+   <div class="vital atk"><div class="lbl">CE Attack</div><div class="val">${sgn(ATK())}</div><div class="sm">Prof ${sgn(PROF)} · PP ${CB.pp}</div></div>`;
 }
 function renderCE(){
   const tot=ceTotal(),mx=ceMaxTotal();
@@ -1847,7 +1870,7 @@ function renderCE(){
     h+=`<div class="res${locked?' locked':''}"><span class="rn"><i class="sw" style="background:${r.col}"></i>${esc(r.name)}${locked?' · unequipped':''}${r.rest?'':' <span class="badge red">no rest</span>'}</span><span class="rv">${fmt(resAvail(r))} / ${fmt(m)}</span><div class="bar"><i style="width:${m?resAvail(r)/m*100:0}%;background-color:${r.col}"></i></div></div>`;}
   h+=`<div class="ce-ctrl"><input type="number" id="ce-amt" placeholder="amount" aria-label="CE amount" min="0"><button class="xbtn" data-ce="spend">Spend</button><button class="xbtn" data-ce="gain">Restore</button><button class="xbtn ok" data-ce="rest">Long rest</button></div><div class="ce-ctrl"><span style="font-size:11px;color:var(--muted)">Quick</span><button class="xbtn" data-ceq="-100">−100</button><button class="xbtn" data-ceq="-1000">−1,000</button><button class="xbtn" data-ceq="1000">+1,000</button><button class="xbtn" data-ceq="5000">+5,000</button></div>`;
   if(st.after)h+=`<div class="flag">Follow Through: next ritual costs 25% less</div>`;
-  if(st.vow)h+=`<div class="flag" style="color:var(--crimson);border-color:rgba(214,54,62,.5)">Vow: ${fmt(VOW_COST)} CE bound to the Knight</div>`;
+  if(st.vow)h+=`<div class="flag" style="color:var(--crimson-t);border-color:rgba(214,54,62,.5)">Vow: ${fmt(VOW_COST)} CE bound to the ${esc(st.data.knight.name)}</div>`;
   $('#ce-body').innerHTML=h;
   if(RES.some(r=>!r.rest))0;
 }
@@ -1862,10 +1885,10 @@ function renderTech(){
   $('#tech-cards').innerHTML=(list.length?'':'<p class="intro">No techniques match these filters.</p>')+list.map(t=>{
     const extras=techExtras(t);
     const casts=['circle','clap','snap'].map(m=>{const c=finalCost(costFor(t,m,extraCost(t)));return `<button class="cast${m===t.mode?' def':''}" data-cast="${t.id}" data-mode="${m}"><span class="k">${RIT[m].k}</span><span class="e">${RIT[m].e}</span><span class="c">${fmt(c)} CE</span></button>`;}).join('');
-    return `<article class="card" id="card-${t.id}"><div class="strip"><h4>${esc(t.name)}</h4><span class="cat">${esc(t.cat)}<span class="emp">領域 empowered</span></span></div><div class="seal" aria-hidden="true">${t.jp}</div>
+    return `<article class="card" id="card-${t.id}"><div class="strip"><h4>${esc(t.name)}</h4><span class="cat">${esc(t.cat)}${t.custom?' · custom':''}<span class="emp">領域 empowered</span><button class="ed edb" data-edtech="${t.id}">Edit</button></span></div><div class="seal" aria-hidden="true">${t.jp}</div>
       <div class="meta"><span>${esc(t.range)}</span><span class="s">${esc(t.roll)}${/save|DC/i.test(t.roll)&&!/DC/.test(t.roll)?' · DC '+DC():''}${/Attack/i.test(t.roll)?' '+sgn(ATK()):''}</span><span class="d">${esc(t.dmg)}</span></div>
       <p>${esc(t.text)}</p>${t.more?`<details><summary>More</summary>${esc(t.more)}</details>`:''}
-      ${extras?`<div class="extras">${extras}</div>`:''}<div class="spacer"></div><div class="go">${casts}</div></article>`;}).join('');
+      ${extras?`<div class="extras">${extras}</div>`:''}<div class="spacer"></div><div class="go">${casts}</div></article>`;}).join('')+'<button class="addcard ed" data-addtech="1">+ New technique</button>';
 }
 function extraCost(t){if(t.id==='overhaul'){const n=Math.max(0,+(($('#oh-extra')||{}).value||ohExtra));return Math.min(n*70,2000-285);}return 0;}
 let ohExtra=0;
@@ -1874,13 +1897,13 @@ function techExtras(t){
   switch(t.id){
     case'pyro':return `<label><input type="checkbox" id="pyro-shout" ${pyroShout?'checked':''}> Scream it (attack roll, full damage)</label>`;
     case'overhaul':return `<label>Extra spikes <input type="number" id="oh-extra" min="0" max="24" value="${ohExtra}"></label><span style="color:var(--muted)">+70 CE each</span>`;
-    case'smoke':return `<button class="xbtn hot" data-x="smoke2" ${cloud?'':'disabled'}>Detonate · Snap · ${fmt(finalCost(280))} CE</button>`;
+    case'smoke':return `<button class="xbtn hot" data-x="smoke2" ${cloud?'':'disabled'}>Detonate · Snap · ${fmt(finalCost(tv('smoke','cost2',280)))} CE</button>`;
     case'quick':return `<button class="xbtn hot" data-x="solidify" ${pool?'':'disabled'}>Solidify · Snap · free</button>`;
-    case'carbon':return `<button class="xbtn hot" data-x="shards" ${st.buffs.carbon?'':'disabled'}>Shard Burst · ${fmt(finalCost(1000))} CE</button><button class="xbtn" data-x="carbon-off" ${st.buffs.carbon?'':'disabled'}>End hardening</button>`;
+    case'carbon':return `<button class="xbtn hot" data-x="shards" ${st.buffs.carbon?'':'disabled'}>Shard Burst · ${fmt(finalCost(tv('carbon','cost2',1000)))} CE</button><button class="xbtn" data-x="carbon-off" ${st.buffs.carbon?'':'disabled'}>End hardening</button>`;
     case'mirage':return `<button class="xbtn hot" data-x="mirageBoom" ${S.dupes.length?'':'disabled'}>Detonate ${S.dupes.length||''} duplicates · Snap</button>`;
-    case'dance':return `<button class="xbtn hot" data-x="kick" ${st.buffs.dance?'':'disabled'}>Flame kick +8d8</button><button class="xbtn hot" data-x="devour" ${st.buffs.dance?'':'disabled'}>Devour Kick · ${fmt(finalCost(300))} CE</button><button class="xbtn" data-x="dance-off" ${st.buffs.dance?'':'disabled'}>Land</button>`;
+    case'dance':return `<button class="xbtn hot" data-x="kick" ${st.buffs.dance?'':'disabled'}>Flame kick +${esc(tv('dance','dice','8d8'))}</button><button class="xbtn hot" data-x="devour" ${st.buffs.dance?'':'disabled'}>Devour Kick · ${fmt(finalCost(tv('dance','cost2',300)))} CE</button><button class="xbtn" data-x="dance-off" ${st.buffs.dance?'':'disabled'}>Land</button>`;
     case'siphon':return `<span style="color:var(--muted)">Targets the stage curse. For shikigami, use Siphon on a fallen card.</span>`;
-    case'fusion':{const c=SMAP[st.stageComp];return `<label>Form <select id="fusion-form"><option value="weapon">Weapon (+16d8)</option><option value="armor">Armor (+3 AC)</option></select></label><span style="color:var(--muted)">Fuses: <b style="color:var(--paper)">${c?esc(c.name):'—'}</b></span>${st.buffs.fusion?`<button class="xbtn hot" data-x="fstrike" ${st.buffs.fusion.form==='weapon'?'':'disabled'}>Fused strike</button><button class="xbtn" data-x="fusion-off">Release</button>`:''}`;}
+    case'fusion':{const c=SMAP[st.stageComp];return `<label>Form <select id="fusion-form"><option value="weapon">Weapon (+${esc(tv('fusion','dice','16d8'))})</option><option value="armor">Armor (+3 AC)</option></select></label><span style="color:var(--muted)">Fuses: <b style="color:var(--paper)">${c?esc(c.name):'—'}</b></span>${st.buffs.fusion?`<button class="xbtn hot" data-x="fstrike" ${st.buffs.fusion.form==='weapon'?'':'disabled'}>Fused strike</button><button class="xbtn" data-x="fusion-off">Release</button>`:''}`;}
     case'titan':{const c=SMAP[st.stageComp];const s=st.shiki[st.stageComp];return `<span style="color:var(--muted)">Staged: <b style="color:var(--paper)">${c?esc(c.name):'—'}</b> ${s&&s.hp<=0?'<span class="badge red">fallen</span>':'<span class="badge gold">must fall first</span>'}</span>`;}
   }
   return '';
@@ -1901,7 +1924,7 @@ function renderShiki(){
     return `<article class="sk${down?' down':''}${on?' onstage':''}">
       <div class="sk-head"><canvas width="48" height="48" data-port="${s.kind}"></canvas><div>
         <h4>${esc(s.name)} ${d.titan?'<span class="badge red">Titan</span>':''}${down&&!d.titan?'<span class="badge red">Fallen</span>':''}${on?' <span class="badge gold">Staged</span>':''}</h4>
-        <div class="role">${esc(s.role)} · ${esc(s.mat)} · AC 20 · ${esc(s.move)}</div>
+        <div class="role">${esc(s.role)} · ${esc(s.mat)} · AC ${s.ac??20} · ${esc(s.move)}</div><button class="ed edb" data-edshiki="${s.id}" style="margin-top:4px">Edit</button>
         <div class="hpbar${d.titan?' titan':''}"><i style="width:${pct}%"></i></div>
         <div class="hprow"><span class="num">${d.hp} / ${d.max} HP</span><button class="xbtn" data-shp="${s.id}" data-d="-10">-10</button><button class="xbtn" data-shp="${s.id}" data-d="-1">-1</button><button class="xbtn" data-shp="${s.id}" data-d="1">+1</button><input type="number" data-shpset="${s.id}" value="${d.hp}" aria-label="${esc(s.name)} HP"></div>
       </div></div>
@@ -1912,36 +1935,32 @@ function renderShiki(){
         <select data-summode="${s.id}" aria-label="Ritual"><option value="circle">Circle ${fmt(per*.5)}/HP</option><option value="clap" selected>Clap ${fmt(per)}/HP</option><option value="snap">Snap ${fmt(per*2)}/HP</option></select>
         <button class="xbtn hot" data-summon="${s.id}">Summon</button>
         ${down?`<button class="xbtn" data-ssiphon="${s.id}">Siphon ${fmt(d.inv*.5)} CE</button><button class="xbtn hot" data-stitan="${s.id}">Ashen Titan · ${fmt(finalCost(1050))}</button>`:''}
-      </div></article>`;}).join('');
+      </div></article>`;}).join('')+'<button class="addcard ed" data-addshiki="1">+ New shikigami</button>';
   drawPortraits();
 }
 function drawPortraits(){
   $$('canvas[data-port]').forEach(c=>{const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#08070a';ctx.fillRect(0,0,48,48);const prev=C;C=ctx;const kind=c.dataset.port;const h=creatureH(kind);const sc=h>26?1:1.4;noSpawn=true;try{drawCreature(kind,24-(kind==='mammoth'?3:0),44,1.2,{scale:sc,still:true});}finally{noSpawn=false;}C=prev;});
 }
 function renderKnight(){
-  const k=st.knight;const v=st.vow;const pct=k.max?clamp(k.hp/k.max,0,1)*100:0;const ac=v?22:20;
+  const k=st.knight,v=st.vow,KD=st.data.knight,pct=k.max?clamp(k.hp/k.max,0,1)*100:0,ac=v?KD.vowAc:KD.ac,hv=v?KD.harvestVow:KD.harvest,live=k.hp>0||v;
   $('#knight-wrap').innerHTML=`
   <div class="panel">
-    <div class="ph"><h3>Spectral Edge Knight</h3><span class="tag">medium construct · shikigami</span></div>
+    <div class="ph"><h3>${esc(KD.name)}</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">${esc(KD.type)}</span><button class="ed edb" data-edknight="1">Edit</button></span></div>
     <div class="pb">
       <div class="sk-head" style="padding:0 0 10px"><canvas width="48" height="48" data-port="knight"></canvas><div>
-        <dl class="kv"><dt>AC</dt><dd>${ac} ${v?'(vow +2)':'(cursed armor)'}</dd><dt>Speed</dt><dd>80 ft · fly 50 ft (hover)</dd><dt>Saves</dt><dd>Dex +14 · Wis +8</dd><dt>Cost</dt><dd>1 HP per 70 CE · 35 with full circle</dd></dl>
+        <dl class="kv"><dt>AC</dt><dd>${ac}${v?' (vow)':''}</dd><dt>Speed</dt><dd>${esc(KD.speed)}</dd><dt>Saves</dt><dd>${esc(KD.saves)}</dd><dt>Cost</dt><dd>1 HP per ${fmt(KD.perHp)} CE · ${fmt(KD.perHp/2)} with full circle</dd></dl>
       </div></div>
       <div class="hpbar"><i style="width:${pct}%"></i></div>
       <div class="hprow"><span class="num">${k.hp} / ${k.max} HP${k.temp?` · +${k.temp} temp`:''}</span><button class="xbtn" data-khp="-10">-10</button><button class="xbtn" data-khp="10">+10</button><input type="number" id="k-hp" value="${k.hp}" aria-label="Knight HP"></div>
-      <div class="hprow" style="margin-top:10px">
-        <button class="xbtn hot" data-ksum="200" data-km="clap">Tank 200 HP · ${fmt(finalCost(14000))}</button>
-        <button class="xbtn hot" data-ksum="200" data-km="circle">Tank · circle ${fmt(finalCost(7000))}</button>
-        <button class="xbtn hot" data-ksum="80" data-km="clap">Skirmisher 80 · ${fmt(finalCost(5600))}</button>
-        <button class="xbtn hot" data-ksum="80" data-km="circle">Skirmisher · circle ${fmt(finalCost(2800))}</button>
-      </div>
-      <div class="pas" style="margin-top:10px"><b>Bitter Blade Harvest.</b> ${v?'<b style="color:var(--crimson)">75%</b>':'50%'} of blade damage becomes temp HP for the Knight. At full HP it overflows to Ash as a Ghost-Fire Shield (1 minute).${v?' Alchemical Feedback: each gain grants Ash +2 DC for the next turn.':''}</div>
-      <div class="pas"><b>Cursed Afterimage.</b> If Ash hits with a technique, the Knight's next attack on that target has advantage. If the Knight hits, Ash's next ritual costs 25% less.</div>
-      <div class="act"><div><b>Spectral Siphon</b> <span class="t">+14 · 6d8 slashing + 4d10 necrotic · heals the necrotic</span></div><button class="xbtn hot" data-kact="slash" ${k.hp>0||v?'':'disabled'}>Use</button></div>
-      <div class="act"><div><b>Blue Flare Cross-Slash</b> <span class="t">R5–6 · 30 ft cone · DC 22 Dex · 10d6 fire · Haunted 2 turns</span></div>${k.rech?`<button class="xbtn hot" data-kact="cross" ${k.hp>0||v?'':'disabled'}>Use</button>`:`<button class="xbtn" data-kact="rech">Recharge 5–6</button>`}</div>
-      <div class="act"><div><b>Phantom Force Dash</b> <span class="t">Bonus · teleport 40 ft · Quick Strike 3d8</span></div><button class="xbtn hot" data-kact="dash" ${k.hp>0||v?'':'disabled'}>Use</button></div>
-      <div class="act"><div><b>Soul Swap</b> <span class="t">Reaction · swap places, +5 AC vs that hit${v?' · unlimited':''}${st.glove?'':' · needs the glove'}</span></div><button class="xbtn hot" data-kact="swap" ${(k.hp>0||v)&&st.glove?'':'disabled'}>Use</button></div>
-      ${v?`<div class="act"><div><b>Spectral Resonance</b> <span class="t">Action · synchronized blades: Ash gains Spectral Siphon for one strike, the Knight may use Total Soul Death free</span></div><button class="xbtn hot" data-kact="res">Use</button></div>`:''}
+      <div class="hprow" style="margin-top:10px">${(KD.presets||[]).map(p=>`<button class="xbtn hot" data-ksum="${+p.hp||1}" data-km="clap">${esc(p.n)} ${+p.hp||1} HP · ${fmt(finalCost((+p.hp||1)*KD.perHp))}</button><button class="xbtn hot" data-ksum="${+p.hp||1}" data-km="circle">${esc(p.n)} · circle ${fmt(finalCost((+p.hp||1)*KD.perHp/2))}</button>`).join('')}</div>
+      <div class="pas" style="margin-top:10px"><b>Bitter Blade Harvest.</b> <b style="color:var(--crimson-t)">${hv}%</b> of blade damage becomes temp HP for the Knight. At full HP it overflows to Ash as a Ghost-Fire Shield (1 minute).${v?' Alchemical Feedback: each gain grants +2 DC for the next turn.':''}</div>
+      <div class="pas"><b>Cursed Afterimage.</b> If you hit with a technique, the Knight's next attack on that target has advantage. If the Knight hits, your next ritual costs 25% less.</div>
+      ${KD.notes?`<div class="pas" style="white-space:pre-line">${esc(KD.notes)}</div>`:''}
+      <div class="act"><div><b>Spectral Siphon</b> <span class="t">${sgn(+KD.slashHit||0)} · ${esc(KD.slashDice)} slashing + ${esc(KD.slashNec)} necrotic · heals the necrotic</span></div><button class="xbtn hot" data-kact="slash" ${live?'':'disabled'}>Use</button></div>
+      <div class="act"><div><b>Blue Flare Cross-Slash</b> <span class="t">R5–6 · 30 ft cone · DC ${KD.crossDC} Dex · ${esc(KD.crossDice)} fire · Haunted 2 turns</span></div>${k.rech?`<button class="xbtn hot" data-kact="cross" ${live?'':'disabled'}>Use</button>`:`<button class="xbtn" data-kact="rech">Recharge 5–6</button>`}</div>
+      <div class="act"><div><b>Phantom Force Dash</b> <span class="t">Bonus · teleport 40 ft · Quick Strike ${esc(KD.dashDice)}</span></div><button class="xbtn hot" data-kact="dash" ${live?'':'disabled'}>Use</button></div>
+      <div class="act"><div><b>Soul Swap</b> <span class="t">Reaction · swap places, +5 AC vs that hit${v?' · unlimited':''}${st.glove?'':' · needs the glove'}</span></div><button class="xbtn hot" data-kact="swap" ${live&&st.glove?'':'disabled'}>Use</button></div>
+      ${v?`<div class="act"><div><b>Spectral Resonance</b> <span class="t">Action · synchronized blades (Knight adds ${esc(KD.resDice)} free)</span></div><button class="xbtn hot" data-kact="res">Use</button></div>`:''}
     </div>
   </div>`;
   drawPortraits();
@@ -1951,33 +1970,33 @@ function renderStats(){
   $('#abil').innerHTML=Object.keys(ABIL).map(k=>`<button class="ab" data-check="${k}"><div class="l">${k.toUpperCase()}</div><div class="m">${sgn(mod(ABIL[k]))}</div><span class="s">${ABIL[k]}</span></button>`).join('');
   $('#saves').innerHTML=SAVES.map(([k,v,p])=>`<button class="row" data-save="${k}" data-v="${v}"><span class="dot${p?' on':''}"></span><span>${ABN[k]}</span><span class="v">${sgn(v)}</span></button>`).join('');
   $('#skills').innerHTML=SKILLS.map(([n,a,v,p])=>{const lv=st.skp[n]??p;const val=v+(lv-p)*5;return `<div class="row2"><button class="pipb" data-pip="${esc(n)}" title="Proficiency: click to cycle" aria-label="${esc(n)}: ${['not proficient','proficient','expertise'][lv]}"><i class="${lv>=1?'on':''}"></i><i class="${lv>=2?'on x':''}"></i></button><button class="rb" data-skill="${esc(n)}" data-v="${val}"><span>${esc(n)} <span class="a">${a}</span></span><span class="v">${sgn(val)}</span></button></div>`;}).join('');
-  $('#passives').innerHTML=`<div><b>22</b>Passive Perception</div><div><b>12</b>Passive Insight</div><div><b>25</b>Passive Investigation</div>`;
-  const atks=[['Initiative','+10','Alert feat included','data-init="1"'],['Unarmed Strike',sgn(mod(ABIL.str)+PROF),'melee · 5 bludgeoning','data-atk="unarmed"'],['Flicker Flame',sgn(ATK()),'3d8+1 fire · snap '+fmt(finalCost(30))+' CE','data-cast="flicker" data-mode="snap"']];
-  if(st.buffs.dance)atks.push(['Pyro Dance kick',sgn(ATK()),'+8d8 bludgeoning · 3 recoil','data-x="kick"']);
-  if(st.buffs.fusion&&st.buffs.fusion.form==='weapon')atks.push(['Fused weapon strike',sgn(ATK()),'+16d8 '+st.buffs.fusion.elem,'data-x="fstrike"']);
+  $('#passives').innerHTML=`<div><b>${CB.pp}</b>Passive Perception</div><div><b>${CB.pins}</b>Passive Insight</div><div><b>${CB.pinv}</b>Passive Investigation</div>`;$('#hp-tag').textContent='max '+st.hpMax;
+  const atks=[['Initiative',sgn(+CB.init||0),'click to roll','data-init="1"'],['Unarmed Strike',sgn(mod(ABIL.str)+PROF),'melee · 1 + Str bludgeoning','data-atk="unarmed"'],...TECH.filter(t=>techKind(t)==='atk').slice(0,5).map(t=>[t.name,sgn(ATK()),`${t.dmg} · ${RIT[t.mode].k.toLowerCase()} ${fmt(finalCost(costFor(t,t.mode)))} CE`,`data-cast="${t.id}" data-mode="${t.mode}"`])];
+  if(st.buffs.dance)atks.push(['Pyro Dance kick',sgn(ATK()),'+'+tv('dance','dice','8d8')+' bludgeoning · 3 recoil','data-x="kick"']);
+  if(st.buffs.fusion&&st.buffs.fusion.form==='weapon')atks.push(['Fused weapon strike',sgn(ATK()),'+'+tv('fusion','dice','16d8')+' '+st.buffs.fusion.elem,'data-x="fstrike"']);
   $('#attacks').innerHTML=atks.map(([n,b,d,at])=>`<button class="row" ${at}><span class="dot on"></span><span>${esc(n)} <span class="a">${esc(d)}</span></span><span class="v">${b}</span></button>`).join('');
   $('#hp-panel').innerHTML=`${hpBar()}<div class="vq" style="max-width:300px"><button data-hpq="-1">−1</button><button data-hpq="-5">−5</button><button data-hpq="5">+5</button><button data-hpq="full">Heal to full</button></div>
     <div class="hprow"><span class="num" style="font-size:18px">${st.hp} / ${st.hpMax}</span><span class="num" style="color:var(--ce)">+${st.temp} temp</span></div>
     <div class="hp-ctrl"><input type="number" id="hp-amt" placeholder="amount" min="0" aria-label="HP amount"><button class="xbtn hot" data-hp="dmg">Damage</button><button class="xbtn ok" data-hp="heal">Heal</button><button class="xbtn" data-hp="temp">Set temp</button></div>
-    <div class="hd" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px"><span>Hit Dice d6 · <b class="num">${13-st.hdUsed}</b>/13</span><span class="pips">${Array.from({length:13},(_,i)=>`<button aria-label="hit die ${i+1}" data-hdp="${i+1}" class="${i<13-st.hdUsed?'on':''}"></button>`).join('')}</span><button class="xbtn" data-hd="spend" ${st.hdUsed>=13?'disabled':''}>Spend 1d6+5</button></div>
+    <div class="hd" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px"><span>Hit Dice · ${esc(CB.hdDie)} · <b class="num">${CB.hdCount-st.hdUsed}</b>/${CB.hdCount}</span><span class="pips">${Array.from({length:CB.hdCount},(_,i)=>`<button aria-label="hit die ${i+1}" data-hdp="${i+1}" class="${i<CB.hdCount-st.hdUsed?'on':''}"></button>`).join('')}</span><button class="xbtn" data-hd="spend" ${st.hdUsed>=CB.hdCount?'disabled':''}>Spend ${esc(CB.hdDie)}</button></div>
     ${st.vow?`<div style="font-size:12px;color:var(--ce2);margin-top:6px">Shared Lifeline ${lifeline?'on: damage is split with the Knight':'off'}</div>`:''}
     <div class="death" style="margin-top:12px"><span>Death saves</span>
       <span>Success <span class="pips">${[1,2,3].map(n=>`<button aria-label="success ${n}" data-ds="s" data-n="${n}" class="${st.ds>=n?'on':''}"></button>`).join('')}</span></span>
       <span class="fail">Failure <span class="pips">${[1,2,3].map(n=>`<button aria-label="failure ${n}" data-ds="f" data-n="${n}" class="${st.df>=n?'on':''}"></button>`).join('')}</span></span>
       <button class="xbtn" data-roll="death">Roll</button></div>`;
   $('#ac-panel').innerHTML=`<div class="hprow"><span class="num" style="font-size:30px;font-weight:700">${acTotal()}</span>
-     <span class="seg"><button data-acbase="14" aria-pressed="${st.acBase===14}">Base 14</button><button data-acbase="20" aria-pressed="${st.acBase===20}">Base 20</button></span></div>
+     <span class="seg">${acOpts().map(v=>`<button data-acbase="${v}" aria-pressed="${st.acBase===v}">Base ${v}</button>`).join('')}</span></div>
      <div class="acmods">${[['carbon','Carbon Hardening +2'],['serpent','Serpent coil +2'],['fusion','Armor Fusion +3'],['magnet','Magnetic field +2'],['furnace','Furnace Shield +2']].map(([k,n])=>`<button data-acmod="${k}" aria-pressed="${!!st.ac[k]}">${n}</button>`).join('')}</div>
-     <p style="font-size:12px;color:var(--muted);margin:10px 0 0">The sheet lists AC 14/20. Toggle the base you use; technique buffs switch on automatically when cast.</p>`;
+     <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Pick the base AC you are using (edit the choices in Edit mode). Technique buffs switch on automatically when cast.</p>`;
 }
-function renderGlove(){
-  $('#glove-panel').innerHTML=`<div class="ph"><h3>The Alchemist's Glove</h3><span class="badge red">Special Grade Cursed Tool</span></div>
+function renderGlove(){const GD=st.data.glove;
+  $('#glove-panel').innerHTML=`<div class="ph"><h3>${esc(GD.name)}</h3><span style="display:flex;gap:8px;align-items:center"><span class="badge red">${esc(GD.badge)}</span><button class="ed edb" data-edglove="1">Edit</button></span></div>
    <div class="pb">
      <div class="portrait" style="grid-template-columns:96px minmax(0,1fr)"><canvas id="glove-cv" width="24" height="24" style="width:96px;height:96px;image-rendering:pixelated;background:#0a080c;border:1px solid var(--line2)"></canvas>
-     <div style="font-size:13px;color:var(--paper2)">Given to you by your adoptive father, Gojo Senzoku. Its power is tied to you: to your cursed technique and to your reserves.</div></div>
-     <ul class="fx"><li>Holds a separate reserve of <b>15,000 CE</b>.</li><li><b>+3</b> to cursed-technique rolls and <b>+3</b> to your CE DC.</li><li>Required for the Knight's Soul Swap.</li></ul>
-     <div style="margin-top:12px"><label class="switch"><input type="checkbox" id="glove-toggle" ${st.glove?'checked':''}> ${st.glove?'Equipped on the right hand':'Unequipped'}</label></div>
-     <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Unequipping locks the glove reserve and drops DC and attack by 3.</p>
+     <div style="font-size:13px;color:var(--paper2);white-space:pre-line">${esc(GD.text)}</div></div>
+     <ul class="fx">${String(GD.bullets||'').split('\n').filter(x=>x.trim()).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+     <div style="margin-top:12px"><label class="switch"><input type="checkbox" id="glove-toggle" ${st.glove?'checked':''}> ${st.glove?'Equipped':'Unequipped'}</label></div>
+     <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Unequipping locks the glove reserve and removes the glove bonus to DC and attack.</p>
    </div>`;
   const c=$('#glove-cv').getContext('2d');const prev=C;C=c;
   P(0,0,24,24,'#0a080c');P(6,4,3,8,'#f3efe4');P(9,2,3,10,'#f3efe4');P(12,3,3,9,'#f3efe4');P(15,5,2,8,'#e9e4d6');P(4,10,4,4,'#f3efe4');P(6,11,11,8,'#f3efe4');P(15,11,2,8,'#c9c3b4');P(7,19,9,3,'#2c2522');P(7,19,9,1,'#c79c3c');
@@ -2003,25 +2022,26 @@ function castTech(id,mode){
   if(wasAfter)st.after=false;
   const meta=`${RIT[mode].k} · ${fmt(cost)} CE${wasAfter?' (−25%)':''}`;
   const dc=DC(),atk=ATK();let lines=[],o={},crit=false,anim=id,title=t.name;
-  switch(id){
-    case'flicker':{const a=attack(atk);const r=rollExpr('3d8+1',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit};crit=a.crit;lines=[['Attack',a.total,a.txt+' '+sgn(atk)],['Fire damage',r.total,r.text],['Burning','until put out']];break;}
-    case'overhaul':{const c=rollExpr('2d4+1');const n=c.total+Math.floor(extra/70);const r=rollExpr('2d12+2d12');o={dmg:r.total,count:Math.min(n,14)};lines=[['Spikes',n,c.text+(extra?` + ${extra/70} extra`:'')],['Dex save','DC '+dc],['Per creature',r.total,r.text]];break;}
-    case'pyro':{const ig=rollExpr('1d4+1');if(pyroShout){const a=attack(atk);const r=rollExpr('11d8+6',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit,shout:true};crit=a.crit;title='Pyro Shot!!';lines=[['Attack',a.total,a.txt+' '+sgn(atk)],['Fire damage (full)',r.total,r.text],['Ignite',ig.total+'/turn',ig.text]];}
-      else{const r=rollExpr('11d8+6');o={dmg:r.total};lines=[['Dex save','DC '+dc],['Fail',r.total,r.text],['Success (half)',Math.floor(r.total/2)],['Ignite on fail',ig.total+'/turn',ig.text]];}break;}
-    case'smoke':{anim='smoke1';o={};lines=[['Cloud','20 ft · shrouded'],['Stealth','advantage'],['Next turn','Snap to detonate (280 CE)']];break;}
-    case'lung':{const r=rollExpr('6d8+5d6');o={dmg:r.total};lines=[['Con save','DC '+dc],['Fail',r.total,r.text],['Success',Math.floor(r.total/2)],['On fail','silenced 1 min · -1 AC · disadv. concentration']];break;}
+  if(t.custom||!BUILTIN.has(id)){const g=castGeneric(t);lines=g.lines;o=g.o;crit=g.crit;anim=g.anim;}
+  else switch(id){
+    case'flicker':{const a=attack(atk);const r=rollExpr(t.dice||'3d8+1',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit};crit=a.crit;lines=[['Attack',a.total,a.txt+' '+sgn(atk)],['Fire damage',r.total,r.text],['Burning','until put out']];break;}
+    case'overhaul':{const c=rollExpr('2d4+1');const n=c.total+Math.floor(extra/70);const r=rollExpr(t.dice||'2d12+2d12');o={dmg:r.total,count:Math.min(n,14)};lines=[['Spikes',n,c.text+(extra?` + ${extra/70} extra`:'')],['Dex save','DC '+dc],['Per creature',r.total,r.text]];break;}
+    case'pyro':{const ig=rollExpr('1d4+1');if(pyroShout){const a=attack(atk);const r=rollExpr(t.dice||'11d8+6',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit,shout:true};crit=a.crit;title='Pyro Shot!!';lines=[['Attack',a.total,a.txt+' '+sgn(atk)],['Fire damage (full)',r.total,r.text],['Ignite',ig.total+'/turn',ig.text]];}
+      else{const r=rollExpr(t.dice||'11d8+6');o={dmg:r.total};lines=[['Dex save','DC '+dc],['Fail',r.total,r.text],['Success (half)',Math.floor(r.total/2)],['Ignite on fail',ig.total+'/turn',ig.text]];}break;}
+    case'smoke':{anim='smoke1';o={};lines=[['Cloud','20 ft · shrouded'],['Stealth','advantage'],['Next turn','Snap to detonate ('+fmt(tv('smoke','cost2',280))+' CE)']];break;}
+    case'lung':{const r=rollExpr(t.dice||'6d8+5d6');o={dmg:r.total};lines=[['Con save','DC '+dc],['Fail',r.total,r.text],['Success',Math.floor(r.total/2)],['On fail','silenced 1 min · -1 AC · disadv. concentration']];break;}
     case'quick':{o={};lines=[['Pit','20 ft radius · difficult terrain'],['Str/Dex save','DC 22 or restrained'],['Snap','Solidify for 4d10']];break;}
     case'friction':{o={};lines=[['Floor','30 ft · zero friction · 30 s'],['Dex save','DC 22 or prone + slide 20 ft']];break;}
     case'carbon':{st.buffs.carbon=true;st.ac.carbon=true;o={};lines=[['AC',`+2 → ${acTotal()}`],['Resistance','slashing & piercing · 3 turns']];break;}
-    case'mirage':{const c=rollExpr('1d6');o={count:c.total};lines=[['Duplicates',c.total,c.text],['Wis save','DC '+dc+' (if passive Perception < DC)'],['On fail','50% of attacks hit a duplicate']];break;}
+    case'mirage':{const c=rollExpr(t.dice||'1d6');o={count:c.total};lines=[['Duplicates',c.total,c.text],['Wis save','DC '+dc+' (if passive Perception < DC)'],['On fail','50% of attacks hit a duplicate']];break;}
     case'dance':{st.buffs.dance=true;o={};lines=[['Speed','+30 ft · semi-flight 30 ft · wall-run'],['Kicks','+8d8 bludgeoning · 3 recoil']];break;}
-    case'siphon':{const r=rollExpr('6d8+7');o={dmg:r.total,gain:r.total*50};const got=restore(o.gain);o.gain=got;lines=[['Con save','DC '+dc],['Necrotic',r.total,r.text],['CE regained',fmt(got),'50 × damage']];break;}
+    case'siphon':{const r=rollExpr(t.dice||'6d8+7');o={dmg:r.total,gain:r.total*50};const got=restore(o.gain);o.gain=got;lines=[['Con save','DC '+dc],['Necrotic',r.total,r.text],['CE regained',fmt(got),'50 × damage']];break;}
     case'fusion':{const s=SMAP[st.stageComp];if(!s||!S.comp.kind){restore(cost);toast('Stage a shikigami first (Shikigami tab).');return;}
       const form=($('#fusion-form')||{}).value||'weapon';const pal=ELEM[s.elem]||'fire';st.buffs.fusion={form,elem:s.elem,pal,id:s.id};if(form==='armor')st.ac.fusion=true;o={form,pal,elem:s.elem};
-      lines=[['Fused',s.name],[form==='weapon'?'Weapon':'Armor',form==='weapon'?'+16d8 '+s.elem:'+3 AC · resist '+s.elem]];break;}
+      lines=[['Fused',s.name],[form==='weapon'?'Weapon':'Armor',form==='weapon'?'+'+tv('fusion','dice','16d8')+' '+s.elem:'+3 AC · resist '+s.elem]];break;}
     case'titan':{const s=SMAP[st.stageComp];const d=st.shiki[st.stageComp];if(!s||!d||d.hp>0){restore(cost);toast('Ashen Titan needs a fallen shikigami on stage.');return;}
       d.titan=true;d.hp=d.max*2;d.max=d.max*2;S.comp.kind=s.kind;o={};lines=[['Revived',s.name],['HP',d.hp],['Bonus','+2 to all rolls · resist all (1st turn) · 3 turns']];break;}
-    case'soul':{const a=attack(atk);const r=rollExpr('11d8+6',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit};crit=a.crit;lines=[['Attack vs Dex AC',a.total,a.txt+' '+sgn(atk)],['Damage (full, ignores resistance)',r.total,r.text]];break;}
+    case'soul':{const a=attack(atk);const r=rollExpr(t.dice||'11d8+6',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit};crit=a.crit;lines=[['Attack vs Dex AC',a.total,a.txt+' '+sgn(atk)],['Damage (full, ignores resistance)',r.total,r.text]];break;}
   }
   if(crit)blackFlash();
   showBanner(title,`${RIT[mode].k} · ${fmt(cost)} CE`,id==='soul'||id==='titan'||pyroShout&&id==='pyro');
@@ -2033,15 +2053,15 @@ function castTech(id,mode){
 function techExtra(x){
   const dc=DC(),atk=ATK();
   switch(x){
-    case'smoke2':{const c=finalCost(280);if(!spend(c))return;st.after=false;const r=rollExpr('18d12+7');showBanner('Explosive Smokescreen','Snap · detonate');play('smoke2',{dmg:r.total});showResult('Smokescreen Detonation',`Snap · ${fmt(c)} CE`,[['Fire damage (no save)',r.total,r.text],['Blast','30 ft']]);logIt(`Smokescreen detonation → ${r.total}`);break;}
-    case'solidify':{const r=rollExpr('4d10');showBanner('Solidify','Snap · free');play('solidify',{dmg:r.total});showResult('Mercury Quicksand: Solidify','Snap · free',[['Bludgeoning',r.total,r.text],['Restrained','1 min or Str DC 22']]);logIt(`Solidify → ${r.total}`);break;}
-    case'shards':{const c=finalCost(1000);if(!spend(c))return;st.after=false;const r=rollExpr('4d8');showBanner('Shard Burst','Snap reaction');play('shards',{dmg:r.total});showResult('Carbon Shard Burst',`Snap · ${fmt(c)} CE`,[['Dex save','DC '+dc],['Piercing',r.total,r.text],['Success',Math.floor(r.total/2)]]);logIt(`Shard Burst → ${r.total}`);break;}
+    case'smoke2':{const c=finalCost(tv('smoke','cost2',280));if(!spend(c))return;st.after=false;const r=rollExpr(tv('smoke','dice2','18d12+7'));showBanner('Explosive Smokescreen','Snap · detonate');play('smoke2',{dmg:r.total});showResult('Smokescreen Detonation',`Snap · ${fmt(c)} CE`,[['Fire damage (no save)',r.total,r.text],['Blast','30 ft']]);logIt(`Smokescreen detonation → ${r.total}`);break;}
+    case'solidify':{const r=rollExpr(tv('quick','dice2','4d10'));showBanner('Solidify','Snap · free');play('solidify',{dmg:r.total});showResult('Mercury Quicksand: Solidify','Snap · free',[['Bludgeoning',r.total,r.text],['Restrained','1 min or Str DC 22']]);logIt(`Solidify → ${r.total}`);break;}
+    case'shards':{const c=finalCost(tv('carbon','cost2',1000));if(!spend(c))return;st.after=false;const r=rollExpr(tv('carbon','dice2','4d8'));showBanner('Shard Burst','Snap reaction');play('shards',{dmg:r.total});showResult('Carbon Shard Burst',`Snap · ${fmt(c)} CE`,[['Dex save','DC '+dc],['Piercing',r.total,r.text],['Success',Math.floor(r.total/2)]]);logIt(`Shard Burst → ${r.total}`);break;}
     case'carbon-off':st.buffs.carbon=false;st.ac.carbon=false;S.ash.diamond=0;toast('Carbon Hardening ended');break;
-    case'mirageBoom':{const n=S.dupes.length;const r=rollExpr(n+'d8');showBanner('Mirage Detonation',n+' duplicates');play('mirageBoom',{dmg:r.total});showResult('Matter Mirage: Detonate','Snap · bonus action',[['Force (all bursts)',r.total,r.text],['Dex save','DC '+dc+' half · blinded on fail']]);logIt(`Mirage detonation ×${n} → ${r.total}`);break;}
-    case'kick':{const a=attack(atk);const r=rollExpr('8d8',a.crit);if(a.crit)blackFlash();st.hp=Math.max(0,st.hp-3);play('dance',{kick:true,dmg:r.total,miss:a.miss,crit:a.crit});showResult('Pyro Dance Kick','+8d8 bludgeoning',[['Attack',a.total,a.txt+' '+sgn(atk)],['Bonus damage',r.total,r.text],['Recoil','3 to Ash']],a.crit);logIt(`Flame kick → ${a.miss?'miss':r.total} (3 recoil)`);break;}
-    case'devour':{const c=finalCost(300);if(!spend(c))return;st.after=false;const a=attack(atk);const r=rollExpr('11d8+6',a.crit);const rec=Math.floor(r.total/6);st.hp=Math.max(0,st.hp-rec);if(a.crit)blackFlash();showBanner('Devour Kick',`+${fmt(c)} CE`,true);play('devour',{dmg:r.total,miss:a.miss,crit:a.crit,recoil:rec});showResult('Devour Kick',`${fmt(c)} CE`,[['Attack',a.total,a.txt+' '+sgn(atk)],['Pyro Shot damage',r.total,r.text],['Recoil to Ash',rec,'1/6 of damage']],a.crit);logIt(`Devour Kick → ${r.total}, recoil ${rec}`);break;}
+    case'mirageBoom':{const n=S.dupes.length;const r=rollExpr(perDupe(n));showBanner('Mirage Detonation',n+' duplicates');play('mirageBoom',{dmg:r.total});showResult('Matter Mirage: Detonate','Snap · bonus action',[['Force (all bursts)',r.total,r.text],['Dex save','DC '+dc+' half · blinded on fail']]);logIt(`Mirage detonation ×${n} → ${r.total}`);break;}
+    case'kick':{const a=attack(atk);const r=rollExpr(tv('dance','dice','8d8'),a.crit);if(a.crit)blackFlash();st.hp=Math.max(0,st.hp-3);play('dance',{kick:true,dmg:r.total,miss:a.miss,crit:a.crit});showResult('Pyro Dance Kick','+'+tv('dance','dice','8d8')+' bludgeoning',[['Attack',a.total,a.txt+' '+sgn(atk)],['Bonus damage',r.total,r.text],['Recoil','3 to Ash']],a.crit);logIt(`Flame kick → ${a.miss?'miss':r.total} (3 recoil)`);break;}
+    case'devour':{const c=finalCost(tv('dance','cost2',300));if(!spend(c))return;st.after=false;const a=attack(atk);const r=rollExpr(tv('dance','dice2','11d8+6'),a.crit);const rec=Math.floor(r.total/6);st.hp=Math.max(0,st.hp-rec);if(a.crit)blackFlash();showBanner('Devour Kick',`+${fmt(c)} CE`,true);play('devour',{dmg:r.total,miss:a.miss,crit:a.crit,recoil:rec});showResult('Devour Kick',`${fmt(c)} CE`,[['Attack',a.total,a.txt+' '+sgn(atk)],['Pyro Shot damage',r.total,r.text],['Recoil to Ash',rec,'1/6 of damage']],a.crit);logIt(`Devour Kick → ${r.total}, recoil ${rec}`);break;}
     case'dance-off':st.buffs.dance=false;toast('Pyro Dance ended');break;
-    case'fstrike':{const f=st.buffs.fusion;const a=attack(atk);const r=rollExpr('16d8',a.crit);if(a.crit)blackFlash();play('strike',{dmg:r.total,miss:a.miss,crit:a.crit});showResult('Fused Weapon Strike',f.elem,[['Attack',a.total,a.txt+' '+sgn(atk)],['Extra '+f.elem,r.total,r.text]],a.crit);logIt(`Fused strike → ${r.total} ${f.elem}`);break;}
+    case'fstrike':{const f=st.buffs.fusion;const a=attack(atk);const r=rollExpr(tv('fusion','dice','16d8'),a.crit);if(a.crit)blackFlash();play('strike',{dmg:r.total,miss:a.miss,crit:a.crit});showResult('Fused Weapon Strike',f.elem,[['Attack',a.total,a.txt+' '+sgn(atk)],['Extra '+f.elem,r.total,r.text]],a.crit);logIt(`Fused strike → ${r.total} ${f.elem}`);break;}
     case'fusion-off':{const f=st.buffs.fusion;st.buffs.fusion=null;st.ac.fusion=false;S.ash.weapon=null;S.ash.aura=null;S.ash.pose='idle';if(f){S.comp.kind=SMAP[f.id].kind;}toast('Fusion released');break;}
   }
   refresh();
@@ -2076,26 +2096,26 @@ function summon(id){
   st.stageComp=id;S.comp.titan=false;
   showBanner('Shikigami: '+s.name,`${RIT[mode].k} · ${fmt(cost)} CE`);
   play('summon',{kind:s.kind,pal:ELEM[s.elem]||'ce',mode,label:hp+' HP'});
-  showResult(s.name+' summoned',`${RIT[mode].k} · ${fmt(cost)} CE`,[['HP',hp],['Cost per HP',fmt(s.perHp*MULT[mode])+' CE'],['AC',20]]);
+  showResult(s.name+' summoned',`${RIT[mode].k} · ${fmt(cost)} CE`,[['HP',hp],['Cost per HP',fmt(s.perHp*MULT[mode])+' CE'],['AC',s.ac??20]]);
   logIt(`Summoned ${s.name} (${hp} HP) for ${fmt(cost)} CE`);refresh();
 }
 function knightAct(k){
-  const K=st.knight,v=st.vow,dc=DC();
+  const K=st.knight,v=st.vow,dc=DC(),KD=st.data.knight;
   if(k==='rech'){const r=ri(1,6);if(r>=5)K.rech=true;showResult('Cross-Slash recharge','Spectral Edge Knight',[['d6',r],['Result',r>=5?'recharged':'not yet']]);logIt(`Knight recharge d6 → ${r}`);refresh();return;}
-  if(k==='slash'){const dd=d20();const crit=dd.r===20;const s1=rollExpr('6d8',crit),s2=rollExpr('4d10',crit);cornerRoll('Spectral Siphon',dd.r+14,dd.r);const tot=s1.total+s2.total;const miss=dd.r===1;
-    const h=miss?0:Math.floor(tot*(v?.75:.5));let where='';
+  if(k==='slash'){const dd=d20();const crit=dd.r===20;const s1=rollExpr(KD.slashDice,crit),s2=rollExpr(KD.slashNec,crit);cornerRoll('Spectral Siphon',dd.r+(+KD.slashHit||0),dd.r);const tot=s1.total+s2.total;const miss=dd.r===1;
+    const h=miss?0:Math.floor(tot*(v?KD.harvestVow:KD.harvest)/100);let where='';
     if(!miss){if(K.hp<K.max){K.hp=Math.min(K.max,K.hp+s2.total);K.temp+=h;where='Knight';}else{st.temp+=h;where='Ash (Ghost-Fire Shield)';}st.after=true;if(v)K.feedback=true;}
     if(crit)blackFlash();showBanner('Spectral Siphon','Spectral Edge Knight');play('kslash',{dmg:tot,miss,crit,thp:h});
-    showResult('Spectral Siphon','Spectral Edge Knight',[['Attack',dd.r+14,d20txt(dd)+' +14'],['Slashing',s1.total,s1.text],['Necrotic (heals)',s2.total,s2.text],['Harvest temp HP',h,where]],crit);
+    showResult('Spectral Siphon','Spectral Edge Knight',[['Attack',dd.r+(+KD.slashHit||0),d20txt(dd)+' '+sgn(+KD.slashHit||0)],['Slashing',s1.total,s1.text],['Necrotic (heals)',s2.total,s2.text],['Harvest temp HP',h,where]],crit);
     logIt(`Knight Spectral Siphon → ${miss?'miss':tot} · harvest ${h}`);}
-  if(k==='cross'){const r=rollExpr('10d6');K.rech=false;const h=Math.floor(r.total*(v?.75:.5));K.temp+=h;st.after=true;showBanner('Blue Flare Cross-Slash','recharge 5–6',true);play('kcross',{dmg:r.total});showResult('Blue Flare Cross-Slash','30 ft cone',[['Dex save','DC 22'],['Fire',r.total,r.text],['Success',Math.floor(r.total/2)],['Haunted','2 turns · no healing · 2d8 cold/turn']]);logIt(`Cross-Slash → ${r.total}`);}
-  if(k==='dash'){const r=rollExpr('3d8');play('kdash',{dmg:r.total});showResult('Phantom Force Dash','Bonus action',[['Quick Strike',r.total,r.text]]);logIt(`Phantom Dash strike → ${r.total}`);}
+  if(k==='cross'){const r=rollExpr(KD.crossDice);K.rech=false;const h=Math.floor(r.total*(v?KD.harvestVow:KD.harvest)/100);K.temp+=h;st.after=true;showBanner('Blue Flare Cross-Slash','recharge 5–6',true);play('kcross',{dmg:r.total});showResult('Blue Flare Cross-Slash','30 ft cone',[['Dex save','DC '+KD.crossDC],['Fire',r.total,r.text],['Success',Math.floor(r.total/2)],['Haunted','2 turns · no healing · 2d8 cold/turn']]);logIt(`Cross-Slash → ${r.total}`);}
+  if(k==='dash'){const r=rollExpr(KD.dashDice);play('kdash',{dmg:r.total});showResult('Phantom Force Dash','Bonus action',[['Quick Strike',r.total,r.text]]);logIt(`Phantom Dash strike → ${r.total}`);}
   if(k==='swap'){play('kswap',{});showResult('Soul Swap','Reaction',[['Swap','Ash ↔ Knight'],['New target','+5 AC vs that hit']]);logIt('Soul Swap');}
-  if(k==='res'){const s1=rollExpr('6d8'),s2=rollExpr('4d10'),sd=rollExpr('11d8+6');const tot=s1.total+s2.total+sd.total;showBanner('Spectral Resonance','synchronized blades',true);play('resonance',{dmg:tot});showResult('Spectral Resonance','Action',[['Ash: Spectral Siphon',s1.total+s2.total,s1.text+' '+s2.text],['Knight: Total Soul Death (free)',sd.total,sd.text]]);logIt(`Spectral Resonance → ${tot}`);}
+  if(k==='res'){const s1=rollExpr(KD.slashDice),s2=rollExpr(KD.slashNec),sd=rollExpr(KD.resDice);const tot=s1.total+s2.total+sd.total;showBanner('Spectral Resonance','synchronized blades',true);play('resonance',{dmg:tot});showResult('Spectral Resonance','Action',[['Ash: Spectral Siphon',s1.total+s2.total,s1.text+' '+s2.text],['Knight: Total Soul Death (free)',sd.total,sd.text]]);logIt(`Spectral Resonance → ${tot}`);}
   refresh();
 }
-function knightSummon(hp,mode){const base=hp*70;const cost=finalCost(mode==='circle'?base/2:base);const wasAfter=st.after;if(!spend(cost))return;if(wasAfter)st.after=false;st.knight.hp=hp;st.knight.max=hp;st.knight.temp=0;
-  S.comp.kind=null;st.stageComp=null;showBanner('Spectral Edge Knight',`${mode==='circle'?'Full Circle':'Clap'} · ${fmt(cost)} CE`,true);play('summon',{kind:'knight',pal:'ghost',mode,label:hp+' HP'});
+function knightSummon(hp,mode){const base=hp*st.data.knight.perHp;const cost=finalCost(mode==='circle'?base/2:base);const wasAfter=st.after;if(!spend(cost))return;if(wasAfter)st.after=false;st.knight.hp=hp;st.knight.max=hp;st.knight.temp=0;
+  S.comp.kind=null;st.stageComp=null;showBanner(st.data.knight.name,`${mode==='circle'?'Full Circle':'Clap'} · ${fmt(cost)} CE`,true);play('summon',{kind:'knight',pal:'ghost',mode,label:hp+' HP'});
   setTimeout(()=>{if(S.comp.kind==='knight')S.comp.kind=null;},2700);
   logIt(`Knight summoned (${hp} HP) for ${fmt(cost)} CE`);refresh();}
 function rollPlain(label,bonus,meta){const dd=d20();const tot=dd.r+bonus;cornerRoll(label,tot,dd.r);if(dd.r===20)blackFlash();showResult(label,meta,[[label,tot,d20txt(dd)+' '+sgn(bonus)]],dd.r===20);logIt(`${label}: ${tot}${dd.r===20?' (nat 20)':dd.r===1?' (nat 1)':''}`);
@@ -2121,25 +2141,25 @@ function cornerRoll(label,total,nat){const d=$('#d20'),n=$('#d20-n');$('#ct-labe
   n.style.fontSize=String(total).length>3?'12px':'';clearInterval(cornerRoll.iv);if(reduce){n.textContent=total;return;}
   let k=0;cornerRoll.iv=setInterval(()=>{n.textContent=ri(1,20);if(++k>9){clearInterval(cornerRoll.iv);n.textContent=total;}},50);}
 function hpBar(){const p=clamp(st.hp/st.hpMax,0,1)*100,tw=clamp(st.temp/st.hpMax,0,1)*100;return `<div class="hpbar" title="${st.temp} temporary HP"><i style="width:${p}%"></i>${st.temp?`<i class="tmp" style="width:${tw}%"></i>`:''}</div>`;}
-function dcNote(){const p=['8','5','7'];if(st.glove)p.push('3');if(st.vow)p.push('5 vow');if(st.knight.feedback)p.push('2 feedback');if(st.vows.reveal)p.push('2 reveal');if(st.vows.custom&&+st.custom.dc)p.push(st.custom.dc+' vow');if(st.domain.on&&+st.domain.bonus)p.push(st.domain.bonus+' domain');return p.join(' + ');}
+function dcNote(){const p=[String(CB.dcBase),String(PROF),String(ceMod())];if(+CB.dcMisc)p.push(String(CB.dcMisc));if(st.glove)p.push(String(CB.gloveBonus));if(st.vow)p.push(CB.vowDC+' vow');if(st.knight.feedback)p.push('2 feedback');if(st.vows.reveal)p.push('2 reveal');st.customVows.forEach(v=>{if(v.on&&+v.dc)p.push(v.dc+' '+(v.name||'vow'));});if(st.domain.on&&+st.domain.bonus)p.push(st.domain.bonus+' domain');return p.join(' + ');}
 const SEAL_SVG=$('#btn-domain svg').outerHTML;
-function renderVows(){const k=st.knight,v=st.vow,cv=st.custom,d=st.domain;
+function renderVows(){const k=st.knight,v=st.vow,d=st.domain,KD=st.data.knight;
   $('#vows-list').innerHTML=`  <div class="panel vow${v?' on':''}">
     <div class="ph"><h3>Binding Vow</h3><span class="tag">縛り</span></div>
     <div class="pb">
       <div class="stamp" aria-hidden="true">VOW ACTIVE</div>
       <div style="font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:4px">The Alchemist's Shadow</div>
-      <p style="font-size:13px;color:var(--paper2);margin:0 0 10px;max-width:46ch">Bind the Spectral Edge Knight to your shadow so it stays manifested without a ritual.</p>
+      <p style="font-size:13px;color:var(--paper2);margin:0 0 10px;max-width:46ch">Bind the ${esc(KD.name)} to your shadow so it stays manifested without a ritual.</p>
       <label class="switch"><input type="checkbox" id="vow-toggle" ${v?'checked':''}> ${v?'Vow sworn':'Swear the vow'}</label>
       <div class="field"><label>The cost</label></div>
-      <ul class="fx"><li>Permanently sacrifice <b>${fmt(VOW_COST)} CE</b> (20% of maximum) from the innate reserve to sustain the Knight.</li></ul>
+      <ul class="fx"><li>Permanently sacrifice <b>${fmt(VOW_COST)} CE</b> from the ${esc((RES[0]||{}).name||'first')} reserve to sustain the Knight.</li></ul>
       <div class="field"><label>The benefit</label></div>
       <ul class="fx">
-        <li>Knight AC 22; Soul Swap has no daily limit.</li>
+        <li>Knight AC ${KD.vowAc}; Soul Swap has no daily limit.</li>
         <li>Shared Lifeline: split damage 50/50 between you and the Knight.</li>
-        <li>Sovereign Siphon: Harvest converts 75% of damage.</li>
+        <li>Sovereign Siphon: Harvest converts ${KD.harvestVow}% of damage.</li>
         <li>Alchemical Feedback: +2 CE DC on your next turn when the Knight gains temp HP.</li>
-        <li>Your CE DC rises to <b>28</b> and CE attack to <b>+21</b> (with the glove).</li>
+        <li>Your CE DC becomes <b>${st.vow?DC():DC()+(+CB.vowDC||0)}</b> and CE attack <b>${sgn(st.vow?ATK():ATK()+(+CB.vowAtk||0))}</b>.</li>
         <li>New action: Spectral Resonance.</li>
       </ul>
       ${v?`<div class="hprow" style="margin-top:10px"><label class="switch"><input type="checkbox" id="lifeline" ${lifeline?'checked':''}> Shared Lifeline on Ash's damage</label></div>
@@ -2155,15 +2175,15 @@ function renderVows(){const k=st.knight,v=st.vow,cv=st.custom,d=st.domain;
       <ul class="fx"><li>+2 CE save DC and +2 CE attack while active.</li><li>Switch it off once the explained technique resolves.</li></ul>
     </div>
   </div>
-  <div class="panel vow${st.vows.custom?' on':''}">
-    <div class="ph"><h3>Binding Vow</h3><span class="tag">custom</span></div>
+`+st.customVows.map((cv,i)=>`<div class="panel vow${cv.on?' on':''}">
+    <div class="ph"><h3>Binding Vow</h3><span style="display:flex;gap:8px;align-items:center"><span class="tag">custom</span><button class="xbtn" data-delvow="${i}">Remove</button></span></div>
     <div class="pb"><div class="stamp" aria-hidden="true">VOW ACTIVE</div>
-      <input class="inp" data-cv="name" value="${esc(cv.name)}" aria-label="Vow name" style="font-family:var(--display);font-size:18px">
-      <div class="field"><label for="cv-text">Terms: what you give up and what you gain</label><textarea id="cv-text" data-cv="text" style="min-height:70px">${esc(cv.text)}</textarea></div>
-      <div class="dm-grid"><label>DC bonus<input type="number" data-cv="dc" value="${+cv.dc||0}"></label><label>Attack bonus<input type="number" data-cv="atk" value="${+cv.atk||0}"></label><label>AC bonus<input type="number" data-cv="ac" value="${+cv.ac||0}"></label></div>
-      <div style="margin-top:12px"><label class="switch"><input type="checkbox" data-vow="custom" ${st.vows.custom?'checked':''}> ${st.vows.custom?'Vow sworn':'Swear the vow'}</label></div>
+      <input class="inp" data-cv="name" data-cvi="${i}" value="${esc(cv.name)}" aria-label="Vow name" style="font-family:var(--display);font-size:18px">
+      <div class="field"><label for="cv-text-${i}">Terms: what you give up and what you gain</label><textarea id="cv-text-${i}" data-cv="text" data-cvi="${i}" style="min-height:70px">${esc(cv.text)}</textarea></div>
+      <div class="dm-grid"><label>DC bonus<input type="number" data-cv="dc" data-cvi="${i}" value="${+cv.dc||0}"></label><label>Attack bonus<input type="number" data-cv="atk" data-cvi="${i}" value="${+cv.atk||0}"></label><label>AC bonus<input type="number" data-cv="ac" data-cvi="${i}" value="${+cv.ac||0}"></label></div>
+      <div style="margin-top:12px"><label class="switch"><input type="checkbox" data-cvon="${i}" ${cv.on?'checked':''}> ${cv.on?'Vow sworn':'Swear the vow'}</label></div>
     </div>
-  </div>`;
+  </div>`).join('')+`<button class="xbtn hot" data-addvow="1" style="align-self:flex-start">+ Add a binding vow</button>`;
   $('#domain-panel').innerHTML=`<div class="panel"><div class="ph"><h3>Domain Expansion</h3><span class="tag">領域展開</span></div><div class="pb">
     <div class="dom-head">${SEAL_SVG}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not expanded'}</div></div></div>
     <div class="field"><label for="dm-name">Domain name</label><input id="dm-name" class="inp" data-dm="name" value="${esc(d.name)}" placeholder="Name your domain"></div>
@@ -2182,14 +2202,192 @@ function domainToggle(src){const d=st.domain;if(d.on){domainEnd('Domain collapse
   logIt(`Domain Expansion: ${d.name||'unnamed domain'}${c?` (${fmt(c)} CE)`:''}`);refresh();}
 function domainEnd(msg){st.domain.on=false;st.domain.round=0;document.body.classList.remove('domain');logIt(msg);toast(msg);refresh();}
 function renderInv(){
-  $('#inv-panel').innerHTML=`<div class="ph"><h3>Cursed Tools &amp; Inventory</h3><span class="tag">equip to use</span></div><div class="pb">${st.inv.map((it,i)=>`<div class="inv-row"><label class="switch"><input type="checkbox" data-ieq="${i}" ${it.eq?'checked':''} aria-label="Equip ${esc(it.n)}"></label><div><b>${esc(it.n)}</b>${it.id==='glove'?' <span class="badge red">Special Grade</span>':''}<div class="t">${esc(it.note||'')}${it.eq?'':' · not equipped'}</div></div>${it.fixed?'<span></span>':`<button class="xbtn" data-irm="${i}" aria-label="Remove ${esc(it.n)}">Remove</button>`}</div>`).join('')}
+  $('#inv-panel').innerHTML=`<div class="ph"><h3>Cursed Tools &amp; Inventory</h3><span class="tag">equip to use</span></div><div class="pb">${st.inv.map((it,i)=>`<div class="inv-row"><label class="switch"><input type="checkbox" data-ieq="${i}" ${it.eq?'checked':''} aria-label="Equip ${esc(it.n)}"></label><div><b>${esc(it.n)}</b>${it.id==='glove'?' <span class="badge red">Special Grade</span>':''}<button class="ed edb" data-editem="${i}" style="margin-left:8px">Edit</button><div class="t">${esc(it.note||'')}${it.eq?'':' · not equipped'}</div></div>${it.fixed?'<span></span>':`<button class="xbtn" data-irm="${i}" aria-label="Remove ${esc(it.n)}">Remove</button>`}</div>`).join('')}
     <div class="inv-add"><input id="inv-n" class="inp" placeholder="Item name" aria-label="New item name"><input id="inv-note" class="inp" placeholder="Notes" aria-label="New item notes"><button class="xbtn hot" data-iadd="1">Add item</button></div>
     <p class="vd" style="margin-top:10px">Unequipping the glove or a philosopher's stone locks its CE reserve.</p></div>`;
   $('#cur-panel').innerHTML=`<div class="ph"><h3>Currency</h3><span class="tag">wallet</span></div><div class="pb">${[['yen','Yen'],['gp','Gold pieces']].map(([k,n])=>`<div class="cur-row"><span>${n}</span><b class="num">${k==='yen'?'¥'+fmt(st.money[k]):fmt(st.money[k])+' gp'}</b><input type="number" min="0" class="inp" data-mamt="${k}" aria-label="${n} amount" placeholder="amount"><button class="xbtn ok" data-madd="${k}">Add</button><button class="xbtn" data-msub="${k}">Spend</button></div>`).join('')}</div>`;}
-const GRADE_JP={'Special Grade':'特級','Semi-Special Grade':'準特級','Grade 1':'一級','Semi-Grade 1':'準一級','Grade 2':'二級'};
-function renderGrade(){$('#grade-seal').innerHTML=`<div class="gs"><span>呪術師<big>${GRADE_JP[st.grade]||'—'}</big>${esc(st.grade)}</span></div><div><div class="vt">Ash</div><div class="vd" style="margin:2px 0 0">Jujutsu sorcerer · alchemist of Pyreholm · ${esc(st.grade)}</div></div>`;}
+const GRADE_JP={'Special Grade':'特級','Semi-Special Grade':'準特級','Grade 1':'一級','Semi-Grade 1':'準一級','Grade 2':'二級','Semi-Grade 2':'準二級','Grade 3':'三級','Grade 4':'四級'};
+function renderGrade(){$('#grade-seal').innerHTML=`<div class="gs"><span>呪術師<big>${GRADE_JP[st.grade]||'—'}</big>${esc(st.grade)}</span></div><div><div class="vt">${esc(st.data.ident.name)}</div><div class="vd" style="margin:2px 0 0">Jujutsu sorcerer · alchemist of Pyreholm · ${esc(st.grade)}</div></div>`;}
 
-function refresh(){renderVitals();renderCE();renderTech();renderShiki();renderKnight();renderVows();renderStats();renderGlove();renderInv();renderDomainHud();renderGrade();save();
+/* ====================================================================
+   edit mode: everything on the sheet lives in st.data and can be edited
+==================================================================== */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+const ANIMS=[['flicker','Fire wisp'],['pyro','Fireball'],['overhaul','Ground spikes'],['smoke1','Smoke cloud'],['smoke2','Explosion chain'],['lung','Glass-dust cone'],['quick','Mercury pit'],['friction','Slick floor'],['carbon','Diamond skin'],['shards','Shard burst'],['dance','Flame feet'],['siphon','Energy drain'],['soul','Soul strike'],['strike','Dash strike'],['rest','Energy aura']];
+const ANIM_KEYS=ANIMS.map(a=>a[0]);
+const SH_STYLES=[['lunge','Lunge'],['blink','Teleport strike'],['bolt','Lightning bolt'],['beam','Beam'],['erupt','Eruption under target'],['quake','Ground quake'],['swarm','Swarm'],['coil','Constrict'],['explode','Self-destruct blast'],['guard','Guard aura on Ash'],['wall','Ice wall on Ash']];
+const SPRITES=[['hound','Hound'],['serpent','Serpent'],['mammoth','Mammoth'],['lynx','Big cat'],['swarm','Swarm'],['phoenix','Firebird'],['knight','Armored knight'],['spark','Spark beast'],['magnet','Magnet core'],['rat','Rat'],['ceru','Water spirit']];
+const ABS=['str','dex','con','int','wis','cha'];
+const GRADES=['Special Grade','Semi-Special Grade','Grade 1','Semi-Grade 1','Grade 2','Semi-Grade 2','Grade 3','Grade 4'];
+
+function bindData(){
+  if(!st.data||typeof st.data!=='object')st.data=clone(DEF);
+  const D=st.data;for(const k in DEF)if(D[k]==null)D[k]=clone(DEF[k]);
+  for(const k in DEF.combat)if(D.combat[k]==null)D.combat[k]=DEF.combat[k];
+  for(const k in DEF.knight)if(D.knight[k]==null)D.knight[k]=clone(DEF.knight[k]);
+  ABIL=D.abil;PROF=+D.prof||0;SAVES=D.saves;SKILLS=D.skills;RES=D.res;VOW_COST=+D.vowCost||0;TECH=D.tech;SHIKI=D.shiki;CB=D.combat;
+  TMAP=Object.fromEntries(TECH.map(t=>[t.id,t]));SMAP=Object.fromEntries(SHIKI.map(x=>[x.id,x]));
+  for(const r of RES)if(st.ce[r.id]==null)st.ce[r.id]=r.max;
+  for(const x of SHIKI){let d=st.shiki[x.id];
+    if(!d)d=st.shiki[x.id]={hp:x.hp0!=null?x.hp0:x.max,max:x.max,inv:Math.round(x.max*x.perHp),titan:false,heat:0,rech:{},units:null};
+    if(x.units&&x.units.length){if(!d.units||d.units.length!==x.units.length)d.units=x.units.map(u=>+u[1]||0);}else d.units=null;}
+  if(!Array.isArray(st.customVows))st.customVows=[];
+  if(st.stageComp&&!SMAP[st.stageComp]){st.stageComp=null;S.comp.kind=null;}
+}
+function techKind(t){return t.kind||(/attack/i.test(t.roll||'')?'atk':/save|DC/i.test(t.roll||'')?'save':'buff');}
+function tv(id,k,d){const t=TMAP[id];return t&&t[k]!=null&&t[k]!==''?t[k]:d;}
+function perDupe(n){const m=String(tv('mirage','dice2','1d8')).match(/^(\d*)d(\d+)$/i);return m?(n*(+m[1]||1))+'d'+m[2]:n+'d8';}
+const acOpts=()=>String(CB.acOpts||'10').split(/[,\s]+/).map(Number).filter(n=>!isNaN(n)&&n>0);
+function castGeneric(t){
+  const dc=DC(),atk=ATK(),k=techKind(t);let lines=[],o={},crit=false;
+  if(k==='atk'){const a=attack(atk,t.name);const r=rollExpr(t.dice||'0',a.crit);o={dmg:r.total,miss:a.miss,crit:a.crit};crit=a.crit;lines=[['Attack',a.total,a.txt+' '+sgn(atk)],[t.dmg||'Damage',r.total,r.text]];}
+  else if(k==='save'){const r=rollExpr(t.dice||'0');o={dmg:r.total};lines=[[(t.save||'Dex')+' save','DC '+dc],['Fail',r.total,r.text],['Success (half)',Math.floor(r.total/2)]];}
+  else if(k==='heal'){const r=rollExpr(t.dice||'0');st.hp=Math.min(st.hpMax,st.hp+r.total);o={};lines=[['Healing',r.total,r.text]];floater('+'+r.total,S.ash.x,GY-40,'heal');}
+  else{o={};lines=[['Effect',t.dmg||'see description']];}
+  if(t.anim==='overhaul')o.count=5;if(t.anim==='siphon')o.gain=0;if(t.anim==='mirage')o.count=3;
+  return {lines,o,crit,anim:ANIM_KEYS.includes(t.anim)?t.anim:'flicker'};
+}
+function setEdit(on){st.edit=!!on;document.body.classList.toggle('editing',!!on);$('#editbar').hidden=!on;const b=$('#btn-edit');b.setAttribute('aria-pressed',!!on);b.textContent=on?'Exit edit mode':'Edit sheet';}
+$('#btn-edit').onclick=()=>{setEdit(!st.edit);save();};
+$('#btn-edit-done').onclick=()=>{setEdit(false);save();toast('Edit mode off');};
+function renderIdent(){const I=st.data.ident;$('#kanji-bg').textContent=I.kanji||'';const gs=GRADES.includes(st.grade)?GRADES:[st.grade,...GRADES];
+  $('#ident-left').innerHTML=`<div class="eyebrow">${esc(I.eyebrow||'')}</div><h1 class="name">${esc(I.name||'Unnamed')}<span>.</span></h1><div class="subtitle">${esc(I.subtitle||'')}</div>
+  <div class="chips">${(I.chips||[]).map(c=>`<span class="chip">${esc(c.l)} <b>${esc(c.v)}</b></span>`).join('')}<span class="chip">Grade <select id="grade" aria-label="Sorcerer grade">${gs.map(g=>`<option${g===st.grade?' selected':''}>${esc(g)}</option>`).join('')}</select></span><button class="ed edb" data-edident="1">Edit identity</button></div>`;}
+function renderFeats(){$('#feats').innerHTML=(st.data.feats||[]).map(f=>`<div class="feat"><b>${esc(f.n)}</b>${f.badge?` <span class="badge gold">${esc(f.badge)}</span>`:''}<br>${esc(f.t)}</div>`).join('')||'<div class="feat">No feats yet. Turn on Edit mode to add some.</div>';}
+function renderStory(){$('#story-tag').textContent=st.data.storyTag||'';$('#story').innerHTML=String(st.data.story||'').split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p>${esc(x.trim())}</p>`).join('')||'<p>No backstory yet. Turn on Edit mode to write one.</p>';$('#appearance').textContent=st.data.appearance||'';}
+
+/* ---- generic form editor ---- */
+let ED=null,EDN=0;
+function fieldHTML(f,v,id){
+  if(f.type==='hidden')return `<input type="hidden" data-fk="${f.k}" value="${esc(v??'')}">`;
+  const wide=(f.wide||f.type==='textarea'||f.type==='list')?' wide':'',hint=f.hint?`<span class="hint">${esc(f.hint)}</span>`:'';
+  if(f.type==='list')return `<div class="ef wide"><label>${esc(f.label)}</label>${hint}<div class="elist" data-list="${f.k}">${(v||[]).map(row=>rowHTML(f,row)).join('')}</div><button type="button" class="xbtn" data-ladd="${f.k}" style="align-self:flex-start">+ Add ${esc(f.item||'row')}</button></div>`;
+  let inp;
+  switch(f.type){
+    case'textarea':inp=`<textarea id="${id}" data-fk="${f.k}" rows="${f.rows||4}"${f.mono?' style="font-family:var(--mono);font-size:12px"':''}>${esc(v??'')}</textarea>`;break;
+    case'number':inp=`<input id="${id}" type="number" step="${f.step||'any'}" data-fk="${f.k}" data-num="1" value="${v??''}">`;break;
+    case'select':inp=`<select id="${id}" data-fk="${f.k}">${f.options.map(o=>{const[val,lb]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}"${String(val)===String(v??'')?' selected':''}>${esc(lb)}</option>`;}).join('')}</select>`;break;
+    case'check':inp=`<input id="${id}" type="checkbox" data-fk="${f.k}" data-chk="1" ${v?'checked':''}>`;break;
+    case'color':inp=`<input id="${id}" type="color" data-fk="${f.k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v||'')?v:'#888888')}">`;break;
+    default:inp=`<input id="${id}" type="text" data-fk="${f.k}" value="${esc(v??'')}">`;
+  }
+  return `<div class="ef${wide}"><label for="${id}">${esc(f.label)}</label>${inp}${hint}</div>`;
+}
+function rowHTML(f,row){row=row||(f.array?[]:{});return `<div class="erow" style="grid-template-columns:repeat(auto-fill,minmax(${f.minw||140}px,1fr))">${f.fields.map(sf=>fieldHTML(sf,row[sf.k],'e'+(EDN++))).join('')}<button type="button" class="xbtn" data-ldel="1">Remove</button></div>`;}
+function readVal(el){if(el.dataset.chk)return el.checked;if(el.dataset.num)return el.value===''?null:+el.value;return el.value;}
+function readForm(){const form=$('#ed-form'),out={};
+  for(const f of ED.schema){
+    if(f.type==='list'){const box=form.querySelector(`[data-list="${f.k}"]`);out[f.k]=[...box.children].map(r=>{const o=f.array?[]:{};for(const sf of f.fields){const el=r.querySelector(`[data-fk="${sf.k}"]`);if(el)o[sf.k]=readVal(el);}return o;});}
+    else{const el=[...form.querySelectorAll(`[data-fk="${f.k}"]`)].find(x=>!x.closest('.erow'));if(el)out[f.k]=readVal(el);}}
+  return out;}
+function openEditor(title,obj,schema,opt={}){
+  ED=Object.assign({schema},opt);EDN=0;$('#ed-title').textContent=title;
+  $('#ed-form').innerHTML=schema.map((f,i)=>fieldHTML(f,obj[f.k],'edf'+i)).join('');
+  const del=$('#ed-del');del.hidden=!opt.onDelete;del.textContent='Delete';delete del.dataset.armed;
+  $('#ed-dup').hidden=!opt.onDup;$('#ed-reset').hidden=!opt.onReset;$('#ed-modal').hidden=false;
+  const first=$('#ed-form input:not([type=hidden]),#ed-form textarea,#ed-form select');if(first)first.focus();
+}
+function closeEditor(){$('#ed-modal').hidden=true;ED=null;}
+function afterEdit(msg){bindData();refresh();save();toast(msg);}
+$('#ed-save').onclick=()=>{if(!ED)return;const out=readForm();if(ED.onSave(out)===false)return;closeEditor();afterEdit('Saved');};
+$('#ed-cancel').onclick=closeEditor;$('#ed-x').onclick=closeEditor;
+$('#ed-del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Click again to delete';setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent='Delete';}},3000);return;}ED.onDelete();closeEditor();afterEdit('Deleted');};
+$('#ed-dup').onclick=()=>{ED.onDup(readForm());closeEditor();afterEdit('Duplicated');};
+$('#ed-reset').onclick=()=>{ED.onReset();closeEditor();afterEdit('Restored the default');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ED)closeEditor();});
+
+/* ---- schemas ---- */
+const SC_TECH=[
+  {k:'name',label:'Name'},{k:'jp',label:'Seal glyph',hint:'One character stamped on the card'},
+  {k:'cat',label:'Category label'},{k:'grp',label:'Filter group',type:'select',options:[['lapse','Lapse & Extended'],['field','Field'],['body','Body'],['ult','Ultimate & Support']]},
+  {k:'mode',label:'Default ritual',type:'select',options:[['circle','Full Circle'],['clap','Clap'],['snap','Snap']]},{k:'cost',label:'CE cost at the default ritual',type:'number'},
+  {k:'range',label:'Range / area'},{k:'act',label:'Action type'},
+  {k:'roll',label:'Roll label on the card',hint:'e.g. "Dex save" or "Attack roll"'},{k:'dmg',label:'Damage label on the card'},
+  {k:'kind',label:'What Cast rolls',type:'select',options:[['atk','Attack roll + damage'],['save','Saving throw (half on success)'],['heal','Heal yourself'],['buff','No roll (effect only)']]},
+  {k:'save',label:'Save ability',hint:'For saving throws, e.g. Dex or Con'},
+  {k:'dice',label:'Dice',hint:'e.g. 11d8+6 or 6d8+5d6'},{k:'anim',label:'Animation',type:'select',options:ANIMS},
+  {k:'custom',label:'Use the simple roll above',type:'check',hint:'For the original techniques: ignore their special built-in behaviour and roll like a custom technique'},
+  {k:'dice2',label:'Follow-up dice',hint:'Used by follow-up buttons such as Detonate, Solidify, Shard Burst, Devour Kick'},{k:'cost2',label:'Follow-up CE cost',type:'number'},
+  {k:'text',label:'Description',type:'textarea'},{k:'more',label:'Extra details (shown collapsed)',type:'textarea',rows:3}];
+const SC_SHIKI=[
+  {k:'name',label:'Name'},{k:'kind',label:'Sprite',type:'select',options:SPRITES},
+  {k:'elem',label:'Element',type:'select',options:Object.keys(ELEM)},{k:'mat',label:'Material'},
+  {k:'role',label:'Role'},{k:'move',label:'Speed'},
+  {k:'ac',label:'AC',type:'number'},{k:'max',label:'Max HP',type:'number'},
+  {k:'perHp',label:'CE per HP (clap)',type:'number',hint:'Circle halves it, Snap doubles it'},{k:'heat',label:'Uses a Heat counter',type:'check'},
+  {k:'acts',label:'Actions',type:'list',item:'action',minw:130,fields:[{k:'n',label:'Name'},{k:'t',label:'Type',type:'select',options:[['atk','Attack'],['save','Save'],['buff','Buff']]},{k:'hit',label:'To hit',type:'number'},{k:'dmg',label:'Dice'},{k:'dt',label:'Damage type'},{k:'style',label:'Animation',type:'select',options:SH_STYLES},{k:'rech',label:'Recharge on (5 = 5–6)',type:'number'},{k:'uses',label:'Uses per rest',type:'number'},{k:'thp',label:'Temp HP to you',type:'number'},{k:'ac',label:'Toggles AC bonus',type:'select',options:[['','None'],['serpent','Coil +2'],['furnace','Furnace +2'],['magnet','Magnet +2']]},{k:'self',label:'Destroys itself',type:'check'},{k:'drain',label:'Drains CE to you',type:'check'},{k:'note',label:'Notes',type:'textarea',rows:2}]},
+  {k:'pas',label:'Passives',type:'list',item:'passive',array:true,minw:200,fields:[{k:0,label:'Name'},{k:1,label:'Effect',type:'textarea',rows:2}]},
+  {k:'units',label:'Sub-units (optional)',type:'list',item:'unit',array:true,fields:[{k:0,label:'Unit name'},{k:1,label:'Max HP',type:'number'}]}];
+
+/* ---- section editors ---- */
+function editTech(id){const t=TMAP[id];if(!t)return;
+  const view=Object.assign({},t,{kind:techKind(t),anim:t.anim||(ANIM_KEYS.includes(t.id)?t.id:'flicker'),save:t.save||((t.roll||'').match(/Str|Dex|Con|Int|Wis|Cha/)||['Dex'])[0],custom:!!t.custom});
+  openEditor('Technique · '+t.name,view,SC_TECH,{
+    onSave:o=>{o.cost=Math.max(0,+o.cost||0);Object.assign(t,o);},
+    onDelete:()=>{const i=st.data.tech.indexOf(t);if(i>=0)st.data.tech.splice(i,1);},
+    onDup:o=>{const n=Object.assign(clone(t),o,{id:uid('t'),name:(o.name||t.name)+' (copy)',custom:true});st.data.tech.splice(st.data.tech.indexOf(t)+1,0,n);},
+    onReset:DEFT[id]?()=>{for(const k of Object.keys(t))delete t[k];Object.assign(t,clone(DEFT[id]));}:null});}
+function addTech(){const n={id:uid('t'),name:'New technique',jp:'術',cat:'Custom Technique',grp:'lapse',mode:'clap',cost:100,range:'30 ft',act:'Action',roll:'Attack roll',dmg:'4d8 fire',kind:'atk',save:'Dex',dice:'4d8',anim:'flicker',text:'Describe what this technique does.',more:'',custom:true};
+  openEditor('New technique',n,SC_TECH,{onSave:o=>{st.data.tech.push(Object.assign(n,o,{custom:true,cost:Math.max(0,+o.cost||0)}));st.filter='all';}});}
+function shikiOut(o){o.max=Math.max(1,+o.max||1);o.perHp=Math.max(0,+o.perHp||0);o.ac=+o.ac||0;
+  o.acts=(o.acts||[]).map(a=>{const r={};for(const k in a)if(a[k]!==null&&a[k]!==''&&a[k]!==false)r[k]=a[k];r.n=r.n||'Action';r.t=r.t||'atk';r.hit=+r.hit||0;r.dmg=r.dmg||'0';r.dt=r.dt||'';r.style=r.style||'lunge';r.note=r.note||'';return r;});
+  o.pas=(o.pas||[]).filter(x=>x[0]||x[1]);o.units=(o.units||[]).filter(u=>u[0]||u[1]).map(u=>[u[0]||'Unit',+u[1]||0]);return o;}
+function editShiki(id){const x=SMAP[id];if(!x)return;
+  openEditor('Shikigami · '+x.name,Object.assign({ac:20,units:[]},clone(x)),SC_SHIKI,{
+    onSave:o=>{shikiOut(o);if(!o.units.length){delete o.units;delete x.units;}Object.assign(x,o);const d=st.shiki[id];if(d&&!d.titan){d.max=x.max;d.hp=Math.min(d.hp,x.max);}if(st.stageComp===id&&S.comp.kind)S.comp.kind=x.kind;},
+    onDelete:()=>{const i=st.data.shiki.indexOf(x);if(i>=0)st.data.shiki.splice(i,1);delete st.shiki[id];if(st.stageComp===id){st.stageComp=null;S.comp.kind=null;}},
+    onDup:o=>{shikiOut(o);if(!o.units.length)delete o.units;const n=Object.assign(clone(x),o,{id:uid('s'),name:(o.name||x.name)+' (copy)'});if(!o.units)delete n.units;st.data.shiki.splice(st.data.shiki.indexOf(x)+1,0,n);},
+    onReset:DEFS[id]?()=>{for(const k of Object.keys(x))delete x[k];Object.assign(x,clone(DEFS[id]));}:null});}
+function addShiki(){const n={id:uid('s'),name:'New shikigami',mat:'',elem:'fire',kind:'hound',max:100,perHp:50,role:'Companion',move:'30 ft',ac:20,acts:[{n:'Strike',t:'atk',hit:7,dmg:'3d8+4',dt:'fire',style:'lunge',note:''}],pas:[],units:[]};
+  openEditor('New shikigami',n,SC_SHIKI,{onSave:o=>{shikiOut(o);if(!o.units.length)delete o.units;delete n.units;st.data.shiki.push(Object.assign(n,o));}});}
+function editIdent(){const I=st.data.ident;
+  openEditor('Identity',Object.assign({},I,{grade:st.grade}),[{k:'name',label:'Character name'},{k:'kanji',label:'Background glyph',hint:'The large character behind the name'},{k:'eyebrow',label:'Line above the name',wide:true},{k:'subtitle',label:'Subtitle',wide:true},{k:'grade',label:'Sorcerer grade',hint:'Type any grade'},
+    {k:'chips',label:'Info chips',type:'list',item:'chip',fields:[{k:'l',label:'Label'},{k:'v',label:'Value'}]}],
+    {onSave:o=>{if(o.grade)st.grade=o.grade;delete o.grade;o.chips=(o.chips||[]).filter(c=>c.l||c.v);Object.assign(I,o);},onReset:()=>{st.data.ident=clone(DEF.ident);}});}
+function editCombat(){
+  openEditor('Core numbers',Object.assign({},CB,{hpMax:st.hpMax,prof:st.data.prof,vowCost:st.data.vowCost}),[
+    {k:'hpMax',label:'Max HP',type:'number'},{k:'prof',label:'Proficiency bonus',type:'number'},
+    {k:'init',label:'Initiative bonus',type:'number'},{k:'speed',label:'Speed (ft)',type:'number'},
+    {k:'acOpts',label:'Base AC choices',hint:'Comma-separated, e.g. 14, 20'},{k:'castAbil',label:'Cursed energy ability',type:'select',options:ABS.map(a=>[a,ABN[a]])},
+    {k:'dcBase',label:'DC base',type:'number',hint:'Usually 8'},{k:'dcMisc',label:'Extra DC bonus',type:'number'},
+    {k:'atkMisc',label:'Extra attack bonus',type:'number'},{k:'gloveBonus',label:'Glove bonus to DC and attack',type:'number'},
+    {k:'vowDC',label:"Shadow vow DC bonus",type:'number'},{k:'vowAtk',label:'Shadow vow attack bonus',type:'number'},
+    {k:'vowCost',label:'Shadow vow CE cost',type:'number'},{k:'pp',label:'Passive Perception',type:'number'},
+    {k:'pins',label:'Passive Insight',type:'number'},{k:'pinv',label:'Passive Investigation',type:'number'},
+    {k:'hdCount',label:'Number of hit dice',type:'number'},{k:'hdDie',label:'Hit die heal roll',hint:'e.g. 1d6+5'}],
+    {onSave:o=>{st.hpMax=Math.max(1,+o.hpMax||1);st.hp=Math.min(st.hp,st.hpMax);st.data.prof=+o.prof||0;st.data.vowCost=Math.max(0,+o.vowCost||0);
+      for(const k of['hpMax','prof','vowCost'])delete o[k];for(const k in o)if(o[k]===null||typeof o[k]==='number')o[k]=+o[k]||0;
+      Object.assign(CB,o);CB.hdCount=clamp(CB.hdCount,1,40);st.hdUsed=Math.min(st.hdUsed,CB.hdCount);const opts=acOpts();if(!opts.includes(st.acBase))st.acBase=opts[0]||10;},
+     onReset:()=>{st.data.combat=clone(DEF.combat);st.data.prof=DEF.prof;st.data.vowCost=DEF.vowCost;}});}
+function editAbil(){openEditor('Ability scores',Object.assign({},ABIL),ABS.map(a=>({k:a,label:ABN[a],type:'number'})),{onSave:o=>{for(const a of ABS)ABIL[a]=+o[a]||0;},onReset:()=>{st.data.abil=clone(DEF.abil);}});}
+function editSaves(){openEditor('Saving throws',{rows:clone(SAVES)},[{k:'rows',label:'Saves',type:'list',item:'save',array:true,minw:120,fields:[{k:0,label:'Ability',type:'select',options:ABS.map(a=>[a,ABN[a]])},{k:1,label:'Bonus',type:'number'},{k:2,label:'Proficient',type:'check'}]}],
+  {onSave:o=>{st.data.saves=o.rows.map(r=>[r[0]||'str',+r[1]||0,r[2]?1:0]);},onReset:()=>{st.data.saves=clone(DEF.saves);}});}
+function editSkills(){openEditor('Skills',{rows:SKILLS.map(r=>{const lv=st.skp[r[0]]??r[3];return [r[0],r[1],r[2]+(lv-r[3])*5,lv];})},[{k:'rows',label:'Skills',type:'list',item:'skill',array:true,minw:120,fields:[{k:0,label:'Skill'},{k:1,label:'Ability',type:'select',options:ABS},{k:2,label:'Bonus',type:'number'},{k:3,label:'Proficiency',type:'select',options:[[0,'None'],[1,'Proficient'],[2,'Expertise']]}]}],
+  {onSave:o=>{st.data.skills=o.rows.filter(r=>r[0]).map(r=>[r[0],r[1]||'int',+r[2]||0,+r[3]||0]);st.skp={};},onReset:()=>{st.data.skills=clone(DEF.skills);st.skp={};}});}
+function editFeats(){openEditor('Feats & traits',{rows:clone(st.data.feats||[])},[{k:'rows',label:'Feats',type:'list',item:'feat',minw:160,fields:[{k:'n',label:'Name'},{k:'badge',label:'Badge (optional)'},{k:'t',label:'Effect',type:'textarea',rows:3}]}],
+  {onSave:o=>{st.data.feats=o.rows.filter(f=>f.n||f.t);},onReset:()=>{st.data.feats=clone(DEF.feats);}});}
+function editStory(){openEditor('Backstory & appearance',{story:st.data.story,storyTag:st.data.storyTag,appearance:st.data.appearance},[{k:'storyTag',label:'Backstory label'},{k:'story',label:'Backstory',type:'textarea',rows:14,hint:'Leave a blank line between paragraphs'},{k:'appearance',label:'Appearance',type:'textarea',rows:5}],
+  {onSave:o=>{Object.assign(st.data,o);},onReset:()=>{st.data.story=DEF.story;st.data.storyTag=DEF.storyTag;st.data.appearance=DEF.appearance;}});}
+function editKnight(){const KD=st.data.knight;openEditor('Knight',clone(KD),[
+  {k:'name',label:'Name'},{k:'type',label:'Type line'},{k:'ac',label:'AC',type:'number'},{k:'vowAc',label:'AC with the vow',type:'number'},
+  {k:'speed',label:'Speed'},{k:'saves',label:'Saves'},{k:'perHp',label:'CE per HP',type:'number'},{k:'slashHit',label:'Spectral Siphon to hit',type:'number'},
+  {k:'slashDice',label:'Siphon slashing dice'},{k:'slashNec',label:'Siphon necrotic dice'},{k:'crossDice',label:'Cross-Slash dice'},{k:'crossDC',label:'Cross-Slash DC',type:'number'},
+  {k:'dashDice',label:'Quick Strike dice'},{k:'resDice',label:'Resonance dice'},{k:'harvest',label:'Harvest %',type:'number'},{k:'harvestVow',label:'Harvest % with the vow',type:'number'},
+  {k:'notes',label:'Extra notes',type:'textarea',rows:3},
+  {k:'presets',label:'Summon presets',type:'list',item:'preset',fields:[{k:'n',label:'Name'},{k:'hp',label:'HP',type:'number'}]}],
+  {onSave:o=>{o.presets=(o.presets||[]).filter(p=>+p.hp>0);for(const k of['ac','vowAc','perHp','slashHit','crossDC','harvest','harvestVow'])o[k]=+o[k]||0;Object.assign(KD,o);},onReset:()=>{st.data.knight=clone(DEF.knight);}});}
+function editGlove(){openEditor('Cursed tool',clone(st.data.glove),[{k:'name',label:'Name'},{k:'badge',label:'Badge'},{k:'text',label:'Description',type:'textarea'},{k:'bullets',label:'Effects (one per line)',type:'textarea'}],
+  {onSave:o=>{Object.assign(st.data.glove,o);const gi=st.inv.find(i=>i.id==='glove');if(gi)gi.n=o.name.replace(/^The /,'');},onReset:()=>{st.data.glove=clone(DEF.glove);}});}
+function editRes(){openEditor('Cursed energy reserves',{rows:clone(RES).map(r=>Object.assign({cur:st.ce[r.id]},r))},[{k:'rows',label:'Reserves (spent top to bottom)',type:'list',item:'reserve',minw:120,hint:'The first reserve is the one the Shadow vow binds.',fields:[{k:'id',type:'hidden'},{k:'name',label:'Name'},{k:'max',label:'Max CE',type:'number'},{k:'cur',label:'Current CE',type:'number'},{k:'col',label:'Colour',type:'color'},{k:'rest',label:'Refills on long rest',type:'check'},{k:'glove',label:'Locked without the glove',type:'check'},{k:'item',label:'Locked unless its item is equipped',type:'check'}]}],
+  {onSave:o=>{st.data.res=o.rows.map(r=>{const n={id:r.id||uid('r'),name:r.name||'Reserve',max:Math.max(0,+r.max||0),col:r.col||'#888888',rest:!!r.rest,glove:!!r.glove,item:!!r.item};st.ce[n.id]=clamp(r.cur==null?n.max:+r.cur,0,n.max);if(n.item&&!st.inv.find(i=>i.id===n.id))st.inv.push({id:n.id,n:n.name,note:fmt(n.max)+' CE reserve',eq:true,fixed:true});return n;});},
+   onReset:()=>{st.data.res=clone(DEF.res);}});}
+function editItem(i){const it=st.inv[i];if(!it)return;openEditor('Item',clone(it),[{k:'n',label:'Name'},{k:'eq',label:'Equipped',type:'check'},{k:'note',label:'Notes',type:'textarea',rows:3}],
+  {onSave:o=>{Object.assign(it,o);if(it.id==='glove')st.glove=!!it.eq;},onDelete:it.fixed?null:()=>{st.inv.splice(i,1);}});}
+function editRaw(){openEditor('All sheet data (JSON)',{json:JSON.stringify(st.data,null,1)},[{k:'json',label:'Sheet data',type:'textarea',rows:22,mono:true,hint:'Identity, numbers, techniques, shikigami, feats, story and more. Edit carefully, then Save. Restore default resets everything here to the original sheet.'}],
+  {onSave:o=>{try{const d=JSON.parse(o.json);if(!d||typeof d!=='object'||Array.isArray(d))throw 0;st.data=merge(clone(DEF),d);}catch(e){toast('That JSON has an error, so nothing changed.');return false;}},onReset:()=>{st.data=clone(DEF);}});}
+
+function refresh(){renderIdent();renderFeats();renderStory();renderVitals();renderCE();renderTech();renderShiki();renderKnight();renderVows();renderStats();renderGlove();renderInv();renderDomainHud();renderGrade();save();
   S.ash.diamond=st.buffs.carbon&&!S.script?1:S.ash.diamond;
   if(!st.buffs.fusion){if(!S.script){S.ash.weapon=null;S.ash.aura=null;}}
 }
@@ -2200,12 +2398,22 @@ function refresh(){renderVitals();renderCE();renderTech();renderShiki();renderKn
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-check]');if(!b)return;const ds=b.dataset;
   if(ds.style){setStyle(ds.style);save();return;}
+  if(ds.ladd){const f=ED&&ED.schema.find(x=>x.k===ds.ladd);if(f)$(`#ed-form [data-list="${ds.ladd}"]`).insertAdjacentHTML('beforeend',rowHTML(f,null));return;}
+  if(ds.ldel){b.closest('.erow').remove();return;}
+  if(ds.edtech){editTech(ds.edtech);return;}if(ds.addtech){addTech();return;}
+  if(ds.edshiki){editShiki(ds.edshiki);return;}if(ds.addshiki){addShiki();return;}
+  if(ds.edident){editIdent();return;}if(ds.edcombat){editCombat();return;}if(ds.edabil){editAbil();return;}
+  if(ds.edsaves){editSaves();return;}if(ds.edskills){editSkills();return;}if(ds.edfeats){editFeats();return;}
+  if(ds.edstory){editStory();return;}if(ds.edknight){editKnight();return;}if(ds.edglove){editGlove();return;}
+  if(ds.edres){editRes();return;}if(ds.editem!=null){editItem(+ds.editem);return;}if(ds.edraw){editRaw();return;}
+  if(ds.addvow){st.customVows.push({name:'New vow',text:'',dc:0,atk:0,ac:0,on:false});refresh();return;}
+  if(ds.delvow!=null){const v=st.customVows.splice(+ds.delvow,1)[0];toast('Removed '+((v&&v.name)||'vow'));refresh();return;}
   if(ds.hpq){const q=ds.hpq;if(q==='full'){floater('+'+(st.hpMax-st.hp),S.ash.x,GY-40,'heal');st.hp=st.hpMax;logIt('Ash heals to full');}else{const n=+q;if(n<0){let dmg=-n;const ab=Math.min(st.temp,dmg);st.temp-=ab;st.hp=Math.max(0,st.hp-(dmg-ab));floater(String(n),S.ash.x,GY-40,'dmg');}else{st.hp=Math.min(st.hpMax,st.hp+n);floater('+'+n,S.ash.x,GY-40,'heal');}}refresh();return;}
-  if(ds.hd==='spend'){if(st.hdUsed>=13)return;const r=rollExpr('1d6+5');st.hdUsed++;st.hp=Math.min(st.hpMax,st.hp+r.total);showResult('Hit die','short rest',[['Healing',r.total,r.text]]);logIt(`Spent a hit die: +${r.total} HP`);floater('+'+r.total,S.ash.x,GY-40,'heal');refresh();return;}
-  if(ds.hdp){const n=+ds.hdp;const left=13-st.hdUsed;st.hdUsed=13-(left>=n?n-1:n);refresh();return;}
+  if(ds.hd==='spend'){if(st.hdUsed>=CB.hdCount)return;const r=rollExpr(CB.hdDie||'1d6');st.hdUsed++;st.hp=Math.min(st.hpMax,st.hp+r.total);showResult('Hit die','short rest',[['Healing',r.total,r.text]]);logIt(`Spent a hit die: +${r.total} HP`);floater('+'+r.total,S.ash.x,GY-40,'heal');refresh();return;}
+  if(ds.hdp){const n=+ds.hdp;const left=CB.hdCount-st.hdUsed;st.hdUsed=CB.hdCount-(left>=n?n-1:n);refresh();return;}
   if(ds.ceq){const n=+ds.ceq;if(n<0){if(spend(-n))logIt(`Spent ${fmt(-n)} CE`);}else{const g=restore(n);logIt(`Restored ${fmt(g)} CE`);}refresh();return;}
   if(ds.pip){const sk=SKILLS.find(x=>x[0]===ds.pip);const cur=st.skp[ds.pip]??sk[3];st.skp[ds.pip]=(cur+1)%3;renderStats();save();return;}
-  if(ds.init){rollPlain('Initiative',10,'initiative');return;}
+  if(ds.init){rollPlain('Initiative',+CB.init||0,'initiative');return;}
   if(ds.atk==='unarmed'){const bn=mod(ABIL.str)+PROF;const a=attack(bn,'Unarmed Strike');const dmg=a.miss?0:1+mod(ABIL.str)+(a.crit?1:0);if(a.crit)blackFlash();play('strike',{dmg,miss:a.miss,crit:a.crit});showResult('Unarmed Strike','melee',[['Attack',a.total,a.txt+' '+sgn(bn)],['Bludgeoning',dmg,'1 + Str']],a.crit);logIt(`Unarmed Strike → ${a.miss?'miss':dmg}`);return;}
   if(ds.domain){domainToggle(b);return;}
   if(ds.iadd){const n=$('#inv-n').value.trim();if(!n){toast('Name the item first');return;}st.inv.push({id:'i'+Date.now(),n,note:$('#inv-note').value.trim(),eq:false});logIt('Added '+n+' to inventory');refresh();return;}
@@ -2218,7 +2426,7 @@ document.addEventListener('click',e=>{
   if(ds.ce){const n=Math.max(0,+($('#ce-amt').value)||0);
     if(ds.ce==='spend'&&n){if(spend(n)){logIt(`Spent ${fmt(n)} CE`);}}
     if(ds.ce==='gain'&&n){const g=restore(n);logIt(`Restored ${fmt(g)} CE`);play('rest',{label:'+'+fmt(g)+' CE'});}
-    if(ds.ce==='rest'){const before=ceTotal();for(const r of RES)if(r.rest)st.ce[r.id]=resMax(r);st.hp=st.hpMax;st.ds=0;st.df=0;for(const id in st.shiki){const d=st.shiki[id];d.rech={};}st.knight.rech=true;st.hdUsed=Math.max(0,st.hdUsed-6);const g=ceTotal()-before;logIt(`Long rest: +${fmt(g)} CE, HP full (stones do not refill)`);play('rest',{label:'+'+fmt(g)+' CE'});}
+    if(ds.ce==='rest'){const before=ceTotal();for(const r of RES)if(r.rest)st.ce[r.id]=resMax(r);st.hp=st.hpMax;st.ds=0;st.df=0;for(const id in st.shiki){const d=st.shiki[id];d.rech={};}st.knight.rech=true;st.hdUsed=Math.max(0,st.hdUsed-Math.max(1,Math.floor(CB.hdCount/2)));const g=ceTotal()-before;logIt(`Long rest: +${fmt(g)} CE, HP full (stones do not refill)`);play('rest',{label:'+'+fmt(g)+' CE'});}
     refresh();return;}
   if(ds.adv){advMode=ds.adv;$$('[data-adv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.adv===advMode));$('#adv-tag').textContent=advMode==='norm'?'normal':advMode==='adv'?'advantage':'disadvantage';return;}
   if(ds.die){const sides=+ds.die,n=clamp(+($('#tray-n').value)||1,1,99),m=+($('#tray-mod').value)||0;
@@ -2256,8 +2464,9 @@ document.addEventListener('change',e=>{
   if(el.id==='cutins'){st.cutins=el.checked;save();return;}
   if(el.id==='f-act'){st.fact=el.value;renderTech();save();return;}
   if(el.id==='f-aff'){st.faff=el.checked;renderTech();save();return;}
-  if(ds.vow){st.vows[ds.vow]=el.checked;const nm=ds.vow==='reveal'?"Revealing One's Hand":(st.custom.name||'Custom vow');if(el.checked){showBanner('縛り  BINDING VOW',nm,true);flash('#b91c1c',.4);}logIt(`${el.checked?'Vow sworn':'Vow released'}: ${nm}`);refresh();return;}
-  if(ds.cv){const k=ds.cv;st.custom[k]=el.type==='number'?(+el.value||0):el.value;if(el.type==='number'||k==='name')refresh();else save();return;}
+  if(ds.vow){st.vows[ds.vow]=el.checked;const nm=ds.vow==='reveal'?"Revealing One's Hand":'Binding vow';if(el.checked){showBanner('縛り  BINDING VOW',nm,true);flash('#b91c1c',.4);}logIt(`${el.checked?'Vow sworn':'Vow released'}: ${nm}`);refresh();return;}
+  if(ds.cvon!=null){const cv=st.customVows[+ds.cvon];if(!cv)return;cv.on=el.checked;if(el.checked){showBanner('縛り  BINDING VOW',cv.name||'Binding vow',true);flash('#b91c1c',.4);}logIt(`${el.checked?'Vow sworn':'Vow released'}: ${cv.name||'vow'}`);refresh();return;}
+  if(ds.cv){const k=ds.cv,cv=st.customVows[+ds.cvi];if(!cv)return;cv[k]=el.type==='number'?(+el.value||0):el.value;if(el.type==='number'||k==='name')refresh();else save();return;}
   if(ds.dm){const k=ds.dm;st.domain[k]=el.type==='number'?Math.max(0,+el.value||0):el.value;if(k==='max')st.domain.max=Math.max(1,st.domain.max);refresh();return;}
   if(ds.ieq){const it=st.inv[+ds.ieq];it.eq=el.checked;if(it.id==='glove')st.glove=it.eq;logIt(`${it.eq?'Equipped':'Unequipped'} ${it.n}`);refresh();return;}
   if(el.id==='pyro-shout'){pyroShout=el.checked;return;}
@@ -2273,7 +2482,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.trait){st.traits[el.dataset.trait]=el.value;save();}
   if(el.id==='f-cost'){st.fcost=+el.value;renderTech();save();}
-  if(el.dataset.cv&&el.type!=='number'){st.custom[el.dataset.cv]=el.value;save();}
+  if(el.dataset.cv&&el.type!=='number'){const cv=st.customVows[+el.dataset.cvi];if(cv){cv[el.dataset.cv]=el.value;save();}}
   if(el.dataset.dm&&el.type!=='number'){st.domain[el.dataset.dm]=el.value;save();if(el.dataset.dm==='name')renderDomainHud();}});
 $('#btn-domain').onclick=e=>domainToggle(e.currentTarget);
 $('#dh-next').onclick=()=>{const d=st.domain;d.round++;if(d.round>d.max){domainEnd('Domain duration ended. The barrier collapses.');return;}logIt('Domain round '+d.round);showBanner('領域展開',`round ${d.round} of ${d.max}`);refresh();};
@@ -2302,10 +2511,11 @@ $('#modal-load').onclick=()=>{try{const d=JSON.parse($('#modal-text').value);st=
 ==================================================================== */
 $('#tray').innerHTML=[4,6,8,10,12,20,100].map(d=>`<button class="die" data-die="${d}">d${d}</button>`).join('');
 function boot(){
+  bindData();
   reduce=!!st.reduce||(!!window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorageHas());
   document.body.classList.toggle('reduce',reduce);$('#btn-motion').setAttribute('aria-pressed',reduce);
   document.body.classList.toggle('domain',!!st.domain.on);{const gi=st.inv.find(i=>i.id==='glove');if(gi)gi.eq=st.glove;}
-  $('#grade').value=st.grade;
+  renderIdent();setEdit(!!st.edit);
   for(const el of $$('[data-trait]'))el.value=st.traits[el.dataset.trait]||'';
   const tab=st.tab||'tech';$$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$$('.tabpanel').forEach(p=>p.hidden=p.id!=='tab-'+tab);
   const sc=SMAP[st.stageComp];S.comp.kind=sc&&(st.shiki[st.stageComp].hp>0||st.shiki[st.stageComp].titan)?sc.kind:null;S.comp.titan=sc?st.shiki[st.stageComp].titan:false;
