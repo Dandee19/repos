@@ -291,6 +291,7 @@ article.note .lk { font-size: 11px; color: #7a2223; width: 100%; }
 #boardAdd { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; background: #3a2a1c; }
 #boardAdd input { flex: 1; min-width: 110px; }
 @media (prefers-reduced-motion: reduce) { .flow, .smoke, .lamp, .mote, #wx::before, #wx::after { animation: none !important; } .npc { transition: none; } }
+.dist:hover .wash { fill-opacity: .14; stroke-opacity: .9; }
 </style>
 </head>
 <body>
@@ -710,7 +711,7 @@ const FOODS = [
   { id: "ration", name: "Ration Pack", shop: "Kecleon", price: "15 B", ed: "1d3", tmp: "1d3", hunger: 8 },
   { id: "veg", name: "Fresh vegetable", shop: "Kecleon", price: "8 B", ed: null, tmp: "1d4+CON", hunger: 5 },
   { id: "root", name: "Root vegetables", shop: "Meganium", price: "8 B", ed: "1", tmp: null, hunger: 5 },
-  { id: "fresh", name: "Fresh Ration Pack", shop: "Marill", price: "18 S", ed: "1d4+CON", tmp: "1d4+CON", hunger: 9 },
+  { id: "fresh", name: "Fresh Ration Pack", shop: "Marill", price: "18 B", ed: "1d4+CON", tmp: "1d4+CON", hunger: 9 },
   { id: "fish", name: "Catch of the Day", shop: "Marill", price: "20–40 S", ed: null, tmp: "1d5+CON", hunger: 8 },
   { id: "gourmet", name: "Gourmet herbal meal", shop: "Meganium", price: "30–80 S", ed: "1d6+CON", tmp: "1d6+CON", hunger: 12 },
 ];
@@ -718,12 +719,12 @@ const PRICES = [
   ["Bronze", "Fresh vegetable (each)", "8 B", ""], ["Bronze", "Minor repairs or services", "10–30 B", ""], ["Bronze", "Ration pack (1 day)", "15 B", ""],
   ["Bronze", "Bandages (10 pack)", "20 B", ""], ["Bronze", "Water skin", "25 B", ""], ["Bronze", "Rope (50 ft)", "40 B", ""],
   ["Bronze", "Ancient pottery shard (trade value)", "10–50 B", ""],
-  ["Silver", "Fresh Ration Pack (Marill)", "18 S", "Check: 120× a standard ration"], ["Silver", "Message delivery (local)", "25 S", ""], ["Silver", "Digestive Herbs (Meganium)", "25 S", ""],
+  ["Bronze", "Fresh Ration Pack (Marill)", "18 B", ""], ["Silver", "Message delivery (local)", "25 S", "Check: Guild Row's Marill post charges 25 B"], ["Silver", "Digestive Herbs (Meganium)", "25 S", ""],
   ["Silver", "Lodging (one night)", "25–35 S", ""], ["Silver", "Dock pass (weekly)", "30 S", ""], ["Silver", "Sleep-aid tea", "30 S", ""],
   ["Silver", "Gourmet herbal meal", "30–80 S", ""], ["Silver", "River stone (polished)", "35 S", ""], ["Silver", "Waterproof pack", "40 S", ""],
   ["Silver", "Herbal antidote", "40 S", ""], ["Silver", "Potion (healing)", "45–50 S", ""], ["Silver", "Fishing kit", "60 S", ""],
   ["Silver", "Guild membership", "100 S", ""], ["Silver", "Specialized services", "50–150 S", ""], ["Silver", "Market voucher (Kecleon)", "worth 5–10 S", ""],
-  ["Gold", "Healing Salve", "80 G", "Check: listed under 0.5–5 G"], ["Gold", "Essence Spring Water", "80 G", "Check: listed under 0.5–5 G"],
+  ["Silver", "Healing Salve", "80 S", ""], ["Gold", "Essence Spring Water", "80 G", "Check: listed under 0.5–5 G"],
   ["Gold", "Rare botanical materials", "80–200 G", ""], ["Gold", "Full Heal Spray", "120 G", "Check: doc also says 1 G 20 S"],
   ["Gold", "Essence Leaf", "120 G", "Check: listed under 0.5–5 G"], ["Gold", "Memory Herb (Meganium)", "150 G", "Vivid memory flashback, not food"],
   ["Gold", "Custom herbal blend", "150–500 G", ""], ["Gold", "Ancient Herb Dust", "200+ G", ""], ["Gold", "Territory delivery", "100–300 G", ""],
@@ -819,7 +820,7 @@ const G = 40;
 function tokensOf(m) {
   if (!S.tokens[m.id]) {
     const list = [];
-    if (m.type === "town") (m.pcs || []).forEach((p, i) => list.push({ id: uid(), name: p.label, ini: p.tag.slice(0, 3), side: "pc", x: p.x, y: p.y, hx: p.x, hy: p.y }));
+    if (m.type !== "battle") (m.pcs || []).forEach((p, i) => list.push({ id: uid(), name: p.label, ini: p.tag.slice(0, 3), side: "pc", x: p.x, y: p.y, hx: p.x, hy: p.y }));
     else {
       const start = m.rooms.find(r => r.start) || m.rooms[0];
       S.party.forEach((p, i) => {
@@ -917,87 +918,359 @@ function scaleBar(x, y, segs, segW, labels, unit) {
 }
 
 /* ---------- town ---------- */
-/* ---------- town (15 km city) ---------- */
-// The whole sheet is 15 km wide: 1400 px / 15 km. The walled core is drawn 5% smaller
-// than the original district map, which leaves a farmland band out to the city limits.
+/* ---------- painted cartography: town (15 km city) ---------- */
+// The sheet is 15 km wide: 1400 px / 15 km. The walled core is drawn 5% smaller than the
+// original district layout, leaving countryside out to the city limits.
 const K = 0.95, PXKM = 1400 / 15;
 const CITY_T = `translate(700 470) scale(${K}) translate(-700 -470)`;
 const WALL = [[240, 55], [440, 25], [700, 12], [960, 28], [1140, 75], [1230, 200], [1260, 400], [1240, 620], [1190, 800], [1010, 910], [700, 940], [390, 910], [210, 800], [120, 620], [100, 400], [115, 200]];
 const cityPt = (x, y) => [700 + (x - 700) * K, 470 + (y - 470) * K];
 function inPoly(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
-let _outskirts = null;
-function outskirts(m) {
-  if (_outskirts) return _outskirts;
-  const wall = WALL.map(([x, y]) => cityPt(x, y));
-  let seed = 21; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  let s = '<g pointer-events="none">';
-  // roads from the gates to the city limits
-  const gates = [[700, 22, 700, 30], [1244, 471, 1372, 471], [700, 934, 700, 952], [106, 471, 28, 471]];
-  s += '<g filter="url(#ink)">';
-  for (const [gx, gy, ex, ey] of gates) { const [x, y] = cityPt(gx, gy); s += `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#5a4330" stroke-width="9"/><line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#e6d9bc" stroke-width="5.5"/>`; }
-  s += "</g>";
-  // field patches
-  for (let i = 0; i < 260; i++) {
-    const x = 30 + r() * 1340, y = 30 + r() * 920;
-    if (inPoly(x, y, wall)) continue;
-    const w = 18 + r() * 34, h = 12 + r() * 24, rot = (r() * 40 - 20).toFixed(1), tone = ["#cdbf96", "#c4b98c", "#d3c49b", "#bfb489"][i % 4];
-    if (inPoly(x + w, y + h, wall) || inPoly(x + w, y, wall) || inPoly(x, y + h, wall)) continue;
-    s += `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${tone}" stroke="#7a6446" stroke-width=".5"/>${i % 3 ? `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="url(#hatch)" opacity=".35"/>` : ""}</g>`;
+const RIVER = "M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298";
+const CANAL = "M 120,620 C 140,590 148,555 144,518";
+const SPOKE_SEGS = [[700, 300, 700, 22], [700, 640, 700, 934], [500, 470, 106, 470], [900, 470, 1244, 471], [562, 332, 260, 80], [838, 332, 1080, 68], [562, 608, 258, 860], [838, 608, 1090, 870]];
+const RINGS = [[700, 470, 340, 290, "Ember Ring"], [700, 470, 196, 166, "Crown Ring"]];
+const GATE_PTS = [[700, 22, 0], [1244, 471, 1], [700, 934, 0], [106, 471, 1]];
+
+/* geometry helpers */
+const rng = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function dseg(px, py, x1, y1, x2, y2) { const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy; let t = l ? ((px - x1) * dx + (py - y1) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - x1 - t * dx, py - y1 - t * dy); }
+function bezierPoly(d, n = 28) { const v = d.match(/-?\d+(?:\.\d+)?/g).map(Number); let x0 = v[0], y0 = v[1]; const out = [[x0, y0]]; for (let i = 2; i + 5 < v.length; i += 6) { const [x1, y1, x2, y2, x3, y3] = v.slice(i, i + 6); for (let k = 1; k <= n; k++) { const t = k / n, u = 1 - t; out.push([u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]); } x0 = x3; y0 = y3; } return out; }
+function dpoly(px, py, pts, closed) { let m = 1e9; for (let i = 1; i < pts.length; i++) m = Math.min(m, dseg(px, py, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1])); if (closed) m = Math.min(m, dseg(px, py, pts[pts.length - 1][0], pts[pts.length - 1][1], pts[0][0], pts[0][1])); return m; }
+const ellPts = (cx, cy, rx, ry, n = 96) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(i / n * 6.2832) * rx, cy + Math.sin(i / n * 6.2832) * ry]);
+const RIVER_PTS = bezierPoly(RIVER), CANAL_PTS = bezierPoly(CANAL);
+function segX(a, b, c, d) { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0]; if (!den) return null; const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + t * r[0], a[1] + t * r[1]] : null; }
+const f1 = n => n.toFixed(1);
+const P = pts => "M" + pts.map(p => f1(p[0]) + "," + f1(p[1])).join("L") + "Z";
+const circ = (x, y, r) => `M${f1(x - r)},${f1(y)}a${f1(r)},${f1(r)} 0 1,0 ${f1(2 * r)},0a${f1(r)},${f1(r)} 0 1,0 ${f1(-2 * r)},0`;
+function mixHex(hex, to, k) { const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16); const ch = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return "#" + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, "0")).join(""); }
+
+/* paint accumulator: batch thousands of roofs and trees into a few paths */
+function Acc() { return { sh: [], roof: {}, ridge: [], tsh: [], tdk: [], t1: [], t2: [], thi: [] }; }
+const ROOFC = { terra: "#8e4a3b", slate: "#5c6670", moss: "#5d6b4e", ochre: "#a9854f", plum: "#5b4a5f", stone: "#7a7168", white: "#c9c0ae", blue: "#4f7287", brown: "#6e4a3e" };
+function addRoof(A, cx, cy, w, h, ang, col, sh = 1) {
+  const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
+  const c = (a, b) => [cx + ux * a + vx * b, cy + uy * a + vy * b];
+  const p1 = c(-w / 2, -h / 2), p2 = c(w / 2, -h / 2), p3 = c(w / 2, h / 2), p4 = c(-w / 2, h / 2);
+  A.sh.push(P([p1, p2, p3, p4].map(([x, y]) => [x + 2.4 * sh, y + 3 * sh])));
+  const L = [-0.7071, -0.7071], lt = mixHex(col, "#fff4dc", 0.2), dk = mixHex(col, "#1a120a", 0.34);
+  const shade = (nx, ny) => { const d = nx * L[0] + ny * L[1]; return d > 0.25 ? lt : d < -0.25 ? dk : col; };
+  const push = (k, d) => (A.roof[k] = A.roof[k] || []).push(d);
+  if (w / h > 1.3) {
+    const m1 = c(-w / 2, 0), m2 = c(w / 2, 0);
+    push(shade(-vx, -vy), P([p1, p2, m2, m1])); push(shade(vx, vy), P([m1, m2, p3, p4]));
+    A.ridge.push(`M${f1(m1[0])},${f1(m1[1])}L${f1(m2[0])},${f1(m2[1])}`);
+  } else {
+    const r1 = c(-(w - h) / 2, 0), r2 = c((w - h) / 2, 0);
+    push(shade(-vx, -vy), P([p1, p2, r2, r1])); push(shade(vx, vy), P([p4, p3, r2, r1]));
+    push(shade(-ux, -uy), P([p1, r1, p4])); push(shade(ux, uy), P([p2, r2, p3]));
+    A.ridge.push(`M${f1(p1[0])},${f1(p1[1])}L${f1(r1[0])},${f1(r1[1])}L${f1(p4[0])},${f1(p4[1])}M${f1(r1[0])},${f1(r1[1])}L${f1(r2[0])},${f1(r2[1])}M${f1(p2[0])},${f1(p2[1])}L${f1(r2[0])},${f1(r2[1])}L${f1(p3[0])},${f1(p3[1])}`);
   }
-  // small hamlets by the gates
-  for (const [gx, gy, ex, ey] of gates) {
-    const [x0, y0] = cityPt(gx, gy);
-    for (let k = 0; k < 7; k++) { const t = 0.3 + r() * 0.6, x = x0 + (ex - x0) * t + (r() * 26 - 13), y = y0 + (ey - y0) * t + (r() * 26 - 13); if (!inPoly(x, y, wall)) s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="5" height="4" fill="#6b5236"/>`; }
-  }
-  s += `<rect x="24" y="24" width="1352" height="932" rx="28" fill="none" stroke="#5a4330" stroke-width="1.6" stroke-dasharray="10 7" opacity=".7"/>
-    <text x="700" y="44" text-anchor="middle" font-size="11" letter-spacing="5" fill="#5a4330" opacity=".85">CITY LIMITS</text>
-    <g font-size="12" font-style="italic" fill="#6b5236" opacity=".6" letter-spacing="3" text-anchor="middle">
-      <text x="72" y="250" transform="rotate(-90 72 250)">Outer Farmlands</text><text x="1340" y="700" transform="rotate(90 1340 700)">Outer Farmlands</text>
-      <text x="330" y="955">Outer Farmlands</text><text x="560" y="955">Outer Farmlands</text></g></g>`;
-  return (_outskirts = s);
 }
+function addTree(A, x, y, r, light) {
+  A.tsh.push(circ(x + r * 0.45 + 2.2, y + r * 0.55 + 2.8, r));
+  A.tdk.push(circ(x + r * 0.16, y + r * 0.2, r));
+  (light ? A.t2 : A.t1).push(circ(x, y, r * 0.86));
+  A.thi.push(circ(x - r * 0.3, y - r * 0.32, r * 0.34));
+}
+function addClump(A, x, y, R, n, rand) { for (let i = 0; i < n; i++) { const a = rand() * 6.283, d = Math.sqrt(rand()) * R; addTree(A, x + Math.cos(a) * d, y + Math.sin(a) * d, 2.8 + rand() * 3.4, rand() < 0.45); } }
+function accSvg(A) {
+  let s = A.sh.length ? `<path d="${A.sh.join("")}" fill="#2b241d" fill-opacity=".38"/>` : "";
+  for (const [c, arr] of Object.entries(A.roof)) s += `<path d="${arr.join("")}" fill="${c}" stroke="#2b1d12" stroke-opacity=".6" stroke-width=".6"/>`;
+  if (A.ridge.length) s += `<path d="${A.ridge.join("")}" fill="none" stroke="#2b1d12" stroke-opacity=".5" stroke-width=".6"/>`;
+  if (A.tsh.length) s += `<path d="${A.tsh.join("")}" fill="#2b241d" fill-opacity=".3"/><path d="${A.tdk.join("")}" fill="#2f4526"/><path d="${A.t1.join("")}" fill="#4c6b3c"/><path d="${A.t2.join("")}" fill="#6d8c4a"/><path d="${A.thi.join("")}" fill="#a3c07a" fill-opacity=".5"/>`;
+  return s;
+}
+
+/* cobblestone road helpers */
+const roadStyle = (w, d) => `<path d="${d}" fill="none" stroke="#2b241d" stroke-opacity=".22" stroke-width="${w + 6}" transform="translate(2 3)" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#9c8a6c" stroke-width="${w + 3}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d2c3a8" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#b4a283" stroke-width="${w - 3}" stroke-dasharray="1.3 3.4" stroke-linecap="round" opacity=".75"/>`;
+const ellD = (cx, cy, rx, ry) => `M${cx - rx},${cy}a${rx},${ry} 0 1,0 ${2 * rx},0a${rx},${ry} 0 1,0 ${-2 * rx},0`;
+const lineD = ([a, b, c, d]) => `M${a},${b}L${c},${d}`;
+
+/* stone wall with crenellations, shadow and round bastions */
+function wallSvg(d, w, towers) {
+  let s = `<path d="${d}" fill="none" stroke="#2b241d" stroke-opacity=".4" stroke-width="${w + 4}" transform="translate(4 5)" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#4e463c" stroke-width="${w + 2}" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#a69d8f" stroke-width="${w}" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#5f574c" stroke-width="${w}" stroke-dasharray="2.6 3.6" stroke-linejoin="round"/>
+    <path d="${d}" fill="none" stroke="#c4bbac" stroke-width="${Math.max(2, w - 6)}" stroke-linejoin="round"/>`;
+  for (const [x, y, r] of towers) s += `<circle cx="${x + 4}" cy="${y + 5}" r="${r + 1}" fill="#2b241d" fill-opacity=".4"/><circle cx="${x}" cy="${y}" r="${r + 1}" fill="#4e463c"/><circle cx="${x}" cy="${y}" r="${r}" fill="#a69d8f"/><circle cx="${x}" cy="${y}" r="${r - 1.6}" fill="none" stroke="#5f574c" stroke-width="2.6" stroke-dasharray="2.4 2.6"/><circle cx="${x - r * 0.15}" cy="${y - r * 0.15}" r="${r * 0.55}" fill="#c4bbac"/>`;
+  return s;
+}
+function gatehouse(x, y, vert) {
+  const t = vert ? `translate(${x} ${y}) rotate(90)` : `translate(${x} ${y})`;
+  return `<g transform="${t}"><rect x="-21" y="-12" width="46" height="30" fill="#2b241d" fill-opacity=".4" transform="translate(3 4)"/><rect x="-23" y="-13" width="46" height="26" rx="2" fill="#a69d8f" stroke="#4e463c" stroke-width="2"/><rect x="-7" y="-13" width="14" height="26" fill="#3b3128"/><rect x="-6" y="-13" width="12" height="26" fill="url(#cobble)" opacity=".4"/>
+    ${[-22, 22].map(dx => `<circle cx="${dx + 3}" cy="4" r="11" fill="#2b241d" fill-opacity=".4"/><circle cx="${dx}" cy="0" r="11" fill="#a69d8f" stroke="#4e463c" stroke-width="2"/><circle cx="${dx}" cy="0" r="8" fill="none" stroke="#5f574c" stroke-width="2.4" stroke-dasharray="2.2 2.4"/><circle cx="${dx - 2}" cy="-2" r="4.5" fill="#c4bbac"/>`).join("")}</g>`;
+}
+function bridge(x, y, ang, len) {
+  const deg = ang * 180 / Math.PI;
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(deg)})"><rect x="${-len / 2 + 3}" y="-6" width="${len}" height="16" fill="#2b241d" fill-opacity=".35"/><rect x="${-len / 2}" y="-9" width="${len}" height="18" rx="2" fill="#cbbfa8" stroke="#5a4a38" stroke-width="1.4"/><rect x="${-len / 2 + 2}" y="-5" width="${len - 4}" height="10" fill="url(#cobble)" opacity=".6"/><line x1="${-len / 2}" y1="-8" x2="${len / 2}" y2="-8" stroke="#6e5f4c" stroke-width="2"/><line x1="${-len / 2}" y1="8" x2="${len / 2}" y2="8" stroke="#6e5f4c" stroke-width="2"/></g>`;
+}
+function dome(x, y, r, col) {
+  return `<circle cx="${x + r * 0.35 + 2}" cy="${y + r * 0.4 + 3}" r="${r}" fill="#2b241d" fill-opacity=".38"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#dome-${col})" stroke="#2b1d12" stroke-width=".9"/>
+    ${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<line x1="${x}" y1="${y}" x2="${f1(x + Math.cos(a) * r)}" y2="${f1(y + Math.sin(a) * r)}" stroke="#2b1d12" stroke-opacity=".35" stroke-width=".7"/>`; }).join("")}
+    <circle cx="${x}" cy="${y}" r="${r * 0.22}" fill="#e0c27a" stroke="#2b1d12" stroke-width=".6"/>`;
+}
+
+/* ---------- the town painting (cached: it never changes) ---------- */
+let _townPaint = null;
+function townPaint() {
+  if (_townPaint) return _townPaint;
+  const R = rng(77);
+  // district hit-testing with Path2D
+  const cv = document.createElement("canvas").getContext("2d"), paths = {};
+  for (const [id, el] of SHAPES) {
+    const p = new Path2D(), m = /d="([^"]+)"/.exec(el);
+    if (m) p.addPath(new Path2D(m[1]));
+    else { const a = k => +new RegExp(`${k}="([^"]+)"`).exec(el)[1]; p.ellipse(a("cx"), a("cy"), a("rx"), a("ry"), 0, 0, 6.2832); }
+    paths[id] = p;
+  }
+  const order = SHAPES.map(s => s[0]).filter(id => id !== "underbelly" && id !== "dungeon").reverse();
+  const districtAt = (x, y) => order.find(id => cv.isPointInPath(paths[id], x, y));
+  const PAL = {
+    guild: [["terra", 4], ["slate", 4], ["ochre", 2]], education: [["slate", 6], ["terra", 3], ["moss", 1]], noble: [["slate", 6], ["moss", 2], ["terra", 2]],
+    diplomatic: [["slate", 5], ["terra", 3], ["moss", 2]], market: [["terra", 5], ["ochre", 4], ["slate", 1]], forge: [["terra", 6], ["stone", 3], ["ochre", 1]],
+    admin: [["slate", 8], ["stone", 2]], temple: [["terra", 5], ["ochre", 5]], entertainment: [["terra", 4], ["ochre", 3], ["plum", 3]],
+    workers: [["ochre", 6], ["terra", 3], ["moss", 1]], medical: [["white", 4], ["moss", 4], ["slate", 2]], port: [["slate", 5], ["ochre", 3], ["terra", 2]],
+    eclipse: [["slate", 6], ["plum", 4]], garrison: [["slate", 6], ["stone", 4]], palace: [["terra", 1]],
+  };
+  const pickC = id => { const w = (PAL[id] || [["terra", 5], ["ochre", 5]]).concat([["brown", 3]]); let t = R() * w.reduce((a, b) => a + b[1], 0); for (const [k, n] of w) { t -= n; if (t < 0) return ROOFC[k]; } return ROOFC.terra; };
+  const GREEN = { noble: 0.32, education: 0.18, temple: 0.14, medical: 0.16, diplomatic: 0.14, palace: 0, eclipse: 0.06 };
+  // landmark keep-outs (no generic buildings)
+  const KEEP = [[700, 470, 200, 170, "e"], [700, 222, 70, 0, "c"], [358, 282, 52, 0, "c"], [650, 640, 52, 0, "c"], [1030, 425, 40, 0, "c"], [600, 700, 54, 40, "e"], [330, 205, 40, 0, "c"], [346, 664, 30, 0, "c"], [1220, 640, 70, 64, "e"], [815, 640, 40, 0, "c"], [990, 222, 46, 0, "c"]];
+  const inKeep = (x, y) => KEEP.some(([cx, cy, a, b, t]) => t === "c" ? Math.hypot(x - cx, y - cy) < a : ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 < 1);
+  const ringPts = RINGS.map(([cx, cy, rx, ry]) => ellPts(cx, cy, rx, ry));
+  const plazas = [];
+  for (const sg of SPOKE_SEGS) { const dx = sg[2] - 700, dy = sg[3] - 470, t = 1 / Math.hypot(dx / 340, dy / 290); plazas.push([700 + dx * t, 470 + dy * t]); }
+  const A = Acc(), T = Acc();
+  for (let gy = 30; gy < 950; gy += 11.5) for (let gx = 110; gx < 1270; gx += 11.5) {
+    const x = gx + (R() - 0.5) * 4, y = gy + (R() - 0.5) * 4;
+    if (!inPoly(x, y, WALL) || dpoly(x, y, WALL, true) < 16) continue;
+    if (inKeep(x, y)) continue;
+    if (SPOKE_SEGS.some(s => dseg(x, y, ...s) < 13)) continue;
+    if (ringPts.some(p => dpoly(x, y, p) < 12)) continue;
+    if (dpoly(x, y, RIVER_PTS) < 22 || dpoly(x, y, CANAL_PTS) < 15) continue;
+    if (plazas.some(([px, py]) => Math.hypot(x - px, y - py) < 24)) continue;
+    const rN = Math.hypot((x - 700) / 340, (y - 470) / 290), th = Math.atan2(y - 470, x - 700), Rr = rN * 315;
+    if ((rN * 10.5) % 1 < 0.1) continue;                     // winding ring lanes
+    if (((th + Math.PI) * Rr + Math.sin(rN * 7) * 12) % 78 < 7) continue; // winding radial lanes
+    const d = districtAt(x, y) || "workers";
+    if (R() < (GREEN[d] ?? 0.04)) { addClump(T, x, y, 7, 3, R); continue; }
+    if (R() < 0.03) continue;
+    const big = R() < 0.08, w = big ? 20 + R() * 8 : 11.5 + R() * 5, h = big ? 12 + R() * 3 : 9 + R() * 3;
+    addRoof(A, x, y, w, h, th + Math.PI / 2 + (R() - 0.5) * 0.28, pickC(d));
+  }
+  // river-bank trees and palace gardens
+  for (let i = 0; i < RIVER_PTS.length; i += 3) { const [x, y] = RIVER_PTS[i]; if (inPoly(x, y - 22, WALL) && R() < 0.6) addTree(T, x + (R() - 0.5) * 10, y - 20, 3 + R() * 2.5, R() < 0.5); if (inPoly(x, y + 22, WALL) && R() < 0.6) addTree(T, x + (R() - 0.5) * 10, y + 21, 3 + R() * 2.5, R() < 0.5); }
+  for (let i = 0; i < 64; i++) { const a = i / 64 * 6.2832, rr = 0.82 + R() * 0.12; if (R() < 0.75) addTree(T, 700 + Math.cos(a) * 178 * rr, 470 + Math.sin(a) * 150 * rr, 3.4 + R() * 2.6, R() < 0.5); }
+
+
+  let s = "";
+  // urban ground + cobble texture
+  s += `<polygon points="${WALL.join(" ")}" fill="#d9cbb0"/><polygon points="${WALL.join(" ")}" fill="url(#cobble)" opacity=".55"/>`;
+  // water: river and canal in layered watercolor
+  for (const d of [RIVER, CANAL]) {
+    const w = d === RIVER ? 30 : 18;
+    s += `<path d="${d}" fill="none" stroke="#2b241d" stroke-opacity=".18" stroke-width="${w + 14}" transform="translate(2 4)"/>
+      <path d="${d}" fill="none" stroke="#b9d6d3" stroke-width="${w + 10}" stroke-opacity=".9"/>
+      <path d="${d}" fill="none" stroke="#5b9aa9" stroke-width="${w}"/>
+      <path d="${d}" fill="none" stroke="#8ec5cf" stroke-width="${w * 0.5}" stroke-opacity=".8"/>
+      <path d="${d}" fill="none" stroke="url(#ripple)" stroke-width="${w - 4}"/>
+      <path d="${d}" fill="none" stroke="#f4fbf8" stroke-width="1.1" stroke-dasharray="3 7" stroke-opacity=".6" transform="translate(0 ${-w / 2 - 1})"/>
+      <path d="${d}" fill="none" stroke="#f4fbf8" stroke-width="1.1" stroke-dasharray="3 9" stroke-opacity=".55" transform="translate(0 ${w / 2 + 1})"/>`;
+  }
+  // roads, rings, plazas
+  s += SPOKE_SEGS.map(sg => roadStyle(13, lineD(sg))).join("");
+  s += RINGS.map(([cx, cy, rx, ry]) => roadStyle(11, ellD(cx, cy, rx, ry))).join("");
+  s += plazas.map(([x, y], i) => `<circle cx="${f1(x + 2)}" cy="${f1(y + 3)}" r="21" fill="#2b241d" fill-opacity=".2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="20" fill="#e0d4bc" stroke="#9c8a6c" stroke-width="2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="14" fill="none" stroke="#b4a283" stroke-width="1.2" stroke-dasharray="2 3"/>${i % 2 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="#5b9aa9" stroke="#6e5f4c" stroke-width="1.4"/>` : `<rect x="${f1(x - 3)}" y="${f1(y - 3)}" width="6" height="6" fill="#8d8478" stroke="#3b3128" stroke-width=".8"/>`}`).join("");
+  // bridges where roads cross the river
+  const roads = [...SPOKE_SEGS.map(s => [[s[0], s[1]], [s[2], s[3]]]), ...ringPts.flatMap(p => p.slice(1).map((q, i) => [p[i], q]))];
+  for (const [a, b] of roads) for (let i = 1; i < RIVER_PTS.length; i++) {
+    const hit = segX(a, b, RIVER_PTS[i - 1], RIVER_PTS[i]);
+    if (hit) s += bridge(hit[0], hit[1], Math.atan2(b[1] - a[1], b[0] - a[0]), 52);
+  }
+  // painted buildings and trees
+  s += accSvg(A) + accSvg(T);
+  // landmarks
+  s += landmarks();
+  // walls: outer curtain, palace ward wall, gatehouses
+  const wallD = "M" + WALL.map(p => p.join(",")).join("L") + "Z";
+  s += wallSvg(wallD, 11, WALL.map(([x, y]) => [x, y, 13]));
+  s += wallSvg(ellD(700, 470, 178, 150), 7, Array.from({ length: 8 }, (_, i) => [700 + Math.cos(i * Math.PI / 4 + 0.39) * 178, 470 + Math.sin(i * Math.PI / 4 + 0.39) * 150, 8]));
+  s += GATE_PTS.map(([x, y, v]) => gatehouse(x, y, v)).join("");
+  return (_townPaint = s);
+}
+function landmarks() {
+  let s = "";
+  // Genesis Throne: paved ward, stepped keep, golden dome, four flame towers
+  s += `<ellipse cx="700" cy="470" rx="150" ry="124" fill="#d8ccb2" stroke="#9c8a6c" stroke-width="1.5"/><ellipse cx="700" cy="470" rx="150" ry="124" fill="url(#cobble)" opacity=".5"/>
+    <path d="M700,346 L700,594 M550,470 L850,470" stroke="#c5b697" stroke-width="10"/>`;
+  for (const [gx, gy] of [[628, 400], [772, 400], [628, 540], [772, 540]]) s += `<rect x="${gx - 26}" y="${gy - 18}" width="52" height="36" rx="3" fill="#6f8f50" stroke="#3f5a30" stroke-width="2"/><path d="M${gx - 26},${gy} h52 M${gx},${gy - 18} v36" stroke="#e0d4bc" stroke-width="3"/><circle cx="${gx}" cy="${gy}" r="5" fill="#5b9aa9" stroke="#e0d4bc" stroke-width="2"/><rect x="${gx - 20}" y="${gy - 12}" width="16" height="8" fill="#8fae67" opacity=".7"/><rect x="${gx + 4}" y="${gy + 4}" width="16" height="8" fill="#8fae67" opacity=".7"/>`;
+  const OB = Acc();
+  for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832 + 0.16; if (i % 5 === 2) continue; addRoof(OB, 700 + Math.cos(a) * 128, 470 + Math.sin(a) * 104, 22, 11, a + Math.PI / 2, i % 2 ? ROOFC.terra : ROOFC.slate); }
+  s += accSvg(OB);
+  const oct = (r, rot = 0.3927) => Array.from({ length: 8 }, (_, i) => [700 + Math.cos(i * Math.PI / 4 + rot) * r, 470 + Math.sin(i * Math.PI / 4 + rot) * r * 0.86]);
+  s += `<path d="${P(oct(74).map(([x, y]) => [x + 5, y + 6]))}" fill="#2b241d" fill-opacity=".4"/><path d="${P(oct(74))}" fill="#8d8478" stroke="#3b3128" stroke-width="1.5"/>
+    <path d="${P(oct(66))}" fill="#9e4736" stroke="#2b1d12" stroke-width="1"/><path d="${P(oct(66).slice(0, 5).concat([[700, 470]]))}" fill="#b8604d" opacity=".55"/>
+    <path d="${P(oct(46))}" fill="#7a3326" stroke="#2b1d12" stroke-width="1"/>${dome(700, 470, 26, "gold")}`;
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, x = 700 + Math.cos(a) * 82, y = 470 + Math.sin(a) * 70; s += `<circle cx="${f1(x + 3)}" cy="${f1(y + 4)}" r="13" fill="#2b241d" fill-opacity=".4"/><circle cx="${f1(x)}" cy="${f1(y)}" r="13" fill="url(#cone)" stroke="#2b1d12" stroke-width="1"/><circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="#ffb347"/><circle cx="${f1(x)}" cy="${f1(y)}" r="9" fill="#ff8a3d" opacity=".25"/>`; }
+  // Charter Hall and the guild halls on the North Spoke
+  s += `<rect x="676" y="205" width="54" height="34" fill="#2b241d" fill-opacity=".4"/><rect x="672" y="200" width="56" height="34" fill="#2f2b28" stroke="#1a1411" stroke-width="1.2"/><rect x="678" y="205" width="44" height="24" fill="#4b555d"/><rect x="686" y="210" width="28" height="14" fill="#58646e"/><line x1="686" y1="217" x2="714" y2="217" stroke="#2b1d12" stroke-width=".8"/><rect x="695" y="233" width="10" height="3" fill="#b89355"/>`;
+  const G = Acc();
+  [["#58646e", 673, 250], ["#4f7891", 727, 250], ["#5d4b63", 673, 274], ["#cfc6b4", 727, 274], ["#b58b4c", 673, 298], ["#9e4736", 727, 298]].forEach(([c, x, y]) => addRoof(G, x, y, 24, 14, Math.PI / 2, c));
+  s += accSvg(G);
+  // Universal School: lawn quad and dome
+  s += `<rect x="322" y="262" width="74" height="46" fill="#2b241d" fill-opacity=".3" transform="translate(3 4)"/><rect x="320" y="258" width="76" height="48" fill="#7d9a5a" stroke="#4c6b3c" stroke-width="1"/><rect x="320" y="258" width="76" height="48" fill="none" stroke="#cfc6b4" stroke-width="6"/>${dome(358, 282, 15, "slate")}`;
+  // Temple Row domes and cloister
+  s += `<rect x="604" y="626" width="112" height="34" fill="#2b241d" fill-opacity=".3" transform="translate(3 4)"/><rect x="602" y="622" width="112" height="34" fill="#e0d4bc" stroke="#9c8a6c" stroke-width="1.4"/><rect x="608" y="628" width="100" height="22" fill="none" stroke="#b58b4c" stroke-width="4"/>${dome(622, 639, 9, "terra")}${dome(658, 639, 13, "gold")}${dome(694, 639, 9, "terra")}`;
+  // Market square with stalls
+  s += `<circle cx="1032" cy="428" r="35" fill="#2b241d" fill-opacity=".2"/><circle cx="1030" cy="425" r="34" fill="#e0d4bc" stroke="#9c8a6c" stroke-width="2"/><circle cx="1030" cy="425" r="34" fill="url(#cobble)" opacity=".5"/>`;
+  const st = ["#9e4736", "#4f7891", "#b58b4c", "#5a6b4c", "#cfc6b4"];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832, x = 1030 + Math.cos(a) * 23, y = 425 + Math.sin(a) * 23; s += `<rect x="${f1(x - 4)}" y="${f1(y - 3)}" width="8" height="6" fill="${st[i % 5]}" stroke="#2b1d12" stroke-width=".5"/><line x1="${f1(x - 4)}" y1="${f1(y)}" x2="${f1(x + 4)}" y2="${f1(y)}" stroke="#f3e6c8" stroke-width=".8"/>`; }
+  s += `<circle cx="1030" cy="425" r="6" fill="#5b9aa9" stroke="#6e5f4c" stroke-width="1.5"/>`;
+  // Arena in the Entertainment Quarter
+  s += `<ellipse cx="604" cy="705" rx="46" ry="33" fill="#2b241d" fill-opacity=".4"/><ellipse cx="600" cy="700" rx="46" ry="33" fill="#a69d8f" stroke="#4e463c" stroke-width="1.6"/>${[38, 31, 24].map((r, i) => `<ellipse cx="600" cy="700" rx="${r}" ry="${r * 0.72}" fill="none" stroke="#6f675d" stroke-width="1" stroke-dasharray="${i ? "2 2" : "0"}"/>`).join("")}<ellipse cx="600" cy="700" rx="18" ry="12" fill="#d9c69a" stroke="#6f675d"/><rect x="592" y="684" width="16" height="6" fill="#5d4b63"/>`;
+  // Garrison keep
+  s += `<rect x="309" y="188" width="44" height="40" fill="#2b241d" fill-opacity=".4"/><rect x="304" y="182" width="44" height="40" fill="#bfb18f" stroke="#4e463c" stroke-width="1.5"/>${wallSvg("M304,182L348,182L348,222L304,222Z", 5, [[304, 182, 6], [348, 182, 6], [348, 222, 6], [304, 222, 6]])}<rect x="318" y="194" width="16" height="16" fill="#58646e" stroke="#2b1d12"/>`;
+  // Mending Ward: cross-shaped hall around a garden
+  s += `<path d="M336,648h20v12h12v20h-12v12h-20v-12h-12v-20h12z" fill="#2b241d" fill-opacity=".35" transform="translate(3 4)"/><path d="M336,648h20v12h12v20h-12v12h-20v-12h-12v-20h12z" fill="#cfc6b4" stroke="#2b1d12" stroke-width="1"/><rect x="341" y="665" width="10" height="10" fill="#7d9a5a"/>`;
+  // Filing Halls
+  s += `<rect x="791" y="633" width="52" height="16" fill="#2b241d" fill-opacity=".4"/><rect x="788" y="628" width="52" height="16" fill="#58646e" stroke="#2b1d12"/><line x1="788" y1="636" x2="840" y2="636" stroke="#2b1d12" stroke-width=".8"/>`;
+  // Embassy compounds with flags
+  [[960, 228, "#a8d8d8"], [992, 212, "#b8d8f0"], [1024, 228, "#88d888"]].forEach(([x, y, f]) => { s += `<rect x="${x - 10}" y="${y - 8}" width="22" height="18" fill="#2b241d" fill-opacity=".3"/><rect x="${x - 12}" y="${y - 11}" width="22" height="18" fill="#e0d4bc" stroke="#6e5f4c"/><rect x="${x - 7}" y="${y - 7}" width="12" height="10" fill="#58646e"/><line x1="${x + 7}" y1="${y - 11}" x2="${x + 7}" y2="${y - 24}" stroke="#3b2a1c"/><path d="M${x + 7},${y - 24}h8l-2,3 2,3h-8z" fill="${f}" stroke="#3b2a1c" stroke-width=".5"/>`; });
+  // Eastern Dark Floor: rocky outcrop and the old arch
+  const rocks = [[1200, 620, 26], [1236, 628, 22], [1220, 662, 24], [1250, 655, 16], [1190, 655, 15]];
+  s += rocks.map(([x, y, r]) => `<path d="M${x - r},${y} L${x - r * 0.5},${y - r * 0.8} L${x + r * 0.4},${y - r * 0.9} L${x + r},${y - r * 0.1} L${x + r * 0.6},${y + r * 0.7} L${x - r * 0.6},${y + r * 0.6}Z" fill="#9a8f7c" stroke="#3b3128" stroke-width="1.2"/><path d="M${x + r * 0.4},${y - r * 0.9} L${x + r},${y - r * 0.1} L${x + r * 0.6},${y + r * 0.7} L${x},${y}Z" fill="#5f574c" opacity=".7"/>`).join("");
+  s += `<path d="M1207,650 a13,13 0 0 1 26,0 v8 h-26z" fill="#1a1411" stroke="#3b3128" stroke-width="2"/>`;
+  // forge stacks
+  s += [[943, 518], [968, 508], [990, 530]].map(([x, y]) => `<rect x="${x - 3}" y="${y - 3}" width="7" height="7" fill="#3b3128" stroke="#1a1411"/>`).join("");
+  return s;
+}
+
+/* ---------- countryside, harbor and mist (canvas coordinates) ---------- */
+let _country = null;
+function countryside() {
+  if (_country) return _country;
+  const R = rng(21), wall = WALL.map(([x, y]) => cityPt(x, y));
+  const inWall = (x, y) => inPoly(x, y, wall);
+  const harbor = (x, y) => x < 128 && y > 250 && y < 770;
+  let s = "";
+  const crops = ["url(#crops1)", "url(#crops2)", "url(#crops3)"];
+  for (let i = 0; i < 300; i++) {
+    const x = 40 + R() * 1320, y = 40 + R() * 900, w = 22 + R() * 40, h = 14 + R() * 26, rot = (R() * 50 - 25).toFixed(1);
+    if (inWall(x, y) || inWall(x + w, y + h) || inWall(x + w, y) || inWall(x, y + h) || harbor(x, y) || harbor(x + w, y + h)) continue;
+    s += `<g transform="rotate(${rot} ${f1(x)} ${f1(y)})"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${["#c8bf8f", "#b9b878", "#d1bc8a", "#a9b27a"][i % 4]}"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${crops[i % 3]}"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="none" stroke="#4c6b3c" stroke-width="1.6" stroke-dasharray="1.5 2"/></g>`;
+  }
+  // hills with hachures
+  const hills = [[1260, 140, 80, 40], [1170, 210, 50, 26], [1270, 830, 70, 34], [140, 880, 70, 30], [300, 920, 46, 20], [1040, 920, 60, 22], [520, 70, 60, 22]];
+  for (const [x, y, rx, ry] of hills) {
+    s += `<ellipse cx="${x + 6}" cy="${y + 8}" rx="${rx}" ry="${ry}" fill="#2b241d" fill-opacity=".2"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#cdb98f" stroke="#6b5236" stroke-width="1"/>`;
+    for (let k = 0; k < 26; k++) { const a = -0.3 + k / 26 * 3.2, x1 = x + Math.cos(a) * rx * 0.92, y1 = y + Math.sin(a) * ry * 0.92; s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x + Math.cos(a) * rx * 0.55)}" y2="${f1(y + Math.sin(a) * ry * 0.55)}" stroke="#6b5236" stroke-width="${a > 0.2 && a < 2.4 ? 1.4 : 0.6}" opacity=".7"/>`; }
+    s += `<path d="M${x - rx * 0.9},${y + ry * 0.2} l${rx * 0.2},-${ry * 0.35} l${rx * 0.25},${ry * 0.2} l${rx * 0.3},-${ry * 0.4} l${rx * 0.25},${ry * 0.3} l${rx * 0.25},-${ry * 0.2} l${rx * 0.25},${ry * 0.3}" fill="none" stroke="#3b2a1c" stroke-width="1.6"/>`;
+  }
+  // forests
+  const T = Acc();
+  for (let i = 0; i < 46; i++) { const x = 50 + R() * 1300, y = 50 + R() * 880; if (inWall(x, y) || harbor(x, y) || Math.hypot(x - 700, y - 490) < 560 && inWall(x * 0.98 + 14, y)) continue; addClump(T, x, y, 14 + R() * 18, 6 + Math.floor(R() * 10), R); }
+  // dirt roads out of the gates
+  for (const [gx, gy] of GATE_PTS) { const [x, y] = cityPt(gx, gy), ex = gx === 700 ? 700 + (R() - 0.5) * 30 : gx > 700 ? 1390 : 128, ey = gx === 700 ? (gy < 470 ? 30 : 950) : y + (R() - 0.5) * 40; const d = `M${f1(x)},${f1(y)} Q${f1((x + ex) / 2 + 18)},${f1((y + ey) / 2 - 12)} ${f1(ex)},${f1(ey)}`; s += `<path d="${d}" fill="none" stroke="#8f7b5c" stroke-width="10"/><path d="${d}" fill="none" stroke="#d8c39a" stroke-width="7"/>`; }
+  // hamlets along the roads
+  const H = Acc();
+  for (const [gx, gy] of GATE_PTS) { const [x0, y0] = cityPt(gx, gy); for (let k = 0; k < 8; k++) { const ex = gx === 700 ? 700 : gx > 700 ? 1390 : 128, ey = gx === 700 ? (gy < 470 ? 30 : 950) : y0, t = 0.25 + R() * 0.6, x = x0 + (ex - x0) * t + (R() * 30 - 15), y = y0 + (ey - y0) * t + (R() * 30 - 15); if (!inWall(x, y) && !harbor(x, y)) addRoof(H, x, y, 9 + R() * 4, 7 + R() * 2, R() * 3.14, [ROOFC.ochre, ROOFC.terra, ROOFC.moss][k % 3], 0.8); } }
+  s += accSvg(T) + accSvg(H);
+  // harbor on the west shore: water, island, piers and moored boats
+  const shore = "M14,230 C 70,250 112,300 118,380 C 124,470 120,560 112,640 C 104,700 70,760 14,790 Z";
+  s += `<path d="${shore}" fill="none" stroke="#2b241d" stroke-opacity=".2" stroke-width="12" transform="translate(4 5)"/><path d="${shore}" fill="#b9d6d3"/><path d="${shore}" fill="#5b9aa9" transform="translate(-6 0) scale(1 1)" opacity=".95"/>
+    <path d="${shore}" fill="url(#ripple)" opacity=".8"/><path d="${shore}" fill="none" stroke="#f4fbf8" stroke-width="1.4" stroke-dasharray="4 6" opacity=".7"/>
+    <ellipse cx="58" cy="650" rx="26" ry="18" fill="#2b241d" fill-opacity=".25" transform="translate(3 4)"/><ellipse cx="58" cy="650" rx="27" ry="19" fill="#b9d6d3"/><ellipse cx="58" cy="650" rx="23" ry="15" fill="#c9bb8f" stroke="#6b5236" stroke-width="1"/>
+    <circle cx="66" cy="644" r="5" fill="#cfc6b4" stroke="#3b3128"/><circle cx="66" cy="644" r="2" fill="#ffcf7a"/>`;
+  const I = Acc(); addClump(I, 50, 655, 10, 6, R); s += accSvg(I);
+  for (let k = 0; k < 6; k++) { const y = 400 + k * 30; s += `<rect x="66" y="${y + 3}" width="52" height="7" fill="#2b241d" fill-opacity=".3"/><rect x="64" y="${y}" width="54" height="6" fill="#8a6a42" stroke="#4a3624" stroke-width=".8"/>`; if (k % 2 === 0) s += boat(52, y + 14, 0); }
+  s += boat(40, 320, -0.5) + boat(80, 590, 0.4) + boat(30, 520, 1.2) + boat(560, 286, -0.1);
+  return (_country = s);
+}
+function boat(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${f1(rot * 57.3)})"><ellipse cx="2" cy="3" rx="13" ry="4.5" fill="#2b241d" fill-opacity=".3"/><path d="M-13,0 Q0,7 13,0 L10,-3 L-10,-3Z" fill="#6b4a2e" stroke="#2b1d12" stroke-width=".8"/><rect x="-8" y="-3" width="16" height="2" fill="#b89a6a"/><path d="M0,-3 L0,-15 L9,-4Z" fill="#f2ead8" stroke="#6b5236" stroke-width=".6"/></g>`;
+}
+let _mist = null;
+function mist() {
+  if (_mist) return _mist;
+  const R = rng(5); let s = "", u = "";
+  const edge = (x, y) => { const r = 70 + R() * 90; u += `<circle cx="${f1(x + 10)}" cy="${f1(y + 14)}" r="${f1(r * 1.1)}" fill="url(#${R() < 0.5 ? "mistb" : "mistw"})"/>`; s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="url(#mistg)"/>`; };
+  for (let x = 0; x <= 1400; x += 48) { edge(x, R() * 40 - 10); edge(x, 990 - R() * 40); }
+  for (let y = 30; y <= 950; y += 48) { edge(R() * 40 - 10, y); edge(1410 - R() * 40, y); }
+  for (const [x, y] of [[40, 40], [1360, 40], [40, 940], [1360, 940], [160, 30], [1240, 30], [150, 960], [1250, 960]]) edge(x, y);
+  return (_mist = u + s);
+}
+
+/* ---------- ornate frame, title ribbon, stepped scale ---------- */
+function frame(title, sub, W, H) {
+  const rose = (x, y) => `<g transform="translate(${x} ${y})"><circle r="17" fill="url(#bronze)" stroke="#1f1812" stroke-width="1.6"/>${Array.from({ length: 8 }, (_, i) => `<ellipse rx="3.2" ry="8" transform="rotate(${i * 45}) translate(0 -7)" fill="#3b2a1c" opacity=".75"/>`).join("")}<circle r="4" fill="#e9cf8e" stroke="#1f1812"/></g>`;
+  const cx = W / 2;
+  return `<g pointer-events="none">
+    <rect x="3" y="3" width="${W - 6}" height="${H - 6}" fill="none" stroke="#1f1812" stroke-width="6"/>
+    <rect x="10" y="10" width="${W - 20}" height="${H - 20}" fill="none" stroke="url(#bronze)" stroke-width="9"/>
+    <rect x="14" y="6" width="${W - 28}" height="8" fill="url(#filig)"/><rect x="14" y="${H - 14}" width="${W - 28}" height="8" fill="url(#filig)"/>
+    <rect x="6" y="14" width="8" height="${H - 28}" fill="url(#filigv)"/><rect x="${W - 14}" y="14" width="8" height="${H - 28}" fill="url(#filigv)"/>
+    <rect x="16" y="16" width="${W - 32}" height="${H - 32}" fill="none" stroke="#1f1812" stroke-width="1.6"/>
+    <rect x="20" y="20" width="${W - 40}" height="${H - 40}" fill="none" stroke="#1f1812" stroke-width=".6"/>
+    ${rose(12, 12)}${rose(W - 12, 12)}${rose(12, H - 12)}${rose(W - 12, H - 12)}
+    <g transform="translate(${cx} 8)">
+      <path d="M-250,8 L-226,26 L-250,44 L-196,44 L-196,8Z M250,8 L226,26 L250,44 L196,44 L196,8Z" fill="#cdbb94" stroke="#1f1812" stroke-width="1.4"/>
+      <path d="M-196,40 L-184,52 L-184,40Z M196,40 L184,52 L184,40Z" fill="#8a7550" stroke="#1f1812" stroke-width="1"/>
+      <path d="M-200,0 Q0,-10 200,0 L200,48 Q0,38 -200,48 Z" fill="#f1e7cf" stroke="#1f1812" stroke-width="1.8"/>
+      <path d="M-192,5 Q0,-4 192,5" fill="none" stroke="#8a6a32" stroke-width=".8"/><path d="M-192,43 Q0,34 192,43" fill="none" stroke="#8a6a32" stroke-width=".8"/>
+      <text y="29" text-anchor="middle" font-family="'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif" font-style="italic" font-size="27" fill="#2b1d12" letter-spacing="1.5">${esc(title)}</text>
+      <text y="${title.length > 22 ? 41 : 41}" text-anchor="middle" font-size="8.5" letter-spacing="3" fill="#6b5236">${esc(sub.toUpperCase())}</text>
+    </g></g>`;
+}
+function steppedScale(x, y, unitPx, steps, label) {
+  let s = `<g transform="translate(${x} ${y})" pointer-events="none" font-family="Georgia, serif"><rect x="-18" y="-26" width="${unitPx * steps + 36}" height="44" rx="2" fill="#efe4cb" fill-opacity=".92" stroke="#3b2a1c" stroke-width="1"/>`;
+  for (let i = 0; i < steps; i++) {
+    s += `<rect x="${i * unitPx}" y="0" width="${unitPx}" height="4.5" fill="${i % 2 ? "#efe4cb" : "#2b1d12"}" stroke="#2b1d12" stroke-width=".8"/><rect x="${i * unitPx}" y="4.5" width="${unitPx}" height="4.5" fill="${i % 2 ? "#2b1d12" : "#efe4cb"}" stroke="#2b1d12" stroke-width=".8"/>`;
+  }
+  for (let i = 0; i <= steps; i++) s += `<text x="${i * unitPx}" y="-5" text-anchor="middle" font-size="9.5" fill="#2b1d12">${label[i]}</text>`;
+  return s + `<text x="${unitPx * steps / 2}" y="-15" text-anchor="middle" font-size="8" letter-spacing="3" fill="#6b5236">${esc(label[steps + 1])}</text></g>`;
+}
+function paintDefs() {
+  return `<radialGradient id="mistg"><stop offset="0" stop-color="#f4efe6" stop-opacity=".95"/><stop offset=".55" stop-color="#f4efe6" stop-opacity=".7"/><stop offset="1" stop-color="#f4efe6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mistb"><stop offset="0" stop-color="#9aa3ad" stop-opacity=".6"/><stop offset="1" stop-color="#9aa3ad" stop-opacity="0"/></radialGradient>
+  <radialGradient id="mistw"><stop offset="0" stop-color="#cbbba0" stop-opacity=".55"/><stop offset="1" stop-color="#cbbba0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5a2a"/><stop offset=".3" stop-color="#c9a15e"/><stop offset=".55" stop-color="#8a6a32"/><stop offset=".8" stop-color="#d6b27a"/><stop offset="1" stop-color="#6b4f22"/></linearGradient>
+  <pattern id="filig" width="26" height="8" patternUnits="userSpaceOnUse"><rect width="26" height="8" fill="#a8844a"/><path d="M0,4 q6.5,-5 13,0 t13,0" fill="none" stroke="#2b1d12" stroke-width=".9"/><circle cx="6.5" cy="4" r=".9" fill="#2b1d12"/><circle cx="19.5" cy="4" r=".9" fill="#2b1d12"/></pattern>
+  <pattern id="filigv" width="8" height="26" patternUnits="userSpaceOnUse"><rect width="8" height="26" fill="#a8844a"/><path d="M4,0 q-5,6.5 0,13 t0,13" fill="none" stroke="#2b1d12" stroke-width=".9"/><circle cx="4" cy="6.5" r=".9" fill="#2b1d12"/><circle cx="4" cy="19.5" r=".9" fill="#2b1d12"/></pattern>
+  <pattern id="cobble" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.6" r="1.1" fill="#9c8a6c" opacity=".55"/><circle cx="5.3" cy="4.6" r="1.1" fill="#9c8a6c" opacity=".45"/></pattern>
+  <pattern id="crops1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><line x1="0" y1="0" x2="0" y2="6" stroke="#6d8c4a" stroke-width="1.4" opacity=".55"/></pattern>
+  <pattern id="crops2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="5" stroke="#9a7538" stroke-width="1.1" opacity=".5"/></pattern>
+  <pattern id="crops3" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(70)"><line x1="0" y1="0" x2="0" y2="7" stroke="#6b5236" stroke-width="1" opacity=".45"/></pattern>
+  <radialGradient id="dome-gold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f7e3a8"/><stop offset=".5" stop-color="#c79c55"/><stop offset="1" stop-color="#6b4f22"/></radialGradient>
+  <radialGradient id="dome-slate" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b9c6cf"/><stop offset=".55" stop-color="#58646e"/><stop offset="1" stop-color="#2c343a"/></radialGradient>
+  <radialGradient id="dome-terra" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e2a08e"/><stop offset=".55" stop-color="#9e4736"/><stop offset="1" stop-color="#4f2018"/></radialGradient>
+  <radialGradient id="cone" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e2a08e"/><stop offset=".6" stop-color="#9e4736"/><stop offset="1" stop-color="#4f2018"/></radialGradient>
+  <radialGradient id="lampglow"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset=".45" stop-color="#f3b45a" stop-opacity=".35"/><stop offset="1" stop-color="#f3b45a" stop-opacity="0"/></radialGradient>`;
+}
+
 function renderTown(m) {
   const fog = fogOf(m), pv = S.pv;
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" font-family="Georgia, 'Times New Roman', serif">${defs("town")}
-  <radialGradient id="lampglow"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset=".45" stop-color="#f3b45a" stop-opacity=".35"/><stop offset="1" stop-color="#f3b45a" stop-opacity="0"/></radialGradient>
-  <rect width="${m.width}" height="${m.height}" fill="#ddcfae"/>
-  <rect width="${m.width}" height="${m.height}" filter="url(#mottle)"/>
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" font-family="Georgia, 'Times New Roman', serif">${defs("town")}<defs>${paintDefs()}</defs>
+  <rect width="${m.width}" height="${m.height}" fill="#e6dcc6"/>
+  <rect width="${m.width}" height="${m.height}" filter="url(#mottle)" opacity=".7"/>
   <rect width="${m.width}" height="${m.height}" filter="url(#paper)"/>
-  <rect x="10" y="10" width="${m.width - 20}" height="${m.height - 20}" fill="none" stroke="#3b2a1c" stroke-width="2"/>
-  <rect x="16" y="16" width="${m.width - 32}" height="${m.height - 32}" fill="none" stroke="#3b2a1c" stroke-width=".7"/>
-  ${outskirts(m)}
+  ${countryside()}
   <g id="cityG" transform="${CITY_T}">
-  <g filter="url(#ink)">
-    <polygon points="${WALL.join(" ")}" fill="#d4c39f" stroke="#3b2a1c" stroke-width="9"/>
-    <polygon points="${WALL.join(" ")}" fill="none" stroke="#e3d6b8" stroke-width="4" stroke-dasharray="7 9"/>
-    <path d="${RIVER}" fill="none" stroke="#3b2a1c" stroke-width="27"/>
-    <path d="${RIVER}" fill="none" stroke="#8fa9b2" stroke-width="23"/>
-    <path d="${RIVER}" fill="none" stroke="url(#ripple)" stroke-width="21"/>
-    <path d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#3b2a1c" stroke-width="17"/>
-    <path d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#8fa9b2" stroke-width="13"/>
-    <g stroke="#5a4330" stroke-width="10" stroke-linecap="round">${SPOKES}</g>
-    <g stroke="#e6d9bc" stroke-width="6.5" stroke-linecap="round">${SPOKES}</g>
-    <ellipse cx="700" cy="470" rx="340" ry="290" fill="none" stroke="#5a4330" stroke-width="9"/><ellipse cx="700" cy="470" rx="340" ry="290" fill="none" stroke="#e6d9bc" stroke-width="5.5"/>
-  </g>
-  <g pointer-events="none"><path class="flow" d="${RIVER}" fill="none" stroke="#f1f6f4" stroke-width="1.4" stroke-dasharray="2 24" opacity=".55" transform="translate(0 -5)"/><path class="flow slow" d="${RIVER}" fill="none" stroke="#f1f6f4" stroke-width="1.2" stroke-dasharray="3 31" opacity=".45" transform="translate(0 6)"/><path class="flow" d="M 120,620 C 140,590 148,555 144,518" fill="none" stroke="#f1f6f4" stroke-width="1" stroke-dasharray="2 18" opacity=".5"/></g>
-  <text x="250" y="398" font-size="11" font-style="italic" fill="#2f4a56" letter-spacing="3" transform="rotate(-7,250,398)">Embervein River</text>`;
-  s += '<g filter="url(#ink)">';
+  ${townPaint()}
+  <g pointer-events="none" font-style="italic" fill="#2f4a56" stroke="#e6dcc6" stroke-width="3" paint-order="stroke"><text x="230" y="404" font-size="12" letter-spacing="3" transform="rotate(-7,230,404)">Embervein River</text>
+    <text x="700" y="312" font-size="8" text-anchor="middle" fill="#6b5236" letter-spacing="2">CROWN RING</text><text x="702" y="186" font-size="8" text-anchor="middle" fill="#6b5236" letter-spacing="2" transform="rotate(-0 702 186)">EMBER RING</text></g>`;
   for (const [id, el] of SHAPES) {
     const d = DIST[id];
     if (pv && d.dm) continue;
-    const dash = id === "garrison" || id === "underbelly" || id === "dungeon" ? ' stroke-dasharray="6 4"' : "";
     const sel = S.sel && S.sel.kind === "district" && S.sel.id === id;
-    s += `<g data-district="${id}" class="hot">${el.replace(/^<(\w+)/, `<$1 class="wash" fill="${d.color}" fill-opacity=".30" stroke="${sel ? "#9e2a2b" : "#3b2a1c"}" stroke-width="${sel ? 3.2 : 1.4}"${dash}`)}
-      <g opacity=".55" style="mix-blend-mode:multiply">${DECO[id] || ""}</g>
-      ${el.replace(/^<(\w+)/, `<$1 fill="url(#hatch)" opacity=".25" pointer-events="none"`)}</g>`;
+    s += `<g data-district="${id}" class="hot dist">${el.replace(/^<(\w+)/, `<$1 class="wash" fill="${d.color}" fill-opacity="0" stroke="${sel ? "#9e2a2b" : d.color}" stroke-opacity="${sel ? 1 : 0.4}" stroke-width="${sel ? 3.4 : 1.3}" stroke-dasharray="${sel ? "0" : "7 4"}"`)}</g>`;
   }
-  s += "</g>";
-  s += `<g fill="#5a4330" stroke="#3b2a1c" stroke-width="1.2" filter="url(#ink)"><rect x="684" y="12" width="32" height="20"/><rect x="1232" y="458" width="24" height="26"/><rect x="684" y="924" width="32" height="20"/><rect x="94" y="458" width="24" height="26"/></g>`;
   for (const [id, , [lx, ly]] of SHAPES) {
     const d = DIST[id];
     if (pv && (d.dm || fog[id])) continue;
-    s += `<g pointer-events="none" text-anchor="middle"><text x="${lx}" y="${ly + 14}" font-size="12.5" font-weight="700" fill="#2b1d12" letter-spacing="1.6" stroke="#e3d6b8" stroke-width="3" paint-order="stroke">${esc(d.name.toUpperCase())}</text>
-      <text x="${lx}" y="${ly + 27}" font-size="9.5" font-style="italic" fill="#4a3624" stroke="#e3d6b8" stroke-width="2.5" paint-order="stroke">${esc(d.sub.split(" · ")[0])}</text></g>`;
+    s += `<g pointer-events="none" text-anchor="middle"><text x="${lx}" y="${ly + 14}" font-size="12.5" font-weight="700" fill="#2b1d12" letter-spacing="1.6" stroke="#efe4cb" stroke-width="3.4" paint-order="stroke">${esc(d.name.toUpperCase())}</text>
+      <text x="${lx}" y="${ly + 27}" font-size="9.5" font-style="italic" fill="#4a3624" stroke="#efe4cb" stroke-width="2.8" paint-order="stroke">${esc(d.sub.split(" · ")[0])}</text></g>`;
   }
   for (const [id, el] of SHAPES) {
     const d = DIST[id];
@@ -1012,15 +1285,171 @@ function renderTown(m) {
   }
   s += customPins(m);
   s += `</g>
+  ${mist()}
+  <g pointer-events="none"><rect x="42" y="42" width="1316" height="896" rx="30" fill="none" stroke="#5a4330" stroke-width="1.4" stroke-dasharray="10 7" opacity=".6"/>
+    <text x="78" y="58" font-size="9" letter-spacing="4" fill="#5a4330" opacity=".85">CITY LIMITS · 15 KM</text>
+    <g font-size="12" font-style="italic" fill="#6b5236" opacity=".75" letter-spacing="3" text-anchor="middle" stroke="#efe4cb" stroke-width="3" paint-order="stroke"><text x="250" y="92">Outer Farmlands</text><text x="1140" y="92">Outer Farmlands</text><text x="330" y="912">Outer Farmlands</text><text x="1020" y="912">Outer Farmlands</text><text x="66" y="300" transform="rotate(-90 66 300)">Ember Bay</text></g></g>
+  ${frame("Pyrohelm Metropolis", "Seat of the Genesis Throne", m.width, m.height)}
+  ${compass(1290, 862, 44)}
+  ${steppedScale(606, 936, PXKM / 2, 4, ["0", "0.5", "1", "1.5", "2", "KILOMETRES"])}
   <rect id="tintR" width="${m.width}" height="${m.height}" fill="#000" opacity="0" style="mix-blend-mode:multiply" pointer-events="none"/>
   <g transform="${CITY_T}"><g id="ambL" pointer-events="none"></g><g id="moodL" pointer-events="none"></g><g id="gateL" pointer-events="none"></g><g id="npcL"></g><g id="tokL">${renderTokens(m)}</g><g id="ovL"></g></g>`;
-  s += compass(1300, 862, 46);
-  s += scaleBar(1000, 942, 4, PXKM / 2, ["0", "0.5", "1", "1.5", "2 km"], "city 15 km across");
-  s += `<g transform="translate(40,30)" pointer-events="none"><path d="M0 8 h250 l-10 18 l10 18 h-250 l10 -18 z" fill="#e8dcc0" stroke="#3b2a1c" stroke-width="1.2" filter="url(#ink)"/><text x="125" y="32" text-anchor="middle" font-size="18" letter-spacing="4" fill="#2b1d12">PYROHELM</text></g>`;
   return s + "</svg>";
 }
-const RIVER = "M 0,360 C 90,348 170,368 250,378 C 320,388 370,365 410,335 C 450,305 468,272 510,260 C 548,250 585,268 606,298";
-const SPOKES = '<line x1="700" y1="305" x2="700" y2="40"/><line x1="700" y1="635" x2="700" y2="930"/><line x1="505" y1="470" x2="115" y2="470"/><line x1="895" y1="470" x2="1250" y2="470"/><line x1="562" y1="332" x2="260" y2="80"/><line x1="838" y1="332" x2="1080" y2="68"/><line x1="562" y1="608" x2="258" y2="860"/><line x1="838" y1="608" x2="1090" y2="870"/>';
+
+/* =====================================================================
+   DISTRICT MAPS: street-level painted maps of a single district.
+   Guild Row, "The Charter Mile". 1.5 px = 1 m; the Row climbs 20 m
+   from the Ember Ring (south) to the Crown Ring (north).
+   ===================================================================== */
+const GUILD_ROW = {
+  id: "guild-row", type: "district", name: "Guild Row · The Charter Mile", short: "Guild Row", sub: "District map · 1.5 px = 1 m · climbs 20 m to the palace",
+  district: "guild", width: 900, height: 1150, pxPerM: 1.5,
+  pcs: [{ label: "Eevee", tag: "EVE", x: 452, y: 318 }],
+  info: [
+    ["By day", "A wide, sloping avenue of red stone, packed shoulder to shoulder. Team names shouted, stamps scratching at the Charter Hall, sparring thuds from the Blazing Vanguard yard. It smells of warm stone, cheap apple fritters, Mending Circle liniment and palace smoke. Guild banners hang across the street on chains, so the light comes through red, blue and gold."],
+    ["By night", "Quiet but not empty. Guild lamps stay lit and doors stay staffed. Returning teams come up the North Spoke wounded and exhausted, and the Mending Circle's night door is always open. The Eclipse Veil office lights one lamp. Patrols pass every half hour."],
+    ["Who runs it", "The Charter Hall registers every explorer, approves every contract and stamps every rank. The six guild masters sit on the Charter Council, but the clerks run daily life, and the clerks answer to the Administration District. Velour's office has a quiet line into everything registered here."],
+    ["Guard presence", "Light but constant: two Garrison officers at the Charter Hall doors, a patrol every half hour, door wardens at every hall. A street fight brings the Garrison in about 2 minutes. A fight inside a hall is that guild's business."],
+  ],
+  rules: ["Never pull a notice off the Great Board yourself. Clerks do it, or it's theft.", "Don't take another guild's posted job without their master's sign-off. That's poaching, and it gets you blacklisted.", "Shinies and unusual forms register at Desk Three. Everyone who's been here a while knows why.", "A team coming home bloody has right of way on the North Spoke. Nobody blocks them."],
+  tensions: ["Iron Charter vs. Eclipse Veil over the Eastern Dark Floor below floor 3: Iron Charter wants it closed, Eclipse Veil wants it scouted.", "The flag system: some clerks are uneasy about Desk Three's flags going to the Administration District. Nobody has said so on the record.", "A Silver-rank team came back this morning one member short. Their guild is keeping quiet, and other teams are asking which floor it was."],
+  rumors: [["True", "A Silver team lost a member on the Eastern Dark Floor this morning, and the guild is covering up which floor."], ["True", "Desk Three flags shinies for the Administration District."], ["True", "The closed-eye posting on the Great Board has been up two weeks and nobody has claimed it."], ["False", "The King will visit Guild Row next week to name a new King's Warrior."], ["False", "The Ember Exchange is about to go bankrupt."], ["Half true", "The Eclipse Veil is recruiting kids. It recruits young Pokémon, but only through dangerous trials."]],
+  rooms: [], doors: [], cover: [], elev: [],
+  hazards: [
+    { x: 318, y: 238, w: 264, h: 56, name: "Dawn Rush (at the dawn bell)", note: "Anyone small in the crowd: DC 12 Str save or knocked prone and 1d4 bludgeoning." },
+    { x: 150, y: 400, w: 600, h: 28, name: "The Rungs, slick at night", note: "Running down them: DC 10 Dex or fall for 1d6." },
+    { x: 150, y: 580, w: 600, h: 28, name: "The Rungs", soft: true },
+    { x: 150, y: 760, w: 600, h: 28, name: "The Rungs", soft: true },
+  ],
+  markers: [
+    { id: "1", x: 450, y: 168, title: "Charter Hall and the Great Board", read: "The tallest building on the Row: black volcanic stone and a bronze door. Inside, ten registration desks, the Rank Office, and a wall four metres high of pinned contracts, Recruit at the bottom, Gold at the top.",
+      notes: ["Ember and Crown contracts are never posted publicly.", "Explorer registration: 5 B for Recruit, free on renewal.", "Rank stamping: Bronze badge 20 B · Silver 2 S · Gold 10 S.", "Contract posting fee: 1 S plus 10% of the reward.", "Records request: 50 B, Bronze rank or higher, and it gets logged.", "The closed-eye posting: third column, near the bottom."],
+      dcs: [["Perception 12", "Spot the closed-eye posting"], ["Insight 13", "Notice the clerks glance at Desk Three when a shiny comes in"]] },
+    { id: "2", x: 318, y: 858, title: "The Last Apple (tavern)", read: "A long, low tavern dug halfway into the slope; you step down into it. Always warm. One wall is covered in badges from explorers who never came back.",
+      notes: ["Apple cider 3 B · apple stew with bread 12 B (1d4 ED or 1d6 temp HP) · whole Big Apple Pie 1 S (1d4+1 ED).", "Room upstairs: 25 B a night shared, 1 S private.", "Ottis (Snorlax) sells gossip for the price of a drink, if he likes you.", "Ottis knows what is on floor 6 of the Eastern Dark Floor. He tells a team he trusts once it reaches Silver rank, and not before."],
+      creatures: [{ name: "Ottis (Snorlax), owner", ac: 13, hp: 120, mod: -1, note: "Retired Gold-rank explorer. Slow, kind, impossible to rattle. Taps the loss wall when a team gets cocky." }] },
+    { id: "3", x: 624, y: 750, title: "Marill Supply Post", read: "A small blue-painted shop built into the side of the Blazing Vanguard hall. Expedition gear and couriers. The only Marill shop on the Row.",
+      notes: ["Potion 45 S · fresh ration pack 18 B · water skin 25 B · waterproof pack 40 S.", "Local message delivery: 25 B, within 24 hours."] },
+    { id: "4", x: 602, y: 500, title: "Mending Circle Infirmary", read: "A white-painted hall with a green door that never fully closes.",
+      notes: ["Free treatment for Bronze rank and up. Recruits pay 10 B.", "Healing Salve 80 S · Herbal Antidote 40 S · overnight bed 30 B.", "The desk quietly records strange injuries from the Eastern Dark Floor and passes them to Florges.", "Mother Pell treated the missing member's teammates this morning: wounds from something that bit cold. She shares it with anyone who treats the wounded well."],
+      creatures: [{ name: "Mother Pell (Audino)", ac: 13, hp: 45, mod: 0, note: "Calls everyone 'pup'. Hums while she works; stops humming when she's worried." }] },
+    { id: "5", x: 376, y: 506, title: "Eclipse Veil satellite office", read: "A narrow, dark door between two bigger halls. No sign, only a closed eye carved on the lintel. Inside: a waiting room with one lamp and a back office.",
+      notes: ["Dusk meets candidates here. Members collect contracts that never reach the Great Board.", "Greninja works out of this office too."],
+      creatures: [{ name: "Dusk (Zoroark)", ac: 15, hp: 60, mod: 4, note: "Won't fight on the Row unless the guild is attacked." }] },
+    { id: "6", x: 528, y: 196, title: "Desk Three", read: "A neat desk, a neat Watchog, and a stamp he taps twice before every use.",
+      notes: ["Tallis flags every shiny for Velour's office: 15 tokens a flag, 40 flags in three years.", "Two of the flagged Pokémon disappeared afterward. Tallis kept quiet.", "Proof that he knew could make him 'lose' a file."],
+      dcs: [["Insight 14", "He's nervous, not cruel"], ["Intimidation 16", "Only with proof of the disappearances"]],
+      creatures: [{ name: "Tallis (Watchog), Desk Three clerk", ac: 12, hp: 18, mod: 1, note: "'Just procedure.'" }] },
+    { id: "7", x: 452, y: 268, title: "Encounter: the Contested Posting", read: "A rough-looking Scyther rips a Bronze notice off the Great Board. Three nervous Fledgling-rank Bidoof are about to start a fight they'll lose.",
+      notes: ["Tallis watches from Desk Three and won't step in.", "Calm it (Persuasion DC 13), call the clerks (the Scyther remembers you at the trial), or take the contract yourselves (that's poaching).", "A good resolution: 10 Rescue Points and the Bidoof team's friendship."],
+      creatures: [{ name: "Scyther (trial candidate)", ac: 15, hp: 40, mod: 3, note: "Gloomstalker trial candidate." }, { name: "Fledgling Bidoof", ac: 11, hp: 9, mod: 0, count: 3, note: "Scared and stubborn." }] },
+    { id: "8", x: 352, y: 214, title: "Encounter: the Runner", read: "A shout from the Charter Hall holding cells: a Bronze-bounty outlaw has broken loose and sprints down the North Spoke toward the Rungs.",
+      notes: ["Two Patrat lookouts knock over a fritter cart to block pursuers.", "Garrison officers arrive in 2 rounds. Catch the Sneasel first and the 30 B bounty is yours.", "The stolen satchel holds registration files, including one with the Eevee's name and Desk Three's flag stamp."],
+      creatures: [{ name: "Sneasel outlaw (CR 1)", ac: 14, hp: 22, mod: 3, note: "Carries the records satchel." }, { name: "Patrat lookout (CR 1/4)", ac: 11, hp: 9, mod: 1, count: 2 }, { name: "Garrison officer", ac: 15, hp: 30, mod: 1, count: 2, note: "Arrive on round 3." }] },
+  ],
+  creatures: [],
+};
+const CITY_OVERVIEW = {
+  theme: "A volcanic royal capital built around a burning palace. Proud and orderly from above; underneath, it runs on paperwork, surveillance and a fear nobody says out loud.",
+  shape: "The city sits on a low volcanic rise with the Genesis Throne at the top. The ground falls away on every side, steepest to the west down to the Embervein and the Port. The Workers' District, Port and Underbelly sit lowest; the Noble Quarter and Guild Row sit high on the north and northeast slopes.",
+  links: [["Crown Ring", "Inner ring road around the palace walls. Garrison-patrolled. No carts in daylight."], ["Ember Ring", "Second ring road. Most district borders sit on it."], ["Eight spoke roads", "From the Crown Ring out to the gates. The North Spoke runs straight through Guild Row."], ["Embervein River", "Enters from the west and curves toward the palace. Marill barges stop at four landings."], ["The Ash Line", "Cable tram: Noble Quarter, along the Ember Ring, to the East Gate and the Eastern Dark Floor. Dawn to the evening bell. 2 B a ride, free for Silver rank and up."], ["Gates", "North, East, South and Port. They close at the night bell, or any time the Garrison calls an alert."]],
+  travel: [["Palace gate", "15 min"], ["Education District, Eclipse Veil", "25 min"], ["Market District", "40 min"], ["Workers' District", "1 h (25 min by barge)"], ["Entertainment Quarter", "1 h 15 min"], ["Port District", "1 h 30 min"], ["Eastern Dark Floor", "1 h 30 min (30 min on the Ash Line)"]],
+  rhythm: "Temple Row rings bells at dawn, midday, evening and night. The Great Board refreshes at the dawn bell. The Garrison changes shift at the evening bell. Ration day comes every tenth day in the Workers' District.",
+};
+
+function renderDistrict(m) {
+  const pv = S.pv, W = m.width, H = m.height, R = rng(404);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Georgia, 'Times New Roman', serif">${defs("district")}<defs>${paintDefs()}
+    <linearGradient id="slope" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6df" stop-opacity=".22"/><stop offset="1" stop-color="#2b241d" stop-opacity=".14"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="#e6dcc6"/><rect width="${W}" height="${H}" filter="url(#mottle)" opacity=".6"/><rect width="${W}" height="${H}" filter="url(#paper)"/>
+    <rect x="22" y="58" width="${W - 44}" height="${H - 118}" fill="#d9cbb0"/><rect x="22" y="58" width="${W - 44}" height="${H - 118}" fill="url(#cobble)" opacity=".6"/>`;
+  const road = (x, y, w, h) => `<rect x="${x + 2}" y="${y + 3}" width="${w}" height="${h}" fill="#2b241d" fill-opacity=".18"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#d2c3a8" stroke="#9c8a6c" stroke-width="2"/><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="url(#cobble)"/>`;
+  s += road(22, 62, W - 44, 40) + road(22, 1010, W - 44, 40) + road(410, 100, 80, 912);
+  s += `<rect x="150" y="238" width="35" height="772" fill="#e3d6bb" stroke="#a89679" stroke-width="1.2"/><rect x="715" y="238" width="35" height="772" fill="#e3d6bb" stroke="#a89679" stroke-width="1.2"/>`;
+  for (const y of [400, 580, 760]) s += `<rect x="150" y="${y}" width="600" height="28" fill="url(#tread)" stroke="#6b5236" stroke-width="1"/>`;
+  s += `<circle cx="452" cy="1033" r="50" fill="#2b241d" fill-opacity=".2"/><circle cx="450" cy="1030" r="48" fill="#e0d4bc" stroke="#9c8a6c" stroke-width="2"/><circle cx="450" cy="1030" r="34" fill="none" stroke="#b4a283" stroke-dasharray="2 3"/><circle cx="450" cy="1030" r="9" fill="#5b9aa9" stroke="#6e5f4c" stroke-width="2"/>`;
+  // outer blocks of ordinary houses
+  const A = Acc(), T = Acc();
+  for (let y = 116; y < 1000; y += 13) for (const [x0, x1] of [[28, 144], [756, 872]]) for (let x = x0 + 6; x < x1 - 4; x += 13) {
+    if ((y - 116) % 130 < 14) continue;
+    if (R() < 0.08) { addTree(T, x, y, 4 + R() * 2, R() < 0.5); continue; }
+    addRoof(A, x + (R() - 0.5) * 3, y + (R() - 0.5) * 3, 12 + R() * 4, 10 + R() * 2, (R() < 0.5 ? 0 : Math.PI / 2) + (R() - 0.5) * 0.1, [ROOFC.terra, ROOFC.brown, ROOFC.ochre, ROOFC.slate][Math.floor(R() * 4)]);
+  }
+  for (let x = 196; x < 404; x += 14) for (let y = 440; y < 572; y += 14) if (x < 338) addRoof(A, x + 6, y + 6, 12, 11, 0, [ROOFC.brown, ROOFC.terra, ROOFC.ochre][Math.floor(R() * 3)]);
+  // halls: [x, y, w, h, roof, door, label]
+  const halls = [[192, 248, 214, 148, "#5c6670", "#8d8478", "Iron Charter"], [494, 248, 214, 148, "#4f7287", "#3f6ea8", "Arcane Quill"],
+    [345, 432, 60, 144, "#3c3442", "#5b4a5f", "Eclipse Veil"], [494, 432, 214, 144, "#cfc7b7", "#3f7a4a", "Mending Circle"],
+    [192, 612, 214, 144, "#a9854f", "#d07a2a", "Ember Exchange"], [494, 612, 150, 144, "#8e4a3b", "#b8352f", "Blazing Vanguard"], [228, 792, 178, 140, "#a9854f", "#6b4a2e", "The Last Apple"]];
+  for (const [x, y, w, h, roof, door, label] of halls) {
+    const H2 = Acc();
+    addRoof(H2, x + w / 2, y + h / 2, w > h ? w : h, w > h ? h : w, w > h ? 0 : Math.PI / 2, roof, 1.8);
+    s += accSvg(H2);
+    const dx = x + w / 2 < 450 ? x + w - 2 : x - 8, dy = y + h / 2 - 9;
+    s += `<rect x="${dx}" y="${dy}" width="10" height="18" fill="${door}" stroke="#1a1411" stroke-width="1.2"/>`;
+    s += `<text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="${w < 80 ? 9 : 13}" font-style="italic" fill="#2b1d12" stroke="#efe4cb" stroke-width="3" paint-order="stroke"${w < 80 ? ` transform="rotate(-90 ${x + w / 2} ${y + h / 2})"` : ""}>${esc(label)}</text>`;
+  }
+  // The Last Apple is sunk into the slope: inner shadow and steps
+  s += `<rect x="228" y="792" width="178" height="140" fill="none" stroke="#2b241d" stroke-opacity=".45" stroke-width="7"/><rect x="398" y="850" width="12" height="22" fill="url(#tread)" stroke="#6b5236"/>`;
+  addClump(T, 208, 862, 14, 5, R);
+  // Charter Hall: black stone, stepped slate roof, bronze door
+  s += `<rect x="326" y="120" width="260" height="122" fill="#2b241d" fill-opacity=".4"/><rect x="320" y="112" width="260" height="122" fill="#2f2b28" stroke="#1a1411" stroke-width="2"/>
+    <rect x="334" y="124" width="232" height="98" fill="#3d454b"/><rect x="352" y="138" width="196" height="70" fill="#4b555d"/><rect x="372" y="152" width="156" height="42" fill="#5c6670"/><line x1="372" y1="173" x2="528" y2="173" stroke="#1a1411" stroke-width="1.2"/>
+    <rect x="436" y="232" width="28" height="9" fill="#b89355" stroke="#5a4320"/><rect x="410" y="241" width="80" height="8" fill="#cfc2a6" stroke="#9c8a6c"/>
+    <text x="450" y="104" text-anchor="middle" font-size="11" letter-spacing="3" fill="#2b1d12" stroke="#efe4cb" stroke-width="3" paint-order="stroke">CHARTER HALL</text>`;
+  // sparring yard, Marill post, fritter carts and benches
+  s += `<rect x="650" y="616" width="56" height="136" fill="#d9c69a" stroke="#6b5236" stroke-width="1.5"/><circle cx="678" cy="684" r="22" fill="none" stroke="#6b5236" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  const M = Acc(); addRoof(M, 620, 750, 46, 20, 0, "#4f7287", 1.2); s += accSvg(M);
+  s += `<rect x="494" y="792" width="214" height="140" fill="#e0d4bc" stroke="#9c8a6c" stroke-width="1.2"/>`;
+  [[520, 812, "#9e4736"], [580, 812, "#4f7287"], [640, 812, "#b58b4c"], [520, 880, "#5a6b4c"]].forEach(([x, y, c]) => { s += `<rect x="${x + 2}" y="${y + 3}" width="34" height="22" fill="#2b241d" fill-opacity=".3"/><rect x="${x}" y="${y}" width="34" height="22" fill="${c}" stroke="#2b1d12"/>${[5, 13, 21, 29].map(k => `<line x1="${x + k}" y1="${y}" x2="${x + k}" y2="${y + 22}" stroke="#f3e6c8" stroke-width="1.6"/>`).join("")}`; });
+  [[600, 900], [650, 900], [600, 920], [650, 920]].forEach(([x, y]) => s += `<rect x="${x}" y="${y}" width="30" height="5" fill="#8a6a42" stroke="#4a3624" stroke-width=".7"/>`);
+  addClump(T, 690, 860, 10, 4, R); addClump(T, 520, 528, 12, 4, R);
+  s += accSvg(A) + accSvg(T);
+  // banners hung across the North Spoke
+  for (const [y, cols] of [[300, ["#9e2a2b", "#3f6ea8", "#b89355"]], [520, ["#3f6ea8", "#b89355", "#9e2a2b"]], [700, ["#b89355", "#9e2a2b", "#3f6ea8"]], [900, ["#9e2a2b", "#b89355", "#3f6ea8"]]]) {
+    s += `<path d="M406,${y} Q450,${y + 10} 494,${y}" fill="none" stroke="#3b3128" stroke-width="1.4"/>` + cols.map((c, i) => `<rect x="${420 + i * 22}" y="${y + 2}" width="12" height="18" fill="${c}" stroke="#1a1411" stroke-width=".6"/><path d="M${420 + i * 22},${y + 20} l6,5 l6,-5" fill="${c}"/>`).join("");
+  }
+  // contours and elevation notes
+  s += `<rect x="22" y="58" width="${W - 44}" height="${H - 118}" fill="url(#slope)" pointer-events="none"/>`;
+  for (const [y, t] of [[330, "+15 m"], [585, "+10 m"], [840, "+5 m"]]) s += `<path d="M28,${y} C 200,${y - 6} 700,${y + 6} 872,${y}" fill="none" stroke="#6b4a2a" stroke-width="1" stroke-dasharray="6 5" opacity=".55" pointer-events="none"/><text x="862" y="${y - 4}" text-anchor="end" font-size="9.5" font-style="italic" fill="#6b4a2a">${t}</text>`;
+  s += `<g pointer-events="none" font-size="11" letter-spacing="3" fill="#2b1d12" stroke="#efe4cb" stroke-width="3" paint-order="stroke" text-anchor="middle"><text x="450" y="88">CROWN RING · TO THE PALACE · +20 m</text><text x="250" y="1036">EMBER RING</text><text x="650" y="1036">EMBER RING · 0 m</text>
+    <text x="450" y="620" transform="rotate(-90 450 620)" font-size="12">NORTH SPOKE</text><text x="167" y="700" transform="rotate(-90 167 700)" font-size="9">WEST SERVICE LANE</text><text x="732" y="700" transform="rotate(90 732 700)" font-size="9">EAST SERVICE LANE</text>
+    <text x="600" y="690" font-size="9" fill="#5a3a1a">SPARRING YARD</text><text x="600" y="790" font-size="9">FRITTER CARTS</text></g>`;
+  // hazards
+  for (const h of m.hazards) {
+    if (pv && h.dm) continue;
+    s += `<g pointer-events="none"><rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" fill="${h.soft ? "none" : "url(#danger)"}" stroke="#9e2a2b" stroke-width="1.2" stroke-dasharray="5 3"/>${h.soft ? "" : `<text x="${h.x + 6}" y="${h.y + 13}" font-size="10" font-style="italic" fill="#7a1d1e" stroke="#efe4cb" stroke-width="2.6" paint-order="stroke">${esc(h.name)}</text>`}</g>`;
+  }
+  for (const mk of m.markers) {
+    if (pv && mk.dm) continue;
+    const enc = /^Encounter/.test(mk.title);
+    s += pinSvg({ x: mk.x, y: mk.y, num: mk.id, enamel: enc ? "#7a2223" : mk.creatures?.length ? "#5a2a2a" : "#2f5560", attrs: `data-marker="${esc(mk.id)}"` });
+  }
+  s += customPins(m);
+  s += frame("Guild Row", "The Charter Mile · Pyrohelm", W, H);
+  s += compass(W - 70, H - 78, 30);
+  s += steppedScale(70, H - 42, 37.5, 4, ["0", "25", "50", "75", "100", "METRES"]);
+  s += `<rect id="tintR" width="${W}" height="${H}" fill="#000" opacity="0" style="mix-blend-mode:multiply" pointer-events="none"/><g id="tokL">${renderTokens(m)}</g><g id="ovL"></g></svg>`;
+  return s;
+}
+function districtNotesHtml(m) {
+  return `${m.info.map(([h, t]) => `<h3>${esc(h)}</h3><p class="desc">${esc(t)}</p>`).join("")}
+    <h3>Unwritten street rules</h3>${m.rules.map(r => `<div class="hook">${esc(r)}</div>`).join("")}
+    <h3>Active tensions</h3>${m.tensions.map(r => `<p class="ev">${esc(r)}</p>`).join("")}
+    <h3>Rumors</h3><div class="dc">${m.rumors.map(([k, t]) => `<b${k === "False" ? ' style="color:var(--crimson-hi)"' : ""}>${esc(k)}</b><span>${esc(t)}</span>`).join("")}</div>
+    <h3>Hazards</h3>${m.hazards.filter(h => h.note).map(h => `<div class="dc"><b>${esc(h.name)}</b><span>${esc(h.note)}</span></div>`).join("")}
+    <div class="dc"><b>Banner chains</b><span>In high wind a chain can snap: 2d6 bludgeoning, DC 13 Dex save to dodge.</span></div>`;
+}
+function cityOverviewHtml() {
+  const o = CITY_OVERVIEW;
+  return `<details class="rule"><summary>City overview</summary><p>${esc(o.theme)}</p><p>${esc(o.shape)}</p>
+    <div class="dc">${o.links.map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join("")}</div>
+    <h3>On foot from Guild Row</h3><div class="tw"><table><tbody>${o.travel.map(([a, b]) => `<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join("")}</tbody></table></div>
+    <h3>City rhythm</h3><p>${esc(o.rhythm)}</p></details>`;
+}
+BASE_MAPS.push(GUILD_ROW);
+DIST.guild.dlink = "guild-row";
+DIST.guild.npcs = DIST.guild.npcs.map(n => n.name === "Watchog Clerk" ? { ...n, name: "Tallis (Watchog), Desk Three clerk" } : n.name.startsWith("Mending Circle Rep") ? { ...n, name: "Mother Pell (Audino), Mending Circle desk" } : n).concat([{ name: "Ottis (Snorlax), The Last Apple", note: "Retired Gold-rank explorer whose whole team fell on floor 6. Knows what's down there; tells only a trusted Silver-rank team.", color: "#a9854f" }]);
 
 function customPins(m) {
   let s = "";
@@ -1136,6 +1565,10 @@ function refreshTokens() { const l = document.getElementById("tokL"); if (l) l.i
 /* ---------- legend ---------- */
 function renderLegend(m) {
   const open = window.innerWidth > 760 ? " open" : "";
+  if (m.type === "district") {
+    $("legend").innerHTML = `<details${open}><summary>Legend</summary><div class="li"><span class="sw" style="background:#d2c3a8"></span>Cobbled street</div><div class="li"><span class="sw" style="background:repeating-linear-gradient(90deg,#3b2a1c 0 2px,#ded2b8 2px 6px)"></span>The Rungs (stair-alleys)</div><div class="li"><span class="sw" style="background:repeating-linear-gradient(-45deg,#9e2a2b88 0 2px,#e9dfc8 2px 6px)"></span>Hazard</div><div class="li"><span class="sw" style="background:#2f5560;border-radius:50%"></span>Place</div><div class="li"><span class="sw" style="background:#7a2223;border-radius:50%"></span>Encounter</div></details>`;
+    return;
+  }
   if (m.type === "town") {
     const fog = fogOf(m);
     $("legend").innerHTML = `<details${open}><summary>Legend</summary>${SHAPES.filter(([id]) => !(S.pv && (DIST[id].dm || fog[id]))).map(([id]) => `<div class="li"><span class="sw" style="background:${DIST[id].color}99"></span>${esc(DIST[id].name)}</div>`).join("")}</details>`;
@@ -1155,7 +1588,7 @@ function renderLegend(m) {
 let view = { s: 1, x: 0, y: 0 }, lastMap = null;
 function draw() {
   const m = curMap();
-  $("world").innerHTML = m.type === "town" ? renderTown(m) : renderBattle(m);
+  $("world").innerHTML = m.type === "town" ? renderTown(m) : m.type === "district" ? renderDistrict(m) : renderBattle(m);
   renderLegend(m); renderPlate(); renderHint(); drawOverlay(); updateLiving();
   if (lastMap !== m.id) { lastMap = m.id; requestAnimationFrame(fit); }
 }
@@ -1181,7 +1614,7 @@ function snapPt(m, p, center) {
 function drawOverlay() {
   const l = document.getElementById("ovL"); if (!l) return;
   if (!meas) { l.innerHTML = ""; return; }
-  const m = curMap(), { a, b } = meas, kind = m.type === "town" ? "ruler" : meas.kind;
+  const m = curMap(), { a, b } = meas, kind = m.type !== "battle" ? "ruler" : meas.kind;
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
   let s = "";
   const plastic = 'fill="#d9c08a" fill-opacity=".22" stroke="#b89355" stroke-width="2.5"';
@@ -1190,6 +1623,7 @@ function drawOverlay() {
   if (kind === "ruler") {
     let label;
     if (m.type === "battle") { const sq = Math.max(Math.abs(Math.round(dx / G)), Math.abs(Math.round(dy / G))); label = `${sq * 5} ft · ${sq} sq`; }
+    else if (m.type === "district") { const mtr = len / m.pxPerM; label = `${Math.round(mtr)} m · ~${Math.max(1, Math.round(mtr / 80))} min walk`; }
     else { const km = len * K / PXKM; label = `${km.toFixed(2)} km · ~${Math.max(1, Math.round(km / 5 * 60))} min walk`; }
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2b2118" stroke-width="6" stroke-linecap="round" opacity=".35"/>
       <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#b89355" stroke-width="3" stroke-dasharray="10 6" stroke-linecap="round"/>
@@ -1242,7 +1676,7 @@ function drawOverlay() {
       if (t) { const p = toMap(e.clientX, e.clientY); drag = { t, el: tokEl, ox: p.x, oy: p.y }; tokEl.classList.add("drag"); mode = "token"; return; }
     }
     if (S.tool === "measure") {
-      const p = toMap(e.clientX, e.clientY), kind = m.type === "town" ? "ruler" : S.tpl;
+      const p = toMap(e.clientX, e.clientY), kind = m.type !== "battle" ? "ruler" : S.tpl;
       const a = snapPt(m, p, kind === "sphere" ? false : false);
       meas = { a, b: a, kind }; mode = "measure"; drawOverlay(); renderHint(); return;
     }
@@ -1351,7 +1785,7 @@ function renderPlate() {
 function renderHint() {
   const h = $("hint"), m = curMap();
   let t = "";
-  if (S.tool === "measure") t = m.type === "town" ? "Drag to measure distance." : (S.tpl === "ruler" ? "Drag between grid corners to measure." : `Drag from the origin to aim the ${S.tplSize[S.tpl]}-ft ${S.tpl}.`);
+  if (S.tool === "measure") t = m.type !== "battle" ? "Drag to measure distance." : (S.tpl === "ruler" ? "Drag between grid corners to measure." : `Drag from the origin to aim the ${S.tplSize[S.tpl]}-ft ${S.tpl}.`);
   else if (S.tool === "pin") t = "Click the map to drop a pin.";
   else if (S.tool === "fog") t = "Click a district or room to hide or reveal it.";
   else t = "";
@@ -1366,7 +1800,7 @@ function setTool(t) {
   $("app").className = $("app").className.replace(/\bt-\w+/g, "").trim() + " t-" + S.tool;
   syncTpl(); renderHint();
 }
-function syncTpl() { $("tpl").value = S.tpl; $("tplSize").value = S.tplSize[S.tpl]; $("tplSize").hidden = S.tpl === "ruler"; $("tpl").disabled = curMap().type === "town"; }
+function syncTpl() { $("tpl").value = S.tpl; $("tplSize").value = S.tplSize[S.tpl]; $("tplSize").hidden = S.tpl === "ruler"; $("tpl").disabled = curMap().type !== "battle"; }
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
 $("tpl").addEventListener("change", e => { S.tpl = e.target.value; save(); syncTpl(); if (meas) { meas.kind = S.tpl; drawOverlay(); } renderHint(); });
 $("tplSize").addEventListener("change", e => { S.tplSize[S.tpl] = clamp(Math.round((+e.target.value || 5) / 5) * 5, 5, 120); save(); syncTpl(); drawOverlay(); renderHint(); });
@@ -1397,7 +1831,7 @@ document.addEventListener("keydown", e => {
 
 /* ---------- map tabs ---------- */
 function renderTabs() {
-  $("mapTabs").innerHTML = maps().map(m => `<button class="maptab" type="button" role="tab" data-map="${esc(m.id)}" aria-selected="${m.id === S.map}"><small>${m.type === "town" ? "Town" : "Battle"}</small>${esc(m.short || m.name)}</button>`).join("")
+  $("mapTabs").innerHTML = maps().map(m => `<button class="maptab" type="button" role="tab" data-map="${esc(m.id)}" aria-selected="${m.id === S.map}"><small>${m.type === "town" ? "Town" : m.type === "district" ? "District" : "Battle"}</small>${esc(m.short || m.name)}</button>`).join("")
     + `<button class="maptab dmonly" type="button" data-addmap="1" title="Add a battlemap">+ Map</button>`;
 }
 $("mapTabs").addEventListener("click", e => {
@@ -1440,7 +1874,7 @@ function renderNotes() {
       const d = DIST[sel.id], link = d.link && maps().find(x => x.id === d.link);
       p.innerHTML = `<div class="row"><span class="tag" style="color:${esc(d.color)}">District</span>${d.dm ? '<span class="tag dm">Hidden from players</span>' : ""}${fog[sel.id] ? '<span class="tag">Fogged</span>' : ""}</div>
         <h2>${esc(d.name)}</h2><div class="sub">${esc(d.sub)}</div>${districtLive(sel.id)}<p class="desc">${esc(d.desc)}</p>
-        <div class="row"><button class="btn sm" type="button" data-togglefog="${esc(sel.id)}">${fog[sel.id] ? "Reveal to players" : "Hide from players"}</button>${link ? `<button class="btn sm go" type="button" data-goto="${esc(link.id)}">Open battlemap: ${esc(link.short)}</button>` : ""}</div>
+        <div class="row"><button class="btn sm" type="button" data-togglefog="${esc(sel.id)}">${fog[sel.id] ? "Reveal to players" : "Hide from players"}</button>${d.dlink ? `<button class="btn sm go" type="button" data-goto="${esc(d.dlink)}">Open district map</button>` : ""}${link ? `<button class="btn sm${d.dlink ? "" : " go"}" type="button" data-goto="${esc(link.id)}">Open battlemap: ${esc(link.short)}</button>` : ""}</div>
         ${d.hooks?.length ? `<h3>Session hooks</h3>${d.hooks.map(h => `<div class="hook">${esc(h)}</div>`).join("")}` : ""}
         ${d.npcs?.length ? `<h3>Key NPCs</h3>${d.npcs.map(n => `<div class="npc"><i style="background:${esc(n.color)}"></i><div><b>${esc(n.name)}</b><span>${esc(n.note)}</span></div></div>`).join("")}` : ""}
         ${d.events?.length ? `<h3>Live events</h3>${d.events.map(ev => `<p class="ev">${esc(ev)}</p>`).join("")}` : ""}
@@ -1450,7 +1884,7 @@ function renderNotes() {
     p.innerHTML = `<h2>${esc(m.name)}</h2><div class="sub">${esc(m.sub)}</div>
       <p class="note">Click a district or pin for notes. Drag pogs to move the party. Press N to drop your own pin, F for fog, M to measure.</p>
       <h3>Districts</h3><div class="list">${SHAPES.map(([id]) => `<button type="button" data-pick="${id}"><svg width="14" height="14" viewBox="0 0 24 24" style="color:${LANDMARK[id][1]}"><use href="#g-${LANDMARK[id][0]}"/></svg>${esc(DIST[id].name)}${DIST[id].link ? ' <span class="tag brass">battlemap</span>' : ""}${fog[id] ? ' <span class="tag">fogged</span>' : ""}</button>`).join("")}</div>
-      ${pinList(m)}${extraBox()}`;
+      ${cityOverviewHtml()}${pinList(m)}${extraBox()}`;
     return;
   }
   if (sel && sel.kind === "marker") {
@@ -1479,6 +1913,13 @@ function renderNotes() {
     }
   }
   const dist = m.district && DIST[m.district];
+  if (m.type === "district") {
+    p.innerHTML = `<h2>${esc(m.name)}</h2><div class="sub">${esc(m.sub)}</div>
+      <div class="row">${dist ? `<button class="btn sm" type="button" data-goto="pyrohelm" data-after="${esc(m.district)}">Back to the city map</button>` : ""}${dist && dist.link ? `<button class="btn sm" type="button" data-goto="${esc(dist.link)}">Battlemap: ${esc(maps().find(x => x.id === dist.link)?.short || "")}</button>` : ""}</div>
+      <h3>Places and encounters</h3><div class="list">${m.markers.map(x => `<button type="button" data-mk="${esc(x.id)}"><span class="num">${esc(x.id)}</span>${esc(x.title)}</button>`).join("")}</div>
+      ${districtNotesHtml(m)}${pinList(m)}${extraBox()}`;
+    return;
+  }
   p.innerHTML = `<h2>${esc(m.name)}</h2><div class="sub">${esc(m.sub)}</div>
     <div class="row">${dist ? `<button class="btn sm" type="button" data-goto="pyrohelm" data-after="${esc(m.district)}">Back to ${esc(dist.name)}</button>` : ""}<button class="btn sm" type="button" data-revealall="1">Reveal all rooms</button><button class="btn sm" type="button" data-hideall="1">Fog all but start</button></div>
     <h3>Points of interest</h3><div class="list">${m.markers.map(x => `<button type="button" data-mk="${esc(x.id)}"><span class="num">${esc(x.id)}</span>${esc(x.title)}${x.dm ? ' <span class="tag dm">GM</span>' : ""}${fog[x.room] ? ' <span class="tag">fogged</span>' : ""}</button>`).join("")}</div>
@@ -1864,7 +2305,7 @@ const hh = h => String(h).padStart(2, "0") + ":00";
 /* NPC routines: where each named NPC is in [dawn, morning, afternoon, dusk, night, midnight]. */
 const NPCS = [
   { id: "dusk", name: "Dusk", tag: "D", face: "#433258", at: "eclipse|guild|guild|eclipse|eclipse|eclipse", act: "Training rangers|Eclipse Veil desk, Charter Hall|Reviewing trial applicants|Briefing night scouts|Running night operations|Asleep" },
-  { id: "clerk", name: "Watchog Clerk", tag: "W", face: "#2f5560", at: "workers|guild|guild|admin|entertainment|workers", act: "Breakfast at home|Registration desk|Registration desk, stamping|Dropping the day's flags at the Filing Halls|Drinking at a music hall|Asleep" },
+  { id: "clerk", name: "Tallis (Watchog)", tag: "W", face: "#2f5560", at: "workers|guild|guild|admin|entertainment|workers", act: "Breakfast at home|Registration desk|Registration desk, stamping|Dropping the day's flags at the Filing Halls|Drinking at a music hall|Asleep" },
   { id: "velour", name: "Purugly Velour", tag: "V", face: "#5e4a2a", at: "noble|admin|admin|workers|noble|noble", act: "Reading reports at home|Third floor, east wing|Processing acquisition files|Walking the Low Quarter in plain clothes|Dinner in the Gilt Row|Asleep" },
   { id: "sable", name: "Sable", tag: "S", face: "#4c6236", at: "port|market|medical|port|underbelly|port", act: "Loading her barge|Selling herbs, never the same stall twice|Buying from the Mending Ward apothecary|Checking the south dock|Passing messages below the Low Quarter|Asleep on the barge" },
   { id: "gavel", name: "Gavel", tag: "G", face: "#7a3a1a", at: "forge|forge|forge|entertainment|workers|workers", act: "Lighting the furnace|At the anvil|Finishing commissions|Drinking at the Stage|Home in the Low Quarter|Asleep" },
@@ -1874,6 +2315,8 @@ const NPCS = [
   { id: "florges", name: "Florges", tag: "F", face: "#2f6a50", at: "medical|medical|medical|medical|medical|medical", act: "Rounds|Treating patients|Cataloguing essence rupture cases|Shift change|Night ward|Asleep in her office" },
   { id: "slowbro", name: "Head Clergy Slowbro", tag: "Sb", face: "#6a4030", at: "temple|temple|temple|temple|temple|temple", act: "Dawn prayers|Receiving visitors|Tending the First Room door|Evening bells|Reading old texts|Asleep" },
   { id: "midnight", name: "Midnight", tag: "Mi", face: "#3f2f4f", at: "underbelly|underbelly|underbelly|underbelly|underbelly|underbelly", act: "Asleep|Asleep|Waking up|Opening the tunnels|Running the night market|Settling disputes" },
+  { id: "pell", name: "Mother Pell", tag: "Pe", face: "#2f6a50", at: "guild|guild|guild|guild|guild|guild", act: "Asleep after the night shift|Mending Circle desk|Recruiting healers|Desk, then the infirmary|Infirmary night shift|Infirmary night shift" },
+  { id: "ottis", name: "Ottis", tag: "O", face: "#a9854f", at: "guild|guild|guild|guild|guild|guild", act: "Asleep|Asleep|Rolling in barrels at the Last Apple|Behind the bar|Behind the bar, listening|Closing up the Last Apple" },
   { id: "family", name: "The Family", tag: "⊘", face: "#6b5a2a", at: "workers|workers|workers|workers|workers|workers", act: "Heading to work|At work|At work|Home, quiet|Home, the mother watching the street|Asleep" },
 ];
 const SLEEP_ACT = /^Asleep/;
@@ -1882,7 +2325,7 @@ const PATROL_NIGHT = ["workers", "entertainment", "market", "port", "workers", "
 
 /* Shops and gates: [name, district, opens, closes]. 0–24 = always open. */
 const SHOPS = [
-  ["Charter Hall", "guild", 7, 22], ["Kecleon Shop (covered arcade)", "market", 7, 20], ["Open Exchange stalls", "market", 6, 19],
+  ["Charter Hall", "guild", 7, 22], ["The Last Apple", "guild", 11, 2], ["Marill Supply Post", "guild", 7, 19], ["Mending Circle infirmary", "guild", 0, 24], ["Ash Line cable tram (2 B)", "noble", 6, 18], ["Kecleon Shop (covered arcade)", "market", 7, 20], ["Open Exchange stalls", "market", 6, 19],
   ["Marill fish stall", "port", 5, 14], ["Dock authority", "port", 4, 23], ["Gavel's forge", "forge", 6, 19],
   ["Universal School", "education", 8, 17], ["Restricted archive", "education", 9, 16, true], ["Filing Halls", "admin", 9, 17],
   ["Embassy Row", "diplomatic", 9, 17], ["Temple Row", "temple", 5, 21], ["Mending Ward", "medical", 0, 24],
@@ -1985,7 +2428,8 @@ function updateLiving() {
   const m = curMap();
   renderPlate();
   const wx = $("wx");
-  wx.className = m.type === "town" ? "wx-" + S.world.weather + (period() === "night" || period() === "midnight" ? " wx-dark" : "") : "";
+  wx.className = m.type !== "battle" ? "wx-" + S.world.weather + (period() === "night" || period() === "midnight" ? " wx-dark" : "") : "";
+  if (m.type === "district" && $("tintR")) { const p0 = period(), tt = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p0]; $("tintR").setAttribute("fill", tt[0]); $("tintR").setAttribute("opacity", String(tt[1])); }
   if (m.type !== "town" || !$("ambL")) { renderWorld(); return; }
   const p = period(), w = S.world.weather, dark = ["dusk", "night", "midnight"].includes(p);
   const tint = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p];
@@ -2072,6 +2516,11 @@ function setWeather(w) { S.world.weather = w; $("wxSel").value = w; logEvent(`We
 function buildPrompts(rest) {
   const p = period(), w = S.world.weather, d = partyDistrict(), D = DIST[d], out = [];
   const npcsHere = NPCS.map((n, i) => ({ n, s: npcState(n, i) })).filter(x => x.s.at === d && !x.s.asleep);
+  if (S.world.hour === 6) out.push("Dawn bell: the Great Board refreshes. Dawn Rush on Guild Row (DC 12 Str save for anyone small).");
+  if (S.world.hour === 12) out.push("Midday bell from Temple Row.");
+  if (S.world.hour === 18) out.push("Evening bell: the Garrison changes shifts and the Ash Line stops running.");
+  if (S.world.hour === 22) out.push("Night bell: the gates close.");
+  if (S.world.day % 10 === 0 && S.world.hour === 8) out.push("Ration day in the Workers' District: long queues, short tempers, garrison watching.");
   if (rest) out.push(`While the party rests (${PERIOD_NAME[p].toLowerCase()}): roll 1d6. On a 1, a visitor arrives: ${pick(["a guild runner with a summons", "Sable, quietly, with a message", "a garrison officer asking questions", "a frightened neighbor"])}.`);
   if (["dusk", "night", "midnight"].includes(p) && GUARDED.includes(d)) out.push(`Patrol check in the ${D.name}: Stealth DC ${12 + Math.floor(clockVal("susp") / 2)} or the party is stopped and questioned. A bad answer ticks Guard Suspicion.`);
   if (p === "dusk" && clockVal("flag") < 4) out.push("The Watchog clerk heads to the Filing Halls with today's flags. Intercept before Velour's office (Persuasion DC 15), or tick Velour's acquisition flag.");
