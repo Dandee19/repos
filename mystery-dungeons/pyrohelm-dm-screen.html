@@ -312,6 +312,7 @@ article.note .lk { font-size: 11px; color: #7a2223; width: 100%; }
         <select id="tpl" aria-label="Measure shape"><option value="ruler">Ruler</option><option value="sphere">Sphere</option><option value="cone">Cone</option><option value="line">Line</option></select>
         <input type="number" id="tplSize" min="5" max="120" step="5" aria-label="Template size in feet" title="Size in feet">
       </span>
+      <span id="brushBox" class="tools" hidden><select id="brush" aria-label="Fog brush size"><option value="1">Brush 1 square</option><option value="3">Brush 3 × 3</option><option value="5">Brush 5 × 5</option><option value="9">Brush 9 × 9</option></select></span>
       <button class="tool" type="button" id="gridBtn" aria-pressed="true">Grid <kbd>G</kbd></button>
       <button class="tool" type="button" id="artBtn">Scene art</button>
       <button class="tool dmonly" type="button" id="binderBtn" aria-pressed="true">Binder <kbd>B</kbd></button>
@@ -820,7 +821,8 @@ const G = 40;
 function tokensOf(m) {
   if (!S.tokens[m.id]) {
     const list = [];
-    if (m.type !== "battle") (m.pcs || []).forEach((p, i) => list.push({ id: uid(), name: p.label, ini: p.tag.slice(0, 3), side: "pc", x: p.x, y: p.y, hx: p.x, hy: p.y }));
+    if (m.type === "image") S.party.forEach((p, i) => list.push({ id: uid(), name: p.name, ini: initials(p.name), side: "pc", pid: p.id, x: 1 + i, y: 1, hx: 1 + i, hy: 1 }));
+    else if (m.type !== "battle") (m.pcs || []).forEach((p, i) => list.push({ id: uid(), name: p.label, ini: p.tag.slice(0, 3), side: "pc", x: p.x, y: p.y, hx: p.x, hy: p.y }));
     else {
       const start = m.rooms.find(r => r.start) || m.rooms[0];
       S.party.forEach((p, i) => {
@@ -834,7 +836,7 @@ function tokensOf(m) {
   return S.tokens[m.id];
 }
 function placeFoeTokens(c, n, mk) {
-  const m = curMap(); if (m.type !== "battle") return;
+  const m = curMap(); if (!isGridMap(m)) return;
   const list = tokensOf(m);
   const base = mk ? { x: Math.floor(mk.x), y: Math.floor(mk.y) } : { x: Math.floor(m.cols / 2), y: Math.floor(m.rows / 2) };
   const occupied = (x, y) => list.some(t => t.x === x && t.y === y);
@@ -842,7 +844,7 @@ function placeFoeTokens(c, n, mk) {
     let spot = null;
     for (let r = 1; r < 6 && !spot; r++) for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
       const x = base.x + dx, y = base.y + dy;
-      if (x >= 0 && y >= 0 && x < m.cols && y < m.rows && !occupied(x, y) && m.rooms.some(rm => x >= rm.x && x < rm.x + rm.w && y >= rm.y && y < rm.y + rm.h)) spot = { x, y };
+      if (x >= 0 && y >= 0 && x < m.cols && y < m.rows && !occupied(x, y) && (m.type === "image" || m.rooms.some(rm => x >= rm.x && x < rm.x + rm.w && y >= rm.y && y < rm.y + rm.h))) spot = { x, y };
     }
     spot = spot || base;
     const name = n > 1 ? `${c.name} ${i + 1}` : c.name;
@@ -1456,12 +1458,12 @@ function customPins(m) {
   const fog = fogOf(m);
   for (const p of S.pins[m.id] || []) {
     if (S.pv && p.dm) continue;
-    if (S.pv && m.type === "battle" && !revealedCell(m, Math.floor(p.x / G), Math.floor(p.y / G))) continue;
+    if (S.pv && isGridMap(m) && !revealedCell(m, Math.floor(p.x / G), Math.floor(p.y / G))) continue;
     s += pinSvg({ x: p.x, y: p.y, glyph: p.glyph, enamel: p.color || "#2f5560", label: S.pv ? p.title : p.title, attrs: `data-pin="${p.id}"`, dm: p.dm });
   }
   return s;
 }
-function revealedCell(m, x, y) { const fog = fogOf(m); return m.rooms.some(r => !fog[r.id] && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h); }
+function revealedCell(m, x, y) { const fog = fogOf(m); if (m.type === "image") return !fog[x + "," + y]; return m.rooms.some(r => !fog[r.id] && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h); }
 
 /* ---------- battlemap ---------- */
 const COVER = { half: ["Half cover", "+2 AC and Dex saves"], tq: ["Three-quarters cover", "+5 AC and Dex saves"], full: ["Full cover", "Can't be targeted"] };
@@ -1553,7 +1555,7 @@ function renderTokens(m) {
   let s = "";
   for (const t of tokensOf(m)) {
     if (S.pv && t.hidden) continue;
-    if (m.type === "battle") {
+    if (isGridMap(m)) {
       if (S.pv && t.side !== "pc" && !revealedCell(m, t.x, t.y)) continue;
       s += pogSvg(t, G * 0.4, t.x * G + G / 2, t.y * G + G / 2, S.init.list.length && t.name === now);
     } else s += pogSvg(t, 15, t.x, t.y, S.init.list.length && t.name === now);
@@ -1565,6 +1567,10 @@ function refreshTokens() { const l = document.getElementById("tokL"); if (l) l.i
 /* ---------- legend ---------- */
 function renderLegend(m) {
   const open = window.innerWidth > 760 ? " open" : "";
+  if (m.type === "image") {
+    $("legend").innerHTML = `<details${open}><summary>Legend</summary><div class="li"><span class="sw" style="background:#2a221c"></span>Fog of war</div><div class="li"><span class="sw" style="background:#2f5d62;border-radius:50%"></span>Party token</div><div class="li"><span class="sw" style="background:#7a2223;border-radius:50%"></span>Foe token</div><div class="li"><span class="sw" style="background:#b89355"></span>1 square = ${ftPerSq(m)} ft</div></details>`;
+    return;
+  }
   if (m.type === "district") {
     $("legend").innerHTML = `<details${open}><summary>Legend</summary><div class="li"><span class="sw" style="background:#d2c3a8"></span>Cobbled street</div><div class="li"><span class="sw" style="background:repeating-linear-gradient(90deg,#3b2a1c 0 2px,#ded2b8 2px 6px)"></span>The Rungs (stair-alleys)</div><div class="li"><span class="sw" style="background:repeating-linear-gradient(-45deg,#9e2a2b88 0 2px,#e9dfc8 2px 6px)"></span>Hazard</div><div class="li"><span class="sw" style="background:#2f5560;border-radius:50%"></span>Place</div><div class="li"><span class="sw" style="background:#7a2223;border-radius:50%"></span>Encounter</div></details>`;
     return;
@@ -1588,7 +1594,7 @@ function renderLegend(m) {
 let view = { s: 1, x: 0, y: 0 }, lastMap = null;
 function draw() {
   const m = curMap();
-  $("world").innerHTML = m.type === "town" ? renderTown(m) : m.type === "district" ? renderDistrict(m) : renderBattle(m);
+  $("world").innerHTML = m.type === "town" ? renderTown(m) : m.type === "district" ? renderDistrict(m) : m.type === "image" ? renderImage(m) : renderBattle(m);
   renderLegend(m); renderPlate(); renderHint(); drawOverlay(); updateLiving();
   if (lastMap !== m.id) { lastMap = m.id; requestAnimationFrame(fit); }
 }
@@ -1607,14 +1613,14 @@ function toMap(clientX, clientY) {
 /* ---------- measure & templates ---------- */
 let meas = null; // {a:{x,y}, b:{x,y}, kind}
 function snapPt(m, p, center) {
-  if (m.type !== "battle") return p;
+  if (!isGridMap(m)) return p;
   if (center) return { x: (Math.floor(p.x / G) + 0.5) * G, y: (Math.floor(p.y / G) + 0.5) * G };
   return { x: Math.round(p.x / G) * G, y: Math.round(p.y / G) * G };
 }
 function drawOverlay() {
   const l = document.getElementById("ovL"); if (!l) return;
   if (!meas) { l.innerHTML = ""; return; }
-  const m = curMap(), { a, b } = meas, kind = m.type !== "battle" ? "ruler" : meas.kind;
+  const m = curMap(), { a, b } = meas, kind = !isGridMap(m) ? "ruler" : meas.kind;
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
   let s = "";
   const plastic = 'fill="#d9c08a" fill-opacity=".22" stroke="#b89355" stroke-width="2.5"';
@@ -1622,7 +1628,7 @@ function drawOverlay() {
   const cells = [];
   if (kind === "ruler") {
     let label;
-    if (m.type === "battle") { const sq = Math.max(Math.abs(Math.round(dx / G)), Math.abs(Math.round(dy / G))); label = `${sq * 5} ft · ${sq} sq`; }
+    if (isGridMap(m)) { const sq = Math.max(Math.abs(Math.round(dx / G)), Math.abs(Math.round(dy / G))); label = `${sq * ftPerSq(m)} ft · ${sq} sq`; }
     else if (m.type === "district") { const mtr = len / m.pxPerM; label = `${Math.round(mtr)} m · ~${Math.max(1, Math.round(mtr / 80))} min walk`; }
     else { const km = len * K / PXKM; label = `${km.toFixed(2)} km · ~${Math.max(1, Math.round(km / 5 * 60))} min walk`; }
     s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2b2118" stroke-width="6" stroke-linecap="round" opacity=".35"/>
@@ -1632,7 +1638,7 @@ function drawOverlay() {
     s += `<g transform="translate(${tx},${ty})"><rect x="0" y="-16" width="${label.length * 7.4 + 14}" height="24" fill="#2a2623" stroke="#b89355" rx="2"/><text x="7" y="1" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#e6dcc8">${label}</text></g>`;
     l.innerHTML = s; return;
   }
-  const size = S.tplSize[kind] || 20, L = size / 5 * G;
+  const size = S.tplSize[kind] || 20, L = size / ftPerSq(curMap()) * G;
   if (kind === "sphere") {
     s += `<circle cx="${a.x}" cy="${a.y}" r="${L}" ${plastic}/><circle cx="${a.x}" cy="${a.y}" r="${L - 4}" ${gloss}/><circle cx="${a.x}" cy="${a.y}" r="4" fill="#b89355"/>`;
     for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) { const cx = (x + 0.5) * G, cy = (y + 0.5) * G; if (Math.hypot(cx - a.x, cy - a.y) <= L) cells.push([x, y]); }
@@ -1663,7 +1669,7 @@ function drawOverlay() {
 /* ---------- pointer handling ---------- */
 (() => {
   const vp = $("vp"), pts = new Map();
-  let mode = null, start = null, moved = false, pinch = null, drag = null;
+  let mode = null, start = null, moved = false, pinch = null, drag = null, paintVal = true;
   vp.addEventListener("pointerdown", e => {
     if (e.button === 2) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1675,8 +1681,12 @@ function drawOverlay() {
       const t = tokensOf(m).find(x => x.id === tokEl.dataset.tok);
       if (t) { const p = toMap(e.clientX, e.clientY); drag = { t, el: tokEl, ox: p.x, oy: p.y }; tokEl.classList.add("drag"); mode = "token"; return; }
     }
+    if (S.tool === "fog" && m.type === "image" && !S.pv && IMG_URL[m.id]) {
+      const p = toMap(e.clientX, e.clientY), cx = Math.floor(p.x / G), cy = Math.floor(p.y / G);
+      paintVal = !fogOf(m)[cx + "," + cy]; paintFog(m, cx, cy, paintVal); mode = "paint"; return;
+    }
     if (S.tool === "measure") {
-      const p = toMap(e.clientX, e.clientY), kind = m.type !== "battle" ? "ruler" : S.tpl;
+      const p = toMap(e.clientX, e.clientY), kind = !isGridMap(m) ? "ruler" : S.tpl;
       const a = snapPt(m, p, kind === "sphere" ? false : false);
       meas = { a, b: a, kind }; mode = "measure"; drawOverlay(); renderHint(); return;
     }
@@ -1689,6 +1699,7 @@ function drawOverlay() {
       const [a, b] = [...pts.values()], r = vp.getBoundingClientRect(), d = Math.hypot(a.x - b.x, a.y - b.y);
       zoomAt(pinch.s * d / pinch.d / view.s, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); return;
     }
+    if (mode === "paint") { const m = curMap(), p = toMap(e.clientX, e.clientY); paintFog(m, Math.floor(p.x / G), Math.floor(p.y / G), paintVal); return; }
     if (!start) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!moved && Math.hypot(dx, dy) > 4) moved = true;
@@ -1696,7 +1707,7 @@ function drawOverlay() {
     if (mode === "pan") { vp.classList.add("dragging"); view.x = start.vx + dx; view.y = start.vy + dy; apply(); }
     else if (mode === "token" && drag) {
       const p = toMap(e.clientX, e.clientY), m = curMap();
-      const bx = m.type === "battle" ? drag.t.x * G + G / 2 : drag.t.x, by = m.type === "battle" ? drag.t.y * G + G / 2 : drag.t.y;
+      const bx = isGridMap(m) ? drag.t.x * G + G / 2 : drag.t.x, by = isGridMap(m) ? drag.t.y * G + G / 2 : drag.t.y;
       drag.el.style.transform = `translate(${bx + p.x - drag.ox}px,${by + p.y - drag.oy}px)`;
     } else if (mode === "measure" && meas) {
       const m = curMap(), p = toMap(e.clientX, e.clientY);
@@ -1711,14 +1722,14 @@ function drawOverlay() {
       const m = curMap(), p = toMap(e.clientX, e.clientY), t = drag.t;
       drag.el.classList.remove("drag");
       if (moved) {
-        if (m.type === "battle") {
+        if (isGridMap(m)) {
           const nx = clamp(Math.floor((t.x * G + G / 2 + p.x - drag.ox) / G), 0, m.cols - 1), ny = clamp(Math.floor((t.y * G + G / 2 + p.y - drag.oy) / G), 0, m.rows - 1);
           const dist = Math.max(Math.abs(nx - t.x), Math.abs(ny - t.y)) * 5;
           if (nx !== t.x || ny !== t.y) logEvent(`${t.name} moves ${dist} ft.`);
           t.x = nx; t.y = ny;
         } else { t.x = clamp(t.x + p.x - drag.ox, 20, m.width - 20); t.y = clamp(t.y + p.y - drag.oy, 20, m.height - 20); }
         save();
-        const el = drag.el; requestAnimationFrame(() => { el.style.transform = m.type === "battle" ? `translate(${t.x * G + G / 2}px,${t.y * G + G / 2}px)` : `translate(${t.x}px,${t.y}px)`; });
+        const el = drag.el; requestAnimationFrame(() => { el.style.transform = isGridMap(m) ? `translate(${t.x * G + G / 2}px,${t.y * G + G / 2}px)` : `translate(${t.x}px,${t.y}px)`; });
         setTimeout(refreshTokens, 220);
       } else {
         // a click on a token selects it in the Tokens tab
@@ -1727,6 +1738,7 @@ function drawOverlay() {
       drag = null; mode = null; start = null; return;
     }
     if (mode === "measure") { mode = null; start = null; renderHint(); return; }
+    if (mode === "paint") { mode = null; start = null; save(); draw(); return; }
     vp.classList.remove("dragging");
     if (mode === "pan" && !moved) handleClick(e);
     mode = null; start = null;
@@ -1785,9 +1797,9 @@ function renderPlate() {
 function renderHint() {
   const h = $("hint"), m = curMap();
   let t = "";
-  if (S.tool === "measure") t = m.type !== "battle" ? "Drag to measure distance." : (S.tpl === "ruler" ? "Drag between grid corners to measure." : `Drag from the origin to aim the ${S.tplSize[S.tpl]}-ft ${S.tpl}.`);
+  if (S.tool === "measure") t = !isGridMap(m) ? "Drag to measure distance." : (S.tpl === "ruler" ? "Drag between grid corners to measure." : `Drag from the origin to aim the ${S.tplSize[S.tpl]}-ft ${S.tpl}.`);
   else if (S.tool === "pin") t = "Click the map to drop a pin.";
-  else if (S.tool === "fog") t = "Click a district or room to hide or reveal it.";
+  else if (S.tool === "fog") t = m.type === "image" ? "Drag to paint fog. Start on a fogged square to reveal instead." : "Click a district or room to hide or reveal it.";
   else t = "";
   h.innerHTML = t ? `<span>${esc(t)}</span>${meas ? '<button type="button" id="clearMeas">Clear</button>' : ""}` : (meas ? '<button type="button" id="clearMeas">Clear measurement</button>' : "");
   h.hidden = !h.innerHTML || S.pv && !meas;
@@ -1797,10 +1809,11 @@ function setTool(t) {
   S.tool = S.pv && (t === "pin" || t === "fog") ? "select" : t; save();
   document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === S.tool)));
   $("tplBox").hidden = S.tool !== "measure";
+  if ($("brushBox")) $("brushBox").hidden = !(S.tool === "fog" && curMap().type === "image");
   $("app").className = $("app").className.replace(/\bt-\w+/g, "").trim() + " t-" + S.tool;
   syncTpl(); renderHint();
 }
-function syncTpl() { $("tpl").value = S.tpl; $("tplSize").value = S.tplSize[S.tpl]; $("tplSize").hidden = S.tpl === "ruler"; $("tpl").disabled = curMap().type !== "battle"; }
+function syncTpl() { $("tpl").value = S.tpl; $("tplSize").value = S.tplSize[S.tpl]; $("tplSize").hidden = S.tpl === "ruler"; $("tpl").disabled = !isGridMap(curMap()); $("brushBox").hidden = !(S.tool === "fog" && curMap().type === "image"); $("brush").value = String(S.brush || 1); }
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
 $("tpl").addEventListener("change", e => { S.tpl = e.target.value; save(); syncTpl(); if (meas) { meas.kind = S.tpl; drawOverlay(); } renderHint(); });
 $("tplSize").addEventListener("change", e => { S.tplSize[S.tpl] = clamp(Math.round((+e.target.value || 5) / 5) * 5, 5, 120); save(); syncTpl(); drawOverlay(); renderHint(); });
@@ -1831,8 +1844,8 @@ document.addEventListener("keydown", e => {
 
 /* ---------- map tabs ---------- */
 function renderTabs() {
-  $("mapTabs").innerHTML = maps().map(m => `<button class="maptab" type="button" role="tab" data-map="${esc(m.id)}" aria-selected="${m.id === S.map}"><small>${m.type === "town" ? "Town" : m.type === "district" ? "District" : "Battle"}</small>${esc(m.short || m.name)}</button>`).join("")
-    + `<button class="maptab dmonly" type="button" data-addmap="1" title="Add a battlemap">+ Map</button>`;
+  $("mapTabs").innerHTML = maps().map(m => `<button class="maptab" type="button" role="tab" data-map="${esc(m.id)}" aria-selected="${m.id === S.map}"><small>${m.type === "town" ? "Town" : m.type === "district" ? "District" : m.type === "image" ? "Image" : "Battle"}</small>${esc(m.short || m.name)}</button>`).join("")
+    + `<button class="maptab dmonly" type="button" data-addmap="1" title="Upload a map image or add a battlemap">+ Map</button>`;
 }
 $("mapTabs").addEventListener("click", e => {
   const b = e.target.closest("[data-map]"); if (b) return switchMap(b.dataset.map);
@@ -1869,6 +1882,7 @@ function renderNotes() {
       return;
     }
   }
+  if (m.type === "image") { p.innerHTML = imageNotes(m); return; }
   if (m.type === "town") {
     if (sel && sel.kind === "district" && DIST[sel.id]) {
       const d = DIST[sel.id], link = d.link && maps().find(x => x.id === d.link);
@@ -1967,10 +1981,10 @@ function renderAddMap() {
     rooms: [{ id: "street", name: "Gate Street", x: 1, y: 1, w: 18, h: 12, start: true }], doors: [], cover: [{ x: 5, y: 5, w: 2, h: 1, kind: "half", label: "Cart" }],
     elev: [{ x: 14, y: 1, w: 4, h: 3, label: "Wall walk +15 ft" }], hazards: [{ x: 8, y: 8, w: 3, h: 3, name: "Burning oil" }],
     markers: [{ id: "1", x: 9, y: 6, room: "street", title: "Ambush point", read: "Read-aloud text…", notes: ["GM note…"], dcs: [["Perception 14", "Spot the archers"]], creatures: [{ name: "Bandit", ac: 12, hp: 11, mod: 1, count: 3 }] }], creatures: [] };
-  $("p-notes").innerHTML = `<h2>Add a battlemap</h2><p class="note">Paste or edit the JSON below and save. Positions are in 5-ft squares. Cover kinds: half, tq, full. Rooms with "start": true begin revealed.</p>
+  $("p-notes").innerHTML = uploadSection() + `<p class="note">Paste or edit the JSON below and save. Positions are in 5-ft squares. Cover kinds: half, tq, full. Rooms with "start": true begin revealed.</p>
     <textarea id="mapjson" rows="16" spellcheck="false">${esc(JSON.stringify(tpl, null, 1))}</textarea>
     <div class="row"><button class="btn go" type="button" data-savemap="1">Save map</button></div>
-    ${(S.custom || []).length ? `<h3>Your maps</h3><div class="list">${S.custom.map(x => `<button type="button" data-delmap="${esc(x.id)}">Remove: ${esc(x.name)}</button>`).join("")}</div>` : ""}`;
+    ${(S.custom || []).filter(x => x.type !== "image").length ? `<h3>Your maps</h3><div class="list">${S.custom.filter(x => x.type !== "image").map(x => `<button type="button" data-delmap="${esc(x.id)}">Remove: ${esc(x.name)}</button>`).join("")}</div>` : ""}`;
 }
 function saveCustomMap() {
   let m; try { m = JSON.parse($("mapjson").value); } catch (e) { toast("That isn't valid JSON. Check commas and quotes."); return; }
@@ -2056,7 +2070,7 @@ function syncPc(c) { if (c.pid) { const pc = S.party.find(x => x.id === c.pid); 
 function renderTokensTab() {
   const m = curMap(), list = tokensOf(m);
   $("p-tokens").innerHTML = `<h2>Tokens</h2><div class="sub">${esc(m.name)}</div>
-    <p class="note">Drag pogs on the map to move them${m.type === "battle" ? "; they snap to the grid and the log records the distance" : ""}. Hidden pogs never show in player view.</p>
+    <p class="note">Drag pogs on the map to move them${isGridMap(m) ? "; they snap to the grid and the log records the distance" : ""}. Hidden pogs never show in player view.</p>
     <div class="list" style="gap:4px">${list.map(t => `<div class="card" style="grid-template-columns:auto 1fr auto;align-items:center;${S.selTok === t.id ? "border-color:var(--brass)" : ""}">
       <svg width="28" height="28" viewBox="-16 -16 32 32">${pogSvg(t, 14, 0, 0, false).replace('class="tok"', "")}</svg>
       <div><b>${esc(t.name)}</b> <span class="tag${t.side === "foe" ? " dm" : ""}">${t.side === "pc" ? "PC" : t.side === "npc" ? "Ally" : "Foe"}</span>${t.hidden ? ' <span class="tag dm">hidden</span>' : ""}</div>
@@ -2074,7 +2088,7 @@ $("p-tokens").addEventListener("click", e => {
   else if (b.dataset.trm) S.tokens[m.id] = list.filter(x => x.id !== b.dataset.trm);
   else if (b.dataset.treset) { list.forEach(t => { t.x = t.hx; t.y = t.hy; }); toast("Tokens back to their starting spots"); }
   else if (b.dataset.tfoes) S.tokens[m.id] = list.filter(x => x.side !== "foe");
-  else if (b.dataset.tparty) { const c = viewCenter(m); S.party.forEach((p, i) => { if (!list.some(t => t.pid === p.id || t.name === p.name)) { const x = m.type === "battle" ? c.x + i : c.x + i * 34, y = c.y; list.push({ id: uid(), name: p.name, ini: initials(p.name), side: "pc", pid: p.id, x, y, hx: x, hy: y }); } }); }
+  else if (b.dataset.tparty) { const c = viewCenter(m); S.party.forEach((p, i) => { if (!list.some(t => t.pid === p.id || t.name === p.name)) { const x = isGridMap(m) ? c.x + i : c.x + i * 34, y = c.y; list.push({ id: uid(), name: p.name, ini: initials(p.name), side: "pc", pid: p.id, x, y, hx: x, hy: y }); } }); }
   else if (b.dataset.tadd) {
     const name = $("t-name").value.trim(); if (!name) { toast("Name the token first."); return; }
     const c = viewCenter(m), ini = ($("t-ini").value.trim() || initials(name)).toUpperCase().slice(0, 3);
@@ -2084,7 +2098,7 @@ $("p-tokens").addEventListener("click", e => {
 });
 function viewCenter(m) {
   const r = $("vp").getBoundingClientRect(), p = toMap(r.left + r.width / 2, r.top + r.height / 2);
-  return m.type === "battle" ? { x: clamp(Math.floor(p.x / G), 0, m.cols - 1), y: clamp(Math.floor(p.y / G), 0, m.rows - 1) } : { x: Math.round(p.x), y: Math.round(p.y) };
+  return isGridMap(m) ? { x: clamp(Math.floor(p.x / G), 0, m.cols - 1), y: clamp(Math.floor(p.y / G), 0, m.rows - 1) } : { x: Math.round(p.x), y: Math.round(p.y) };
 }
 
 /* ---------- party ---------- */
@@ -2428,8 +2442,8 @@ function updateLiving() {
   const m = curMap();
   renderPlate();
   const wx = $("wx");
-  wx.className = m.type !== "battle" ? "wx-" + S.world.weather + (period() === "night" || period() === "midnight" ? " wx-dark" : "") : "";
-  if (m.type === "district" && $("tintR")) { const p0 = period(), tt = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p0]; $("tintR").setAttribute("fill", tt[0]); $("tintR").setAttribute("opacity", String(tt[1])); }
+  wx.className = (m.type === "town" || m.type === "district" || (m.type === "image" && m.outdoor)) ? "wx-" + S.world.weather + (period() === "night" || period() === "midnight" ? " wx-dark" : "") : "";
+  if ((m.type === "district" || (m.type === "image" && m.outdoor)) && $("tintR")) { const p0 = period(), tt = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p0]; $("tintR").setAttribute("fill", tt[0]); $("tintR").setAttribute("opacity", String(tt[1])); }
   if (m.type !== "town" || !$("ambL")) { renderWorld(); return; }
   const p = period(), w = S.world.weather, dark = ["dusk", "night", "midnight"].includes(p);
   const tint = { dawn: ["#e2a56a", 0.2], morning: ["#fff", 0], afternoon: ["#e9c27e", 0.08], dusk: ["#b9653a", 0.3], night: ["#26304f", 0.5], midnight: ["#141b33", 0.62] }[p];
@@ -2629,7 +2643,8 @@ function renderWorld() {
 
 /* ---------- save / load ---------- */
 async function saveWorld() {
-  const data = JSON.stringify({ format: "pyrohelm-world", version: 2, savedAt: new Date().toISOString(), state: S }, null, 1);
+  const images = await collectImages();
+  const data = JSON.stringify({ format: "pyrohelm-world", version: 3, savedAt: new Date().toISOString(), state: S, images });
   const filename = `pyrohelm-world-day${S.world.day}-${hh(S.world.hour).replace(":", "")}.json`;
   try { const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; if (dl) { await dl.save({ filename, data }); toast("World state saved"); return; } }
   catch (e) { toast("The save was cancelled."); return; }
@@ -2642,6 +2657,7 @@ function loadWorld(file) {
     let o; try { o = JSON.parse(rd.result); } catch (e) { toast("That file isn't valid JSON."); return; }
     if (o && o.format === "pyrohelm-world" && o.state && typeof o.state === "object") {
       Object.assign(S, o.state);
+      if (o.images) { restoreImages(o.images).then(() => { save(); renderAll(); }); }
     } else if (o && typeof o === "object") {
       // a plain campaign state.json: take clocks, time and weather if present
       const cl = o.clocks || o.factionClocks || o.factions;
@@ -2719,6 +2735,185 @@ function districtLive(id) {
     ${here.length ? `<span class="note">Here now: ${here.map(x => esc(x.n.name) + (x.s.asleep ? " (asleep)" : "")).join(", ")}</span>` : ""}</div>`;
 }
 $("clockBtn").addEventListener("click", () => { S.tab = "world"; S.binder = true; save(); syncChrome(); showTab(); renderWorld(); });
+
+/* =====================================================================
+   IMAGE MAPS: any uploaded picture (an AI-generated battle map, a scan,
+   a city map) becomes a playable map with grid, fog, pins and tokens.
+   The picture is scaled so one of its squares = one 40-unit grid cell,
+   so tokens, the ruler and templates work exactly as on drawn maps.
+   Images are kept in this browser (IndexedDB), and go into Save world.
+   ===================================================================== */
+const isGridMap = m => m.type === "battle" || m.type === "image";
+const ftPerSq = m => (m.type === "image" ? +m.feet || 5 : 5);
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open("pyrohelm-maps", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("img", mode), q = fn(t.objectStore("img")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+  return { put: (k, v) => tx("readwrite", s => s.put(v, k)), get: k => tx("readonly", s => s.get(k)), del: k => tx("readwrite", s => s.delete(k)) };
+})();
+const IMG_URL = {}, IMG_MEM = {}, IMG_MISSING = {}, IMG_BUSY = {};
+async function loadImg(id) {
+  if (IMG_BUSY[id]) return; IMG_BUSY[id] = 1;
+  let blob = IMG_MEM[id];
+  try { blob = blob || await IDB.get(id); } catch (e) {}
+  IMG_BUSY[id] = 0;
+  if (blob) { IMG_URL[id] = URL.createObjectURL(blob); delete IMG_MISSING[id]; }
+  else IMG_MISSING[id] = true;
+  if (S.map === id) { draw(); renderNotes(); }
+}
+async function storeImg(id, blob) {
+  IMG_MEM[id] = blob;
+  try { await IDB.put(id, blob); return true; } catch (e) { toast("This browser won't store the image, so it lasts until you close the tab. Save world keeps a copy."); return false; }
+}
+function imgSize(blob) { return new Promise((res, rej) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => res({ w: im.naturalWidth, h: im.naturalHeight, url: u }); im.onerror = () => rej(new Error("not an image")); im.src = u; }); }
+function imgGeom(m) {
+  const cell = Math.max(8, +m.cell || 70), k = G / cell;
+  m.cols = Math.max(1, Math.ceil((m.width - (+m.offX || 0)) / cell)); m.rows = Math.max(1, Math.ceil((m.height - (+m.offY || 0)) / cell));
+  return { k, cols: m.cols, rows: m.rows };
+}
+function fogPath(m) {
+  const f = fogOf(m); let d = "";
+  for (const key in f) if (f[key]) { const [x, y] = key.split(",").map(Number); if (x < m.cols && y < m.rows) d += `M${x * G},${y * G}h${G}v${G}h${-G}z`; }
+  if (!d) return "";
+  return S.pv ? `<path d="${d}" fill="#1d1916" stroke="#1d1916" stroke-width="1.5" filter="url(#shroud)"/>` : `<path d="${d}" fill="#2a221c" opacity=".62" filter="url(#shroud)"/>`;
+}
+function renderImage(m) {
+  const url = IMG_URL[m.id];
+  if (!url) {
+    if (!IMG_MISSING[m.id]) loadImg(m.id);
+    const msg = IMG_MISSING[m.id] ? "This map's image isn't stored in this browser. Replace it from the binder, or load a saved world." : "Loading map image…";
+    return `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="0 0 760 240" width="760" height="240"><rect width="760" height="240" fill="#2a2623" stroke="#3a322d"/><text x="380" y="126" fill="#e6dcc8" text-anchor="middle" font-family="Georgia, serif" font-size="16">${esc(msg)}</text></svg>`;
+  }
+  const { k, cols, rows } = imgGeom(m), W = cols * G, H = rows * G, ox = -(+m.offX || 0) * k, oy = -(+m.offY || 0) * k;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" id="mapsvg" viewBox="-20 -20 ${W + 40} ${H + 40}" width="${W + 40}" height="${H + 40}" font-family="Georgia, 'Times New Roman', serif">${defs("image")}
+    <rect x="-20" y="-20" width="${W + 40}" height="${H + 40}" fill="#141210"/>
+    <clipPath id="imgclip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+    <image href="${url}" x="${f1(ox)}" y="${f1(oy)}" width="${f1(m.width * k)}" height="${f1(m.height * k)}" preserveAspectRatio="none" clip-path="url(#imgclip)"/>`;
+  if (m.grid !== false && S.grid) {
+    let d = "";
+    for (let x = 0; x <= cols; x++) d += `M${x * G},0V${H}`;
+    for (let y = 0; y <= rows; y++) d += `M0,${y * G}H${W}`;
+    s += `<path d="${d}" stroke="${esc(m.gridColor || "#000000")}" stroke-opacity="${+m.gridAlpha || 0.35}" stroke-width="1" fill="none" pointer-events="none"/>`;
+  }
+  s += `<g id="fogL" pointer-events="none">${fogPath(m)}</g>`;
+  s += customPins(m);
+  s += `<rect x="0" y="${H + 4}" width="${G * 4}" height="6" fill="#2b1d12" opacity=".7"/><text x="0" y="${H + 18}" font-size="11" fill="#e6dcc8">${4 * ftPerSq(m)} ft (1 square = ${ftPerSq(m)} ft)</text>`;
+  s += `<rect id="tintR" x="0" y="0" width="${W}" height="${H}" fill="#000" opacity="0" style="mix-blend-mode:multiply" pointer-events="none"/><g id="tokL">${renderTokens(m)}</g><g id="ovL"></g></svg>`;
+  return s;
+}
+function paintFog(m, cx, cy, val) {
+  const f = fogOf(m), r = Math.floor(((+S.brush || 1) - 1) / 2);
+  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+    if (x < 0 || y < 0 || x >= m.cols || y >= m.rows) continue;
+    if (val) f[x + "," + y] = true; else delete f[x + "," + y];
+  }
+  const l = document.getElementById("fogL"); if (l) l.innerHTML = fogPath(m);
+}
+function imageNotes(m) {
+  const missing = IMG_MISSING[m.id];
+  return `<div class="row"><span class="tag brass">Image map</span>${m.outdoor ? '<span class="tag">Outdoor</span>' : ""}</div>
+    <h2>${esc(m.name)}</h2><div class="sub">${m.width} × ${m.height} px · ${m.cols || "?"} × ${m.rows || "?"} squares · 1 square = ${ftPerSq(m)} ft</div>
+    ${missing ? '<p class="note warn">The picture for this map isn\'t in this browser. Replace it below with the same file.</p>' : ""}
+    <h3>Line up the grid</h3>
+    <p class="note">Set the size of one square in the picture's pixels (many AI and VTT maps use 70, 100 or 140). Then nudge the offsets until the lines sit on the painted grid. No grid in the picture? Pick any size that suits your tokens.</p>
+    <div class="grid2">
+      <label class="f">Name<input type="text" id="im-name" value="${esc(m.name)}" maxlength="60"></label>
+      <label class="f">Feet per square<input type="number" id="im-feet" min="1" max="5280" value="${ftPerSq(m)}"></label>
+      <label class="f">Square size (px)<input type="number" id="im-cell" min="8" max="2000" step="1" value="${+m.cell || 70}"></label>
+      <label class="f">Grid colour<select id="im-gcol">${[["#000000", "Black"], ["#ffffff", "White"], ["#b89355", "Brass"]].map(([v, n]) => `<option value="${v}"${(m.gridColor || "#000000") === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="f">Offset X (px)<input type="number" id="im-ox" step="1" value="${+m.offX || 0}"></label>
+      <label class="f">Offset Y (px)<input type="number" id="im-oy" step="1" value="${+m.offY || 0}"></label>
+      <label class="f">Grid strength<input type="range" id="im-ga" min="0" max="1" step="0.05" value="${+m.gridAlpha || 0.35}"></label>
+      <label class="f">Weather and lighting<select id="im-out"><option value="0"${m.outdoor ? "" : " selected"}>Indoors: none</option><option value="1"${m.outdoor ? " selected" : ""}>Outdoors: follow the clock</option></select></label>
+    </div>
+    <div class="row"><label class="row note"><input type="checkbox" id="im-grid"${m.grid !== false ? " checked" : ""}> Show the grid</label></div>
+    <h3>Fog of war</h3>
+    <p class="note">Choose the Fog tool (F), then drag on the map. Starting on a clear square hides; starting on a fogged square reveals. The brush size is next to the tools.</p>
+    <div class="row"><button class="btn" type="button" data-imfog="all">Fog everything</button><button class="btn" type="button" data-imfog="none">Reveal everything</button></div>
+    ${pinList(m)}
+    <h3>Picture</h3>
+    <div class="row"><label class="btn" for="im-replace">Replace image…</label><input type="file" id="im-replace" accept="image/*" hidden><button class="btn red" type="button" data-imdel="1">Delete this map</button></div>
+    ${extraBox()}`;
+}
+function uploadSection() {
+  return `<h2>Add a map</h2>
+    <h3>Upload a map image</h3>
+    <p class="note">Any picture works: an AI-generated battle map, a scanned page, a city map. It gets the grid, fog of war, pins, tokens, the ruler and player view. You'll line up the grid next.</p>
+    <div class="grid2">
+      <label class="f">Name<input type="text" id="up-name" placeholder="Sunken Shrine" maxlength="60"></label>
+      <label class="f">Feet per square<input type="number" id="up-feet" value="5" min="1" max="5280"></label>
+      <label class="f">Square size in the picture (px)<input type="number" id="up-cell" value="70" min="8" max="2000"></label>
+      <label class="f">Setting<select id="up-out"><option value="0">Indoors or dungeon</option><option value="1">Outdoors (weather and lighting)</option></select></label>
+    </div>
+    <div class="row"><label class="btn go" for="up-file">Choose image…</label><input type="file" id="up-file" accept="image/*" hidden><label class="row note"><input type="checkbox" id="up-fog"> Start fully fogged</label></div>
+    <h3>Or paste a drawn battlemap</h3>`;
+}
+async function addImageMap(file) {
+  if (!file || !/^image\//.test(file.type)) { toast("Choose an image file (PNG, JPG or WebP)."); return; }
+  let size; try { size = await imgSize(file); } catch (e) { toast("That file couldn't be opened as an image."); return; }
+  const id = "img-" + uid(), name = ($("up-name").value.trim() || file.name.replace(/\.[^.]+$/, "")).slice(0, 60);
+  const feet = clamp(+$("up-feet").value || 5, 1, 5280), cell = clamp(+$("up-cell").value || 70, 8, 2000);
+  await storeImg(id, file);
+  IMG_URL[id] = size.url;
+  const m = { id, type: "image", name, short: name.length > 18 ? name.slice(0, 17) + "…" : name, sub: `Image map · 1 square = ${feet} ft`, width: size.w, height: size.h, cell, offX: 0, offY: 0, feet, grid: true, gridColor: "#000000", gridAlpha: 0.35, outdoor: $("up-out").value === "1", pcs: [], rooms: [], markers: [], hazards: [], cover: [], doors: [], elev: [], creatures: [] };
+  S.custom = (S.custom || []).concat(m);
+  if ($("up-fog").checked) { imgGeom(m); const f = (S.fog[id] = {}); for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) f[x + "," + y] = true; }
+  save(); renderTabs(); switchMap(id); toast(`Added ${name}. Line up the grid in the binder.`);
+}
+const blobToData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+function dataToBlob(d) { const [h, b64] = d.split(","), mime = (/data:([^;]+)/.exec(h) || [])[1] || "image/png", bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: mime }); }
+async function collectImages() {
+  const out = {};
+  for (const m of S.custom || []) if (m.type === "image") { let b = IMG_MEM[m.id]; try { b = b || await IDB.get(m.id); } catch (e) {} if (b) out[m.id] = await blobToData(b); }
+  return out;
+}
+async function restoreImages(images) {
+  for (const [id, d] of Object.entries(images || {})) { if (typeof d !== "string" || !d.startsWith("data:image/")) continue; const b = dataToBlob(d); await storeImg(id, b); IMG_URL[id] = URL.createObjectURL(b); delete IMG_MISSING[id]; }
+}
+
+/* wiring: binder controls for image maps and the upload form */
+$("p-notes").addEventListener("change", async e => {
+  const m = curMap();
+  if (e.target.id === "up-file") { await addImageMap(e.target.files && e.target.files[0]); e.target.value = ""; return; }
+  if (m.type !== "image") return;
+  if (e.target.id === "im-replace") {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    let size; try { size = await imgSize(f); } catch (err) { toast("That file couldn't be opened as an image."); return; }
+    await storeImg(m.id, f); IMG_URL[m.id] = size.url; delete IMG_MISSING[m.id]; m.width = size.w; m.height = size.h;
+    save(); draw(); renderNotes(); toast("Image replaced"); return;
+  }
+  const v = e.target.value;
+  if (e.target.id === "im-gcol") m.gridColor = v;
+  else if (e.target.id === "im-out") { m.outdoor = v === "1"; updateLiving(); }
+  else if (e.target.id === "im-grid") m.grid = e.target.checked;
+  else return;
+  save(); draw(); renderNotes();
+});
+let _imT = 0;
+$("p-notes").addEventListener("input", e => {
+  const m = curMap(); if (m.type !== "image") return;
+  const id = e.target.id, v = e.target.value;
+  if (id === "im-name") { m.name = v.trim() || "Image map"; m.short = m.name.length > 18 ? m.name.slice(0, 17) + "…" : m.name; renderTabs(); }
+  else if (id === "im-feet") { m.feet = clamp(+v || 5, 1, 5280); m.sub = `Image map · 1 square = ${m.feet} ft`; }
+  else if (id === "im-cell") m.cell = clamp(+v || 70, 8, 2000);
+  else if (id === "im-ox") m.offX = +v || 0;
+  else if (id === "im-oy") m.offY = +v || 0;
+  else if (id === "im-ga") m.gridAlpha = +v;
+  else return;
+  save(); clearTimeout(_imT); _imT = setTimeout(() => { draw(); renderPlate(); }, 120);
+});
+$("p-notes").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const m = curMap(); if (m.type !== "image") return;
+  if (b.dataset.imfog) { imgGeom(m); const f = (S.fog[m.id] = {}); if (b.dataset.imfog === "all") for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) f[x + "," + y] = true; save(); draw(); }
+  else if (b.dataset.imdel) {
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Confirm: delete map and picture"; return; }
+    S.custom = S.custom.filter(x => x.id !== m.id); delete S.fog[m.id]; delete S.tokens[m.id]; delete S.pins[m.id];
+    try { await IDB.del(m.id); } catch (err) {}
+    save(); switchMap("pyrohelm"); toast("Map deleted");
+  }
+});
+$("brush").addEventListener("change", e => { S.brush = +e.target.value; save(); });
 
 /* ---------- boot ---------- */
 if (!maps().some(m => m.id === S.map)) S.map = "pyrohelm";
