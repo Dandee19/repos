@@ -473,6 +473,52 @@ body.editing .card,body.editing .sk,body.editing .panel{outline:1px dashed rgba(
 .fa div{display:flex;gap:6px;flex-wrap:wrap}
 .feat .lv{font-family:var(--mono);font-size:11px;color:var(--gold)}
 .feat.future{opacity:.4}
+/* ===== Black Clover theme ===== */
+:root{--ink:#0c0909;--ink2:#140e0c;--panel:#1a1311;--panel2:#231915;--line:#3b2b22;--line2:#59432f;--paper:#f0e4c8;--paper2:#cfbf9f;--muted:#9c8c73;--crimson:#b3202a;--crimson-t:#e3474e;--crimson-d:#5a0e12;--gold:#d4af37;--ce:#5fd39a;--ce2:#9ae8bf;--display:'Palatino Linotype','Book Antiqua',Palatino,Georgia,'Times New Roman',serif}
+body{background:var(--grain),radial-gradient(1200px 600px at 50% -220px,rgba(179,32,42,.24),transparent 70%),radial-gradient(900px 500px at 100% 110%,rgba(212,175,55,.07),transparent 70%),#0c0909}
+.mark b svg{width:20px;height:20px;vertical-align:-4px;color:var(--ce)}
+.kanji-bg{font-size:0!important;-webkit-text-stroke:0!important;color:rgba(212,175,55,.22);right:0;top:-10px}
+.kanji-bg svg{width:300px;height:auto}
+@media (max-width:1040px){.kanji-bg svg{width:190px}}
+.name{font-family:var(--display);font-weight:700;letter-spacing:.015em;text-shadow:0 3px 0 #000,0 0 40px rgba(212,175,55,.22)}
+.name .nclover svg{width:.4em;height:.4em;color:var(--ce);vertical-align:.06em;margin-left:.14em}
+.eyebrow{color:var(--gold)}
+.subtitle{font-style:italic}
+.panel,.vital,.sk,.rit,.ab{border-color:#4a3626;box-shadow:inset 0 0 0 1px rgba(212,175,55,.09),inset 0 0 0 4px rgba(0,0,0,.25)}
+.vital::before,.vital::after,.panel::before,.panel::after{background:var(--gold);width:7px;height:7px;transform:rotate(45deg)}
+.vital::before,.panel::before{top:-4px;left:-4px}.vital::after,.panel::after{bottom:-4px;right:-4px}
+.ph h3{color:var(--gold);letter-spacing:.02em}
+.tabs{border-bottom:2px solid #6b5230}
+.tab{font-family:var(--display)}
+.tab[aria-selected="true"]{background:linear-gradient(var(--crimson),#8a141c);color:#fff3da;border-color:var(--crimson);box-shadow:inset 0 -3px 0 var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+.tab[aria-selected="true"] small{color:#ffd98a}
+.domain-btn svg,.domain-hud svg,.dom-head svg{color:var(--ce)}
+.domain-btn[aria-pressed="true"] svg{color:#fff}
+.vessel-seal{border:0}.vessel-seal svg{width:30px;height:30px;color:rgba(255,255,255,.4)}
+.d20{color:var(--gold)}
+.xbtn.hot{border-color:var(--gold);color:var(--gold)}
+.gs{border-color:var(--gold);color:var(--gold);width:104px;height:104px}
+.gs svg{width:34px;height:34px;color:var(--ce);display:block;margin:0 auto 2px}
+.gs big{font-size:18px}
+.sk{background-color:#1c1412;border-color:#5a4330}
+.card{--panel:#eee1c3;--panel2:#e3d2ac;--ink2:#f7efdc;--paper:#2b1f15;--paper2:#4d3d2b;--muted:#7d6a52;--line:#cdb78c;--line2:#b39867;--ce:#1f7a4a;--gold:#8a6a12;--crimson-t:#a3141e;background-color:var(--panel);color:var(--paper);box-shadow:0 10px 26px rgba(0,0,0,.5);border-color:#b39867}
+.card .strip{background:linear-gradient(#21171300,#00000000),linear-gradient(#1f1613,#140e0c);color:#f0e4c8;border-bottom:2px solid #d4af37}
+.card .strip h4{color:#f3dfa0}
+.card .strip .cat{color:#d9b85c}
+.card .strip .edb{border-color:#d4af37;color:#d4af37}
+.card .meta span{background:rgba(255,255,255,.35)}
+.card .meta span.d{color:#8a3410;border-color:#c99a6a}
+.card .cast:hover .k,.card .cast:hover .e{color:#fff}
+.card .extras .pierce{border-color:#b39867}
+.card .extras .pierce.on{border-color:#1f7a4a;color:#1f7a4a;background:rgba(31,122,74,.08)}
+.cast-mods .mod{background:#1c1412}
+#tab-vows .two{background:linear-gradient(90deg,#e4d3ad,#f4ead3 46%,#c3aa7a 50%,#f4ead3 54%,#e4d3ad);border:5px solid #1a1311;outline:2px solid #d4af37;outline-offset:3px;padding:22px 20px;gap:34px;box-shadow:0 22px 50px rgba(0,0,0,.65)}
+#tab-vows .panel{--panel:transparent;--panel2:#eadcbc;--ink2:#f9f2e2;--paper:#2b1f15;--paper2:#4d3d2b;--muted:#7d6a52;--line:#cdb78c;--line2:#b39867;--ce:#1f7a4a;--gold:#8a6a12;--crimson-t:#a3141e;background:transparent;border-color:transparent;box-shadow:none;color:var(--paper)}
+#tab-vows .panel::before,#tab-vows .panel::after{display:none}
+#tab-vows .ph{border-bottom:1px solid #b39867}
+#tab-vows .xbtn{background:#f9f2e2;border-color:#b39867;color:#2b1f15}
+#tab-vows .xbtn.hot{border-color:#8a141c;color:#8a141c}
+@media (max-width:760px){#tab-vows .two{background:#f1e6cd;padding:14px 10px}}
 </style>
 
 <div class="vfx-edge" id="edge"></div>
@@ -2216,7 +2262,7 @@ function renderVows(){const k=st.knight,v=st.vow,d=st.domain,KD=st.data.knight;
     </div>
   </div>`).join('')+`<button class="xbtn hot" data-addvow="1" style="align-self:flex-start">+ Add a binding vow</button>`;
   $('#domain-panel').innerHTML=`<div class="panel"><div class="ph"><h3>Domain Expansion</h3><span class="tag">領域展開</span></div><div class="pb">
-    <div class="dom-head">${SEAL_SVG}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not expanded'}</div></div></div>
+    <div class="dom-head">${cloverSVG(5,{devil:true})}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not expanded'}</div></div></div>
     <div class="field"><label for="dm-name">Domain name</label><input id="dm-name" class="inp" data-dm="name" value="${esc(d.name)}" placeholder="Name your domain"></div>
     <div class="field"><label for="dm-eff">Sure-hit effect and rules</label><textarea id="dm-eff" data-dm="effect" placeholder="What the domain does to everyone inside it">${esc(d.effect)}</textarea></div>
     <div class="dm-grid"><label>Duration (rounds)<input type="number" min="1" data-dm="max" value="${d.max}"></label><label>CE cost<input type="number" min="0" step="100" data-dm="cost" value="${d.cost}"></label><label>DC &amp; attack bonus<input type="number" min="0" data-dm="bonus" value="${d.bonus}"></label></div>
@@ -2927,7 +2973,7 @@ function renderVows(){const d=st.domain;
     <div class="act"><div><b>Mana strain</b> <span class="t">${st.strain} · Corruption ${st.corruption}</span></div><span><button class="xbtn" data-mn="strain-">− strain</button><button class="xbtn" data-mn="strain+">+ strain</button></span></div>
   </div></div>`;
   $('#domain-panel').innerHTML=`<div class="panel"><div class="ph"><h3>Fivefold Dominion</h3><span class="tag">your domain</span></div><div class="pb">
-    <div class="dom-head">${SEAL_SVG}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not active'}</div></div></div>
+    <div class="dom-head">${cloverSVG(5,{devil:true})}<div><div class="vt">${esc(d.name||'Unnamed domain')}</div><div class="vd" style="margin:2px 0 0">${d.on?`Active · round ${d.round} of ${d.max}`:'Not active'}</div></div></div>
     <div class="field"><label for="dm-name">Name</label><input id="dm-name" class="inp" data-dm="name" value="${esc(d.name)}"></div>
     <div class="field"><label for="dm-eff">Effect</label><textarea id="dm-eff" data-dm="effect">${esc(d.effect)}</textarea></div>
     <div class="dm-grid"><label>Duration (rounds)<input type="number" min="1" data-dm="max" value="${d.max}"></label><label>Mana cost<input type="number" min="0" step="100" data-dm="cost" value="${d.cost}"></label><label>DC &amp; attack bonus<input type="number" min="0" data-dm="bonus" value="${d.bonus}"></label></div>
@@ -3246,6 +3292,36 @@ function ttSpec(n,o){const c=pp(o)[2];switch(n){
   case'mStrike':return[{k:'dash',who:'ash',to:'tgt',a:.1,b:.35,c:.85,d:1.25},{k:'hit',at:'tgt',a:.4}];
   case'mBlink':return[{k:'dash',who:'ash',to:'tgt',a:.1,b:.35,c:1.2,d:1.4},{k:'hit',at:'tgt',a:.5}];
  }return ttSpecBase(n,o);}
+
+/* ---- Black Clover theme: clover emblems, castle, grimoire styling ---- */
+function cloverSVG(n=5,o={}){
+  const leaf='M0 0 C -9 -6 -13 -18 -6 -23 C -2 -25 0 -21 0 -18 C 0 -21 2 -25 6 -23 C 13 -18 9 -6 0 0 Z';
+  const g=Array.from({length:n},(_,i)=>`<path d="${leaf}" transform="rotate(${i*360/n})"${o.devil&&i===n-1?' fill="#000" stroke="#b3202a" stroke-width="1"':''}/>`).join('');
+  const paint=o.outline?'fill="none" stroke="currentColor" stroke-width="1.1"':'fill="currentColor"';
+  return `<svg viewBox="-30 -30 60 64" aria-hidden="true"><g ${paint}>${g}${o.stem===false?'':'<path d="M0 0 Q 4 16 13 30" fill="none" stroke="currentColor" stroke-width="'+(o.outline?1.1:3)+'" stroke-linecap="round"/>'}</g></svg>`;}
+function renderIdent(){const I=st.data.ident;$('#kanji-bg').innerHTML=cloverSVG(5,{outline:true});const gs=GRADES.includes(st.grade)?GRADES:[st.grade,...GRADES];
+  $('#ident-left').innerHTML=`<div class="eyebrow">${esc(I.eyebrow||'')}</div><h1 class="name">${esc(I.name||'Unnamed')}<span class="nclover">${cloverSVG(5,{stem:false,devil:true})}</span></h1><div class="subtitle">${esc(I.subtitle||'')}</div>
+  <div class="chips">${(I.chips||[]).map(c=>`<span class="chip">${esc(c.l)} <b>${esc(c.v)}</b></span>`).join('')}<span class="chip">Rank <select id="grade" aria-label="Magic Knight rank">${gs.map(g=>`<option${g===st.grade?' selected':''}>${esc(g)}</option>`).join('')}</select></span><button class="ed edb" data-edident="1">Edit identity</button></div>`;}
+function renderGrade(){const g=st.grade||'';const stars=RANKS[g]||(/Senior/.test(g)?'★★':/Intermediate/.test(g)?'★':/Junior/.test(g)?'☆':'');
+  $('#grade-seal').innerHTML=`<div class="gs"><span>${cloverSVG(5,{stem:false,devil:true})}<big>${stars}</big>${esc(g)}</span></div><div><div class="vt">${esc(st.data.ident.name)}</div><div class="vd" style="margin:2px 0 0">${esc(st.data.ident.eyebrow)} · ${esc(g)}</div></div>`;}
+$('.mark b').innerHTML=cloverSVG(3);
+$('.vessel-seal').innerHTML=cloverSVG(5,{stem:false});
+$('#btn-domain svg').outerHTML=cloverSVG(5,{devil:true});
+$('#domain-hud svg').outerHTML=cloverSVG(5,{devil:true});
+function castle(x,sty){
+  const px=sty==='pixel',q=v=>px?Math.round(v/4)*4:v,base=416;
+  const fill={anime:'#08100f',pixel:'#070b0c',manga:'#fcfbf6',ink:'rgba(30,26,24,.78)',sil:'#050203'}[sty],stroke=sty==='manga'?'#111111':null,win={anime:'#ffd98a',pixel:'#ffb45a',manga:'#111111',ink:null,sil:null}[sty];
+  const rect=(a,b,w,h)=>{x.fillStyle=fill;x.fillRect(q(a),q(b),q(w),q(h));if(stroke){x.strokeStyle=stroke;x.lineWidth=2.5;x.strokeRect(q(a),q(b),q(w),q(h));}};
+  const roof=(a,top,w)=>{const h=w*1.4;if(px){for(let k=0;k<h;k+=4){const ww=w+8-(w+8)*k/h;x.fillStyle=fill;x.fillRect(q(a+w/2-ww/2),q(top-k-4),Math.max(4,q(ww)),4);}}else{x.beginPath();x.moveTo(a-5,top);x.lineTo(a+w/2,top-h);x.lineTo(a+w+5,top);x.closePath();x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2.5;x.stroke();}}
+    x.fillStyle='#b3202a';x.fillRect(q(a+w/2),q(top-h-22),px?4:2,px?24:22);x.fillRect(q(a+w/2+2),q(top-h-22),px?16:16,px?8:9);};
+  rect(560,300,270,116);for(let i=0;i<10;i++)rect(560+i*27,290,14,12);
+  const T=[[575,215,40],[632,170,46],[692,120,60],[770,190,40],[742,240,28]];
+  for(const[a,top,w]of T){rect(a,top,w,base-top);roof(a,top,w);}
+  if(win){x.fillStyle=win;if(sty==='anime'){x.shadowColor='#ffb45a';x.shadowBlur=10;}for(const[a,top,w]of T)for(let yy=top+16;yy<base-30;yy+=30)x.fillRect(q(a+w/2-3),q(yy),px?4:6,px?8:10);x.shadowBlur=0;
+    x.beginPath();x.arc(722,330,14,Math.PI,0);x.lineTo(736,416);x.lineTo(708,416);x.closePath();x.fill();}
+}
+for(const sty of['anime','pixel','manga','ink','sil']){const f=BGB[sty];BGB[sty]=function(){const c=f(),x=c.getContext('2d');castle(x,sty);return c;};}
+for(const k of Object.keys(BGS))delete BGS[k];
 
 function boot(){
   bindData();
