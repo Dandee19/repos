@@ -1,0 +1,686 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ranger Field Sheet</title>
+<meta name="claude:search" content="An interactive D&amp;D 5e character sheet for a ranger, set up with an example Hunter wood elf. Tap numbers to roll dice, track HP, spell slots, features and gear, and edit or add anything: stats, proficiencies, bonuses, formulas, house rules and slot tables. Styled like a field journal with a pine treeline banner.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday: a ranger's field journal you play from
+   IDEA a waxed-canvas field book: parchment pages, forest-green ink, brass tabs
+   PICTURE a layered treeline at dusk behind the character's name
+   COLOUR parchment ground, dark ink, forest green, moss, rust for harm, brass
+   TYPE book serif display (system) + system sans text, tabular numbers
+   LAYOUT laptop: abilities/skills column | tabbed play area | roll log; phone: stacked */
+:root{
+  --bg:#ece3cc;--card:#f8f2e2;--card2:#f1e8d2;--ink:#1d241f;--muted:#5b6459;--line:#d4c7a6;
+  --forest:#2f5d46;--forest2:#1f3d2f;--moss:#6f8f45;--rust:#a24d27;--brass:#a77d27;--sky1:#c9d6c3;--sky2:#e9dcc0;
+  --display:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111813;--card:#18221c;--card2:#1e2a23;--ink:#e8e3d3;--muted:#a2ab9d;--line:#2d3b32;--forest:#78b591;--forest2:#2b4a39;--moss:#9cc270;--rust:#e38a5c;--brass:#d6ab52;--sky1:#1a2a22;--sky2:#24342b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111813;--card:#18221c;--card2:#1e2a23;--ink:#e8e3d3;--muted:#a2ab9d;--line:#2d3b32;--forest:#78b591;--forest2:#2b4a39;--moss:#9cc270;--rust:#e38a5c;--brass:#d6ab52;--sky1:#1a2a22;--sky2:#24342b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 var(--sans);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:3px solid var(--forest2)}
+.hero svg.banner{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:22px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.who h1{margin:0;font-family:var(--display);font-size:clamp(34px,5vw,54px);line-height:1.02;letter-spacing:-.01em;color:#f6efdc;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.who h1 button{all:unset;cursor:pointer}
+.who .line{color:#e8dfc6;font-size:15px;margin-top:4px;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.who .line b{color:#fff6df}
+.hero-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hbtn{background:rgba(15,25,20,.55);border:1px solid rgba(255,255,255,.25);color:#f3ecd9;padding:6px 11px;border-radius:6px;font-size:13px;backdrop-filter:blur(2px)}
+.hbtn:hover{background:rgba(15,25,20,.8);border-color:#e7c873}
+.hbtn.lv{font-weight:700}
+@media (max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero-tools{justify-content:flex-start}}
+
+/* vitals */
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;padding-block:12px}
+.vt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;position:relative}
+.vt .l{font-size:11px;color:var(--muted);font-weight:600}
+.vt .v{font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:700}
+.vt .s{font-size:12px;color:var(--muted)}
+.vt.hp{grid-column:span 2}
+.vt.hp .v{color:var(--rust)}
+.vt button.v{all:unset;cursor:pointer;font-family:var(--display);font-size:28px;font-weight:700;line-height:1.1}
+.vt button.v:hover{color:var(--forest)}
+.hpbar{height:8px;border-radius:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden;position:relative;margin-top:4px}
+.hpbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--rust),#c97a4a)}
+.hpbar i.t{background:repeating-linear-gradient(135deg,var(--forest) 0 3px,transparent 3px 6px);height:50%}
+.hprow{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.hprow input{width:64px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card2)}
+.sb{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px}
+.sb:hover{border-color:var(--forest);color:var(--forest)}
+.sb.go{background:var(--forest);border-color:var(--forest);color:#f6efdc}
+.sb.go:hover{color:#fff;filter:brightness(1.08)}
+.sb.warn{color:var(--rust);border-color:color-mix(in srgb,var(--rust) 45%,var(--line))}
+.sb[disabled]{opacity:.4;cursor:not-allowed}
+.pips{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+.pips button{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--forest);background:transparent;padding:0}
+.pips button.on{background:var(--forest)}
+.pips.bad button{border-color:var(--rust)}.pips.bad button.on{background:var(--rust)}
+.conds{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.chip.on{background:var(--rust);border-color:var(--rust);color:#fff}
+.chip.f.on{background:var(--forest);border-color:var(--forest)}
+.conc{display:inline-flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--forest) 15%,var(--card));border:1px solid var(--forest);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
+
+/* layout */
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:16px;align-items:start;padding-bottom:80px}
+.right{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:1180px){.layout{grid-template-columns:290px minmax(0,1fr)}.right{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ch h2,.ch h3{margin:0;font-family:var(--display);font-size:18px;color:var(--forest)}
+.cb{padding:10px 12px}
+.edit{background:none;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:12px;padding:2px 8px}
+.edit:hover{border-color:var(--brass);color:var(--brass)}
+.add{border:1px dashed var(--forest);color:var(--forest);background:none;border-radius:8px;padding:6px 10px;font-size:13px;width:100%;margin-top:8px}
+.add:hover{background:color-mix(in srgb,var(--forest) 8%,transparent)}
+.hint{font-size:12px;color:var(--muted)}
+
+/* abilities */
+.abil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ab{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 4px 8px;text-align:center}
+.ab .n{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.ab .m{all:unset;cursor:pointer;display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1.05}
+.ab .m:hover{color:var(--forest)}
+.ab .sc{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:2px}
+.ab .sc button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--card);line-height:1;padding:0}
+.ab .sc span{min-width:26px;font-family:var(--mono);font-size:13px;font-weight:700}
+.ab .bo{font-size:11px;color:var(--moss);height:14px}
+.list .row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.list .row:first-child{border-top:0}
+.pf{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--forest);background:transparent;padding:0;position:relative}
+.pf.p1{background:var(--forest)}
+.pf.p05{background:linear-gradient(90deg,var(--forest) 50%,transparent 50%)}
+.pf.p2{background:var(--forest);box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--brass)}
+.rn{font-size:14px}.rn small{color:var(--muted);font-size:11px;margin-left:4px;text-transform:uppercase}
+.rv{all:unset;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:14px;padding:1px 6px;border-radius:5px;background:var(--card2);border:1px solid var(--line);min-width:38px;text-align:center}
+.rv:hover{border-color:var(--forest);color:var(--forest)}
+.passive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.passive div{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:4px 6px;text-align:center;font-size:11px;color:var(--muted)}
+.passive b{display:block;font-size:20px;color:var(--ink);font-family:var(--display)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:12px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font-family:var(--display);font-size:16px;color:var(--muted);margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--forest);border-bottom-color:var(--brass);font-weight:700}
+.panel[hidden]{display:none}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* items */
+.it{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.it:first-child{border-top:0}
+.it .t{font-weight:700;font-size:15px}
+.it .t button{all:unset;cursor:pointer}
+.it .t button:hover{color:var(--forest);text-decoration:underline}
+.it .d{font-size:13px;color:var(--muted);white-space:pre-line}
+.it .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted);background:var(--card2)}
+.tag.g{color:var(--forest);border-color:color-mix(in srgb,var(--forest) 40%,var(--line))}
+.tag.r{color:var(--rust);border-color:color-mix(in srgb,var(--rust) 40%,var(--line))}
+.tag.b{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 40%,var(--line))}
+.it .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.it.off{opacity:.5}
+.atk{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.atk:first-of-type{border-top:0}
+.big{all:unset;cursor:pointer;font-family:var(--mono);font-weight:700;font-size:15px;padding:4px 10px;border-radius:7px;background:var(--forest);color:#f6efdc;text-align:center;white-space:nowrap}
+.big.dm{background:var(--rust)}
+.big:hover{filter:brightness(1.1)}
+@media (max-width:560px){.atk{grid-template-columns:minmax(0,1fr) auto auto}.atk .x{grid-column:1/-1}}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.slot{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.slot b{font-family:var(--display);color:var(--forest)}
+.slvl{font-family:var(--display);font-size:15px;color:var(--forest);margin:12px 0 2px;border-bottom:1px solid var(--line)}
+.money{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.money label{font-size:11px;color:var(--muted);text-align:center}
+.money input{width:100%;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card2);text-align:center;font-family:var(--mono)}
+.wbar{height:8px;border-radius:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.wbar i{display:block;height:100%;background:var(--moss)}
+.wbar i.over{background:var(--rust)}
+textarea.note{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:8px 10px;resize:vertical}
+.fld label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.rules .rrow{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.rules input,.rules select{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card2)}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.tbl td,.tbl th{border:1px solid var(--line);padding:2px}
+.tbl input{width:38px;border:0;background:transparent;text-align:center;padding:2px}
+.tbl th{background:var(--card2);font-weight:600;padding:2px 6px}
+
+/* right */
+.roller .dice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.roller .dice button{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 0;font-family:var(--mono);font-weight:700}
+.roller .dice button:hover{border-color:var(--forest);color:var(--forest)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card2);border:0;padding:4px 10px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--forest);color:#f6efdc}
+.exprrow{display:flex;gap:6px;margin-top:8px}
+.exprrow input{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);font-family:var(--mono)}
+.result .tt{font-family:var(--display);font-size:18px;font-weight:700}
+.result .tot{font-family:var(--display);font-size:46px;line-height:1;font-weight:700;color:var(--forest)}
+.result .tot.crit{color:var(--brass)}.result .tot.fum{color:var(--rust)}
+.result .parts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.result .dd{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.result .sub{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding-top:6px;margin-top:6px;font-size:14px}
+.result .sub b{font-family:var(--mono)}
+.log{max-height:300px;overflow:auto;font-size:12px}
+.log div{padding:4px 0;border-top:1px dashed var(--line);display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px}
+.log time{color:var(--muted);font-family:var(--mono)}
+.result.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96);opacity:.5}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.result.pop{animation:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,15,12,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:88vh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.box h3{margin:0;font-family:var(--display);font-size:21px;color:var(--forest)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.ef{display:flex;flex-direction:column;gap:3px}
+.ef.w{grid-column:1/-1}
+.ef>label{font-size:12px;font-weight:600;color:var(--muted)}
+.ef input,.ef select,.ef textarea{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card2)}
+.ef input[type=checkbox]{width:18px;height:18px;accent-color:var(--forest)}
+.ef .hint{font-size:11px}
+.erow{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;align-items:end;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card2)}
+.erow .ef>label{font-size:11px}
+.elist{display:flex;flex-direction:column;gap:6px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.foot .sp{flex:1}
+@media (max-width:560px){.form{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);background:var(--forest2);color:#f6efdc;padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+[hidden]{display:none!important}
+</style>
+
+<header class="hero">
+  <svg class="banner" id="banner" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="who"><h1><button data-ed="identity" id="h-name" title="Edit identity">Ranger</button></h1><div class="line" id="h-line"></div></div>
+    <div class="hero-tools">
+      <button class="hbtn lv" data-act="lvdown" aria-label="Level down">− Level</button>
+      <button class="hbtn lv" data-act="lvup" aria-label="Level up">+ Level</button>
+      <button class="hbtn" data-act="short">Short rest</button>
+      <button class="hbtn" data-act="long">Long rest</button>
+      <button class="hbtn" data-act="export">Export</button>
+      <button class="hbtn" data-act="import">Import</button>
+      <button class="hbtn" data-act="reset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="vitals" id="vitals"></section>
+  <div class="conds" id="conds"></div>
+  <div class="layout">
+    <aside class="stack" id="left">
+      <div class="card"><div class="ch"><h2>Abilities</h2><button class="edit" data-ed="abilities">Edit</button></div><div class="cb"><div class="abil" id="abil"></div></div></div>
+      <div class="card"><div class="ch"><h3>Saving Throws</h3><button class="edit" data-ed="saves">Edit</button></div><div class="cb list" id="saves"></div></div>
+      <div class="card"><div class="ch"><h3>Skills</h3><button class="edit" data-ed="skills">Edit</button></div><div class="cb"><div class="list" id="skills"></div><div class="hint" style="margin-top:6px">Tap a circle to cycle none → half → proficient → expertise. Tap a number to roll.</div><div class="passive" id="passive"></div></div></div>
+      <div class="card"><div class="ch"><h3>Proficiencies &amp; Languages</h3><button class="edit" data-ed="profs">Edit</button></div><div class="cb" id="profs"></div></div>
+    </aside>
+    <main>
+      <nav class="tabs" role="tablist" id="tabs">
+        <button class="tab" data-tab="combat" aria-selected="true">Combat</button>
+        <button class="tab" data-tab="spells" aria-selected="false">Spells</button>
+        <button class="tab" data-tab="features" aria-selected="false">Features</button>
+        <button class="tab" data-tab="inventory" aria-selected="false">Inventory</button>
+        <button class="tab" data-tab="companion" aria-selected="false">Companion</button>
+        <button class="tab" data-tab="bonuses" aria-selected="false">Bonuses</button>
+        <button class="tab" data-tab="notes" aria-selected="false">Notes</button>
+        <button class="tab" data-tab="rules" aria-selected="false">Rules</button>
+      </nav>
+      <section class="panel stack" id="p-combat"></section>
+      <section class="panel stack" id="p-spells" hidden></section>
+      <section class="panel stack" id="p-features" hidden></section>
+      <section class="panel stack" id="p-inventory" hidden></section>
+      <section class="panel stack" id="p-companion" hidden></section>
+      <section class="panel stack" id="p-bonuses" hidden></section>
+      <section class="panel stack" id="p-notes" hidden></section>
+      <section class="panel stack" id="p-rules" hidden></section>
+    </main>
+    <aside class="right">
+      <div class="card result" id="result"><div class="cb"><div class="tt">Ready</div><div class="hint">Tap any number with a border to roll it. Every roll shows exactly where its bonus comes from.</div></div></div>
+      <div class="card roller"><div class="ch"><h3>Dice</h3><div class="seg" id="adv"><button data-adv="dis" aria-pressed="false">Dis</button><button data-adv="norm" aria-pressed="true">Normal</button><button data-adv="adv" aria-pressed="false">Adv</button></div></div>
+        <div class="cb"><div class="dice">${'d4,d6,d8,d10,d12,d20,d100,2d6'}</div>
+        <form class="exprrow" id="exprform"><input id="expr" placeholder="e.g. 2d6+dex" aria-label="Dice expression"><button class="sb go" type="submit">Roll</button></form></div></div>
+      <div class="card"><div class="ch"><h3>Log</h3><button class="edit" data-act="clearlog">Clear</button></div><div class="cb log" id="log"></div></div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="m-title"><h3 id="m-title">Edit</h3><div class="form" id="m-form"></div>
+  <div class="foot"><button class="sb warn" id="m-del" hidden>Delete</button><button class="sb" id="m-dup" hidden>Duplicate</button><span class="sp"></span><button class="sb" id="m-cancel">Cancel</button><button class="sb go" id="m-save">Save</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sgn=n=>(n>=0?'+':'')+n;
+const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ABS=['str','dex','con','int','wis','cha'];
+const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);};
+
+/* ================= default character (example) ================= */
+const B=(label,target,value,active=true)=>({label,target,value,active});
+function example(){return{
+  v:1,name:'Ashwyn Thorne',player:'',species:'Wood Elf',background:'Guide',alignment:'Neutral Good',xp:6500,size:'Medium',age:'',height:'',weight:'',eyes:'',hair:'',skin:'',
+  classes:[{name:'Ranger',sub:'Hunter',level:5,hitDie:10,casting:'half'}],
+  abilities:{str:12,dex:16,con:14,int:10,wis:14,cha:8},
+  saves:{str:{prof:1,misc:0},dex:{prof:1,misc:0},con:{prof:0,misc:0},int:{prof:0,misc:0},wis:{prof:0,misc:0},cha:{prof:0,misc:0}},
+  skills:[['Acrobatics','dex',0],['Animal Handling','wis',1],['Arcana','int',0],['Athletics','str',0],['Deception','cha',0],['History','int',0],['Insight','wis',1],['Intimidation','cha',0],['Investigation','int',0],['Medicine','wis',0],['Nature','int',0],['Perception','wis',1],['Performance','cha',0],['Persuasion','cha',0],['Religion','int',0],['Sleight of Hand','dex',0],['Stealth','dex',2],['Survival','wis',1]].map(([name,abil,prof])=>({name,abil,prof,misc:0})),
+  profs:{armor:'Light, medium, shields',weapons:'Simple, martial',tools:'Cartographer\'s tools',languages:'Common, Elvish, Sylvan, Goblin'},
+  ac:{mode:'armor',unarmoredAbil:'',custom:10},
+  speed:{walk:30,climb:0,swim:0,fly:0},
+  hp:{cur:44,temp:0,method:'average',manual:44},hitDiceUsed:0,death:{s:0,f:0},exhaustion:0,inspiration:false,conditions:[],conc:'',
+  attacks:[
+    {id:'a1',name:'Longbow',abil:'dex',prof:true,kind:'ranged',hit:'',dice:'1d8',addMod:true,dmgBonus:'',dtype:'piercing',range:'150/600 ft',props:'Ammunition, heavy, two-handed · mastery: Slow'},
+    {id:'a2',name:'Shortsword',abil:'finesse',prof:true,kind:'melee',hit:'',dice:'1d6',addMod:true,dmgBonus:'',dtype:'piercing',range:'5 ft',props:'Finesse, light · mastery: Vex'},
+    {id:'a3',name:'Shortsword (off-hand)',abil:'finesse',prof:true,kind:'melee',hit:'',dice:'1d6',addMod:false,dmgBonus:'',dtype:'piercing',range:'5 ft',props:'Bonus action; no ability modifier to damage'},
+  ],
+  riders:[{id:'r1',name:'Hunter\'s Mark',dice:'1d6',dtype:'force',applies:'weapon',active:false},{id:'r2',name:'Colossus Slayer',dice:'1d8',dtype:'',applies:'weapon',active:false,note:'Once per turn, target below its HP maximum'}],
+  spells:{abil:'wis',slotsUsed:{},slotOverride:{},list:[
+    {id:'s1',name:'Hunter\'s Mark',lvl:1,school:'Divination',time:'Bonus action',range:'90 ft',dur:'Up to 1 hour',conc:true,ritual:false,prepared:true,always:true,kind:'none',dice:'',upcast:'',save:'',rider:'Hunter\'s Mark',freeFrom:'Favored Enemy',desc:'Mark a creature you can see. Your weapon hits deal an extra 1d6 force damage to it, and you have advantage on Perception and Survival checks to find it.'},
+    {id:'s2',name:'Goodberry',lvl:1,school:'Conjuration',time:'Action',range:'Self',dur:'24 hours',conc:false,ritual:false,prepared:true,kind:'none',dice:'',desc:'Ten berries appear. Eating one restores 1 HP and provides a day of nourishment.'},
+    {id:'s3',name:'Cure Wounds',lvl:1,school:'Abjuration',time:'Action',range:'Touch',dur:'Instant',conc:false,ritual:false,prepared:true,kind:'heal',dice:'2d8+wis',upcast:'2d8',desc:'A creature you touch regains hit points.'},
+    {id:'s4',name:'Ensnaring Strike',lvl:1,school:'Conjuration',time:'Bonus action',range:'Self',dur:'Up to 1 minute',conc:true,ritual:false,prepared:true,kind:'save',save:'str',dice:'1d6',upcast:'1d6',desc:'Your next weapon hit wraps the target in thorny vines. On a failed Strength save it is restrained and takes piercing damage at the start of each of its turns.'},
+    {id:'s5',name:'Speak with Animals',lvl:1,school:'Divination',time:'Action',range:'Self',dur:'10 minutes',conc:false,ritual:true,prepared:false,kind:'none',dice:'',desc:'You can understand and verbally communicate with beasts.'},
+    {id:'s6',name:'Pass without Trace',lvl:2,school:'Abjuration',time:'Action',range:'Self (30 ft)',dur:'Up to 1 hour',conc:true,ritual:false,prepared:true,kind:'none',dice:'',desc:'You and allies within 30 ft gain +10 to Stealth checks and leave no tracks.'},
+    {id:'s7',name:'Spike Growth',lvl:2,school:'Transmutation',time:'Action',range:'150 ft',dur:'Up to 10 minutes',conc:true,ritual:false,prepared:true,kind:'roll',dice:'2d4',desc:'The ground in a 20 ft radius sprouts hidden spikes. Difficult terrain; 2d4 piercing for every 5 ft moved through it.'},
+  ]},
+  features:[
+    {id:'f1',name:'Spellcasting',src:'Ranger',lvl:1,desc:'You prepare and cast ranger spells using Wisdom.'},
+    {id:'f2',name:'Favored Enemy',src:'Ranger',lvl:1,uses:{max:'2+floor((level-1)/4)',per:'long',used:0},desc:'Hunter\'s Mark is always prepared, and you can cast it without a spell slot this many times per long rest.'},
+    {id:'f3',name:'Weapon Mastery',src:'Ranger',lvl:1,desc:'You can use the mastery properties of two kinds of weapons (Longbow: Slow, Shortsword: Vex). Change them after a long rest.'},
+    {id:'f4',name:'Deft Explorer',src:'Ranger',lvl:2,desc:'Expertise in one skill you are proficient in (Stealth), and two extra languages.'},
+    {id:'f5',name:'Fighting Style: Archery',src:'Ranger',lvl:2,bonuses:[B('Archery','attack:ranged','2')],desc:'+2 to attack rolls with ranged weapons.'},
+    {id:'f6',name:'Hunter\'s Lore',src:'Hunter',lvl:3,desc:'While a creature is marked by your Hunter\'s Mark, you know its immunities, resistances and vulnerabilities.'},
+    {id:'f7',name:'Hunter\'s Prey: Colossus Slayer',src:'Hunter',lvl:3,desc:'Once per turn, deal an extra 1d8 to a creature missing any of its hit points (toggle it under Extra damage).'},
+    {id:'f8',name:'Ability Score Improvement',src:'Ranger',lvl:4,bonuses:[B('ASI','ability:dex','2')],desc:'+2 Dexterity.'},
+    {id:'f9',name:'Extra Attack',src:'Ranger',lvl:5,desc:'Attack twice when you take the Attack action.'},
+    {id:'f10',name:'Roving',src:'Ranger',lvl:6,bonuses:[B('Roving','speed','10')],desc:'+10 ft speed while not wearing heavy armor, and a climb and swim speed equal to your speed.'},
+    {id:'f11',name:'Defensive Tactics',src:'Hunter',lvl:7,desc:'Choose Escape the Horde or Multiattack Defense.'},
+    {id:'f12',name:'Darkvision',src:'Wood Elf',lvl:1,desc:'See in dim light within 60 ft as if it were bright light.'},
+    {id:'f13',name:'Fleet of Foot',src:'Wood Elf',lvl:1,bonuses:[B('Fleet of Foot','speed','5')],desc:'Your walking speed increases by 5 ft.'},
+    {id:'f14',name:'Keen Senses',src:'Wood Elf',lvl:1,desc:'Proficiency in Perception.'},
+    {id:'f15',name:'Fey Ancestry',src:'Wood Elf',lvl:1,desc:'Advantage on saves against being charmed.'},
+  ],
+  items:[
+    {id:'i1',name:'Studded leather armor',qty:1,wt:13,equipped:true,attune:false,attuned:false,armor:'light',armorBase:12,desc:''},
+    {id:'i2',name:'Longbow',qty:1,wt:2,equipped:true,desc:''},
+    {id:'i3',name:'Arrows',qty:20,wt:0.05,equipped:false,desc:''},
+    {id:'i4',name:'Shortsword',qty:2,wt:2,equipped:true,desc:''},
+    {id:'i5',name:'Explorer\'s pack',qty:1,wt:59,equipped:false,desc:'Backpack, bedroll, mess kit, tinderbox, torches, rations, waterskin, rope'},
+    {id:'i6',name:'Bracers of Archery',qty:1,wt:1,equipped:true,attune:true,attuned:true,bonuses:[B('Bracers of Archery','damage:ranged','2')],desc:'+2 damage with ranged weapon attacks while attuned. (Example magic item)'},
+  ],
+  money:{cp:12,sp:40,ep:0,gp:86,pp:0},
+  bonuses:[],
+  companion:{show:false,name:'Wolf',kind:'Medium beast',ac:13,hpMax:11,hpCur:11,speed:'40 ft',abil:{str:12,dex:15,con:12,int:3,wis:12,cha:6},skills:'Perception +3, Stealth +4',traits:'Keen Hearing and Smell. Pack Tactics.',attacks:[{id:'c1',name:'Bite',hit:'4',dice:'2d4+2',dtype:'piercing',note:'Strength save DC 11 or knocked prone'}]},
+  notes:{personality:'',ideals:'',bonds:'',flaws:'',backstory:'',appearance:'',allies:'',notes:''},
+  rules:{prof:[2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6],halfMult:0.5,halfRound:'down',expMult:2,critMode:'double',hdRegain:0.5,carry:15,exh:'2024',initProf:false,
+    casterRound:'up',conditions:'Blinded, Charmed, Deafened, Frightened, Grappled, Incapacitated, Invisible, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious',
+    slots:{
+      full:[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]],
+      half:[[2],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]],
+      third:[[],[],[2],[3],[3],[3],[4,2],[4,2],[4,2],[4,3],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1]]}},
+  log:[],tab:'combat'};}
+let C=example();
+const KEY='ranger-sheet-v1';
+try{const raw=localStorage.getItem(KEY);if(raw)C=Object.assign(example(),JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}};
+
+/* ================= engine: formulas, bonuses, derived numbers ================= */
+const level=()=>Math.max(1,C.classes.reduce((a,c)=>a+(+c.level||0),0));
+let CTX={mod:{str:0,dex:0,con:0,int:0,wis:0,cha:0},prof:2,level:1};
+function evalF(expr,ctx=CTX){
+  if(expr===''||expr==null)return 0;if(typeof expr==='number')return expr;
+  let s=String(expr).toLowerCase().trim();if(/^[-+]?\d+(\.\d+)?$/.test(s))return +s;
+  s=s.replace(/\b(str|dex|con|int|wis|cha)\b/g,m=>'('+ctx.mod[m]+')').replace(/\bprof\b/g,'('+ctx.prof+')').replace(/\blevel\b/g,'('+ctx.level+')');
+  for(const c of C.classes)s=s.split(String(c.name).toLowerCase().replace(/\s+/g,'')+'level').join('('+(+c.level||0)+')');
+  s=s.replace(/\b(floor|ceil|min|max|round|abs)\b/g,'Math.$1');
+  if(/[^0-9+\-*/().,\s]/.test(s.replace(/Math\.(floor|ceil|min|max|round|abs)/g,'')))return NaN;
+  try{const v=Function('"use strict";return ('+s+')')();return Number.isFinite(v)?Math.floor(v):NaN;}catch(e){return NaN;}
+}
+function subTokens(expr){return String(expr||'').replace(/\b(str|dex|con|int|wis|cha)\b/gi,m=>String(CTX.mod[m.toLowerCase()])).replace(/\bprof\b/gi,String(CTX.prof)).replace(/\blevel\b/gi,String(CTX.level)).replace(/\+\s*-/g,'-');}
+function allBonuses(){const out=[];const L=level();
+  for(const b of C.bonuses||[])if(b.active!==false)out.push(Object.assign({from:'Bonus'},b));
+  for(const f of C.features||[])if((+f.lvl||0)<=L&&f.active!==false)for(const b of f.bonuses||[])if(b.active!==false)out.push(Object.assign({from:f.name},b));
+  for(const it of C.items||[])if(it.equipped&&(!it.attune||it.attuned))for(const b of it.bonuses||[])if(b.active!==false)out.push(Object.assign({from:it.name},b));
+  return out;}
+let BON=[];
+function bon(target,ctx=CTX){const parts=[];for(const b of BON)if(String(b.target).trim().toLowerCase()===target.toLowerCase()){const v=evalF(b.value,ctx);if(!isNaN(v)&&v)parts.push([b.label||b.from,v]);}return parts;}
+const sum=parts=>parts.reduce((a,p)=>a+p[1],0);
+const exhPen=()=>C.rules.exh==='2024'?2*(+C.exhaustion||0):0;
+function score(a){return (+C.abilities[a]||0)+sum(bon('ability:'+a,BASECTX()));}
+function BASECTX(){const m={};for(const a of ABS)m[a]=Math.floor(((+C.abilities[a]||10)-10)/2);return {mod:m,prof:C.rules.prof[clamp(level(),1,20)-1]||2,level:level()};}
+function compute(){
+  BON=allBonuses();const L=level();
+  const base=BASECTX();const m={};for(const a of ABS){m[a]=Math.floor((score(a)-10)/2);}
+  const pb=(C.rules.prof[clamp(L,1,20)-1]||2)+sum(bon('prof',{mod:m,prof:0,level:L}));
+  CTX={mod:m,prof:pb,level:L};
+}
+const profPart=lv=>{lv=+lv||0;if(!lv)return 0;const p=CTX.prof;if(lv>=2)return Math.floor(p*(+C.rules.expMult||2));if(lv<1){const v=p*(+C.rules.halfMult||.5);return C.rules.halfRound==='up'?Math.ceil(v):Math.floor(v);}return p;};
+const PFN={0:'',0.5:'Half proficiency',1:'Proficiency',2:'Expertise'};
+function skillParts(sk){const parts=[[ABN[sk.abil]||sk.abil,CTX.mod[sk.abil]||0]];const p=profPart(sk.prof);if(p)parts.push([PFN[sk.prof]||'Proficiency',p]);if(+sk.misc)parts.push(['Misc',+sk.misc]);
+  parts.push(...bon('check:all'),...bon('check:'+sk.abil),...bon('skill:all'),...bon('skill:'+sk.name));if(exhPen())parts.push(['Exhaustion',-exhPen()]);return parts;}
+function saveParts(a){const s=C.saves[a]||{};const parts=[[ABN[a],CTX.mod[a]]];if(+s.prof)parts.push(['Proficiency',CTX.prof]);if(+s.misc)parts.push(['Misc',+s.misc]);parts.push(...bon('save:all'),...bon('save:'+a));if(exhPen())parts.push(['Exhaustion',-exhPen()]);return parts;}
+function initParts(){const p=[['Dexterity',CTX.mod.dex]];if(C.rules.initProf)p.push(['Proficiency',CTX.prof]);p.push(...bon('init'));if(exhPen())p.push(['Exhaustion',-exhPen()]);return p;}
+function acParts(){const p=[];const arm=(C.items||[]).find(i=>i.equipped&&i.armor&&i.armor!=='shield');const sh=(C.items||[]).filter(i=>i.equipped&&i.armor==='shield');
+  if(C.ac.mode==='custom')p.push(['Custom base',+C.ac.custom||0]);
+  else if(C.ac.mode==='armor'&&arm){p.push([arm.name,+arm.armorBase||10]);const cap=arm.armor==='heavy'?0:arm.armor==='medium'?(arm.dexCap!=null&&arm.dexCap!==''?+arm.dexCap:2):99;const d=Math.min(CTX.mod.dex,cap);if(d)p.push(['Dexterity',d]);}
+  else{p.push(['Unarmored',10],['Dexterity',CTX.mod.dex]);if(C.ac.unarmoredAbil)p.push([ABN[C.ac.unarmoredAbil],CTX.mod[C.ac.unarmoredAbil]]);}
+  for(const s of sh)p.push([s.name,+s.armorBase||2]);p.push(...bon('ac'));return p;}
+function speedParts(){const p=[['Base',+C.speed.walk||0],...bon('speed')];if(C.rules.exh==='2024'&&C.exhaustion)p.push(['Exhaustion',-5*C.exhaustion]);return p;}
+function hpMax(){if(C.hp.method==='manual')return (+C.hp.manual||1)+sum(bon('hp'));let t=0,first=true;
+  for(const c of C.classes){const hd=+c.hitDie||8;for(let i=0;i<(+c.level||0);i++){t+=(first?hd:Math.floor(hd/2)+1)+CTX.mod.con;first=false;}}
+  return Math.max(1,t+sum(bon('hp'))+sum(bon('hpperlevel'))*level());}
+const spellAbil=()=>C.spells.abil||'wis';
+function dcParts(){return [['Base',8],['Proficiency',CTX.prof],[ABN[spellAbil()],CTX.mod[spellAbil()]],...bon('spelldc')];}
+function spellAtkParts(){const p=[['Proficiency',CTX.prof],[ABN[spellAbil()],CTX.mod[spellAbil()]],...bon('spellattack')];if(exhPen())p.push(['Exhaustion',-exhPen()]);return p;}
+function atkAbil(a){if(a.abil==='finesse')return CTX.mod.str>=CTX.mod.dex?'str':'dex';if(a.abil==='spell')return spellAbil();return a.abil;}
+function atkParts(a){const ab=atkAbil(a);const p=[];if(ab&&ab!=='none')p.push([ABN[ab],CTX.mod[ab]]);if(a.prof)p.push(['Proficiency',CTX.prof]);const h=evalF(a.hit);if(h)p.push(['Weapon bonus',h]);
+  p.push(...bon('attack:all'),...bon('attack:'+(a.kind||'melee')));if(a.abil==='spell')p.push(...bon('spellattack'));if(exhPen())p.push(['Exhaustion',-exhPen()]);return p;}
+function dmgParts(a){const ab=atkAbil(a);const p=[];if(a.addMod&&ab&&ab!=='none')p.push([ABN[ab],CTX.mod[ab]]);const d=evalF(a.dmgBonus);if(d)p.push(['Bonus',d]);p.push(...bon('damage:all'),...bon('damage:'+(a.kind||'melee')));return p;}
+function ridersFor(a){return (C.riders||[]).filter(r=>r.active&&(r.applies==='all'||r.applies===a.kind||(r.applies==='weapon'&&a.abil!=='spell')||(r.applies==='spell'&&a.abil==='spell')));}
+function slotMax(lvl){const o=C.spells.slotOverride||{};if(o[lvl]!==''&&o[lvl]!=null)return +o[lvl]||0;
+  const casters=C.classes.filter(c=>c.casting&&c.casting!=='none');if(!casters.length)return 0;
+  let row;if(casters.length===1){const c=casters[0];const t=C.rules.slots[c.casting]||C.rules.slots.full;row=t[clamp(+c.level||1,1,20)-1]||[];}
+  else{let cl=0;for(const c of casters){const l=+c.level||0;cl+=c.casting==='full'?l:c.casting==='half'?(C.rules.casterRound==='up'?Math.ceil(l/2):Math.floor(l/2)):Math.floor(l/3);}row=C.rules.slots.full[clamp(cl,1,20)-1]||[];}
+  return +row[lvl-1]||0;}
+function usesMax(f){if(!f.uses)return 0;const v=evalF(f.uses.max);return isNaN(v)?0:Math.max(0,v);}
+
+/* ================= dice ================= */
+let ADV='norm';
+const rnd=n=>1+Math.floor(Math.random()*n);
+function roll(expr,{crit=false,max=false}={}){
+  const s=subTokens(expr).replace(/\s/g,'');if(!s)return {total:0,text:''};const terms=s.match(/[+-]?[^+-]+/g)||[];let total=0;const txt=[];
+  for(const t of terms){const sg=t[0]==='-'?-1:1,b=t.replace(/^[+-]/,''),m=b.match(/^(\d*)d(\d+)$/i);
+    if(m){let n=+(m[1]||1);const d=+m[2];if(crit&&C.rules.critMode==='double')n*=2;const r=[];for(let i=0;i<n;i++)r.push(max?d:rnd(d));let sub=r.reduce((x,y)=>x+y,0);if(crit&&C.rules.critMode==='max'){sub+=n*d;r.push('+'+n*d+' max');}total+=sg*sub;txt.push(`${sg<0?'−':txt.length?'+':''}${n}d${d}[${r.join(',')}]`);}
+    else if(!isNaN(+b)){total+=sg*+b;txt.push((sg<0?'−':'+')+b);}}
+  return {total,text:txt.join(' ')};}
+function d20(mode=ADV){const a=rnd(20),b=rnd(20);const r=mode==='adv'?Math.max(a,b):mode==='dis'?Math.min(a,b):a;return {r,txt:mode==='norm'?`d20[${a}]`:`d20[${a}, ${b}] ${mode==='adv'?'advantage':'disadvantage'}`};}
+const critOn=()=>20-sum(bon('critrange'));
+function show(title,total,{parts=[],dice='',subs=[],crit=false,fum=false}={}){
+  const r=$('#result');r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop');
+  r.innerHTML=`<div class="cb"><div class="tt">${esc(title)}</div><div class="tot ${crit?'crit':fum?'fum':''}">${esc(total)}</div>${crit?'<div class="tag b">Critical</div>':fum?'<div class="tag r">Natural 1</div>':''}<div class="parts">${parts.filter(p=>p[1]).map(p=>`<span class="tag">${esc(p[0])} ${sgn(p[1])}</span>`).join('')}</div>${dice?`<div class="dd">${esc(dice)}</div>`:''}${subs.map(s=>`<div class="sub"><span>${esc(s[0])}</span><b>${esc(s[1])}</b></div>${s[2]?`<div class="dd">${esc(s[2])}</div>`:''}`).join('')}</div>`;
+  log(`${title}: ${total}${subs.length?' · '+subs.map(s=>s[0]+' '+s[1]).join(' · '):''}`);}
+function check(title,parts){const d=d20();const tot=d.r+sum(parts);show(title,tot,{parts,dice:d.txt,crit:d.r>=20,fum:d.r===1});}
+function log(t){const d=new Date();C.log.unshift({t:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),x:t});C.log=C.log.slice(0,100);renderLog();save();}
+
+/* ================= rendering ================= */
+const tip=parts=>esc(parts.filter(p=>p[1]).map(p=>`${p[0]} ${sgn(p[1])}`).join(' · ')||'0');
+function renderBanner(){const svg=$('#banner');let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23463a"/><stop offset=".6" stop-color="#4f7656"/><stop offset="1" stop-color="#b9894a"/></linearGradient></defs><rect width="1200" height="240" fill="url(#sky)"/><circle cx="960" cy="78" r="34" fill="#f2d99a" opacity=".9"/>`;
+  h+=`<path d="M0 170 L120 110 L210 150 L330 80 L450 140 L560 95 L700 150 L820 90 L940 140 L1060 100 L1200 150 L1200 240 L0 240Z" fill="#35574a" opacity=".75"/>`;
+  const layer=(y,col,hmin,hmax,gap)=>{let x=-20;let p='';while(x<1220){const th=hmin+R()*(hmax-hmin),w=th*.36;p+=`M${x} ${y} L${x+w/2} ${y-th} L${x+w} ${y}Z `;p+=`M${x+w*.15} ${y-th*.35} L${x+w/2} ${y-th*.8} L${x+w*.85} ${y-th*.35}Z `;x+=w*gap+R()*8;}return `<path d="${p}" fill="${col}"/><rect x="0" y="${y-1}" width="1200" height="${Math.max(0,241-y)}" fill="${col}"/>`;};
+  h+=layer(205,'#24413a',50,90,.7)+layer(228,'#172d26',70,130,.62)+layer(250,'#0e1d18',90,160,.55);svg.innerHTML=h;}
+function renderHero(){const cl=C.classes.map(c=>`${c.name}${c.sub?' ('+c.sub+')':''} ${c.level}`).join(' / ');
+  $('#h-name').textContent=C.name||'Unnamed';$('#h-line').innerHTML=`<b>${esc(cl)}</b> · ${esc(C.species)} · ${esc(C.background)} · ${esc(C.alignment)} · Level ${level()} · ${(+C.xp||0).toLocaleString()} XP <button class="hbtn" data-ed="identity" style="margin-left:6px;padding:2px 8px">Edit</button>`;}
+function renderVitals(){const mx=hpMax();C.hp.cur=Math.min(C.hp.cur,mx);const ac=acParts(),ini=initParts(),sp=speedParts(),pp=10+sum(skillParts(C.skills.find(s=>s.name==='Perception')||{abil:'wis',prof:0}))+sum(bon('passive:perception'));
+  const hd=C.classes.map(c=>`${c.level}d${c.hitDie}`).join(' + '),hdMax=level();
+  $('#vitals').innerHTML=`
+  <div class="vt hp"><div class="l">Hit points</div><div class="v num">${C.hp.cur}<span style="font-size:16px;color:var(--muted)"> / ${mx}</span>${C.hp.temp?` <span style="font-size:15px;color:var(--forest)">+${C.hp.temp} temp</span>`:''}</div>
+    <div class="hpbar"><i style="width:${clamp(C.hp.cur/mx,0,1)*100}%"></i>${C.hp.temp?`<i class="t" style="width:${clamp(C.hp.temp/mx,0,1)*100}%"></i>`:''}</div>
+    <div class="hprow"><input id="hp-amt" type="number" min="0" placeholder="HP" aria-label="HP amount"><button class="sb warn" data-hp="dmg">Damage</button><button class="sb" data-hp="heal">Heal</button><button class="sb" data-hp="temp">Temp</button><button class="sb" data-ed="hp">Max</button></div></div>
+  <div class="vt"><div class="l">Armor class</div><div class="v num" title="${tip(ac)}">${sum(ac)}</div><div class="s">${esc(C.ac.mode==='armor'?'Armor':C.ac.mode==='custom'?'Custom':'Unarmored')} · <button class="edit" data-ed="ac">Edit</button></div></div>
+  <div class="vt"><div class="l">Initiative</div><button class="v num" data-roll="init" title="${tip(ini)}">${sgn(sum(ini))}</button><div class="s">tap to roll</div></div>
+  <div class="vt"><div class="l">Speed</div><div class="v num" title="${tip(sp)}">${sum(sp)}<span style="font-size:14px"> ft</span></div><div class="s">${['climb','swim','fly'].filter(k=>+C.speed[k]).map(k=>k+' '+C.speed[k]).join(' · ')||'walking'} · <button class="edit" data-ed="speed">Edit</button></div></div>
+  <div class="vt"><div class="l">Proficiency</div><div class="v num">${sgn(CTX.prof)}</div><div class="s">level ${level()}</div></div>
+  <div class="vt"><div class="l">Spell save DC</div><div class="v num" title="${tip(dcParts())}">${sum(dcParts())}</div><div class="s">attack <button class="rv" data-roll="spellatk" title="${tip(spellAtkParts())}">${sgn(sum(spellAtkParts()))}</button></div></div>
+  <div class="vt"><div class="l">Passive Perception</div><div class="v num">${pp}</div><div class="s">Insight ${10+sum(skillParts(C.skills.find(s=>s.name==='Insight')||{abil:'wis',prof:0}))}</div></div>
+  <div class="vt"><div class="l">Hit dice · ${esc(hd)}</div><div class="v num">${hdMax-C.hitDiceUsed}<span style="font-size:14px;color:var(--muted)"> / ${hdMax}</span></div><div class="s"><button class="sb" data-act="hitdie" ${C.hitDiceUsed>=hdMax?'disabled':''}>Spend one</button></div></div>
+  <div class="vt"><div class="l">Death saves</div><div class="s">Success <span class="pips">${[1,2,3].map(n=>`<button aria-label="success ${n}" data-ds="s" data-n="${n}" class="${C.death.s>=n?'on':''}"></button>`).join('')}</span></div><div class="s">Failure <span class="pips bad">${[1,2,3].map(n=>`<button aria-label="failure ${n}" data-ds="f" data-n="${n}" class="${C.death.f>=n?'on':''}"></button>`).join('')}</span></div><button class="sb" data-roll="death" style="margin-top:3px">Roll</button></div>
+  <div class="vt"><div class="l">Exhaustion</div><div class="v num">${C.exhaustion}</div><div class="s"><button class="sb" data-ex="-1">−</button> <button class="sb" data-ex="1">+</button>${C.rules.exh==='2024'&&C.exhaustion?` · −${exhPen()} to d20s`:''}</div></div>
+  <div class="vt"><div class="l">Inspiration</div><div class="v"><button class="chip ${C.inspiration?'on f':'f'}" data-act="insp" style="font-size:14px">${C.inspiration?'Inspired':'None'}</button></div></div>`;
+  const conds=String(C.rules.conditions).split(/\s*,\s*/).filter(Boolean);
+  $('#conds').innerHTML=`${C.conc?`<span class="conc">Concentrating: <b>${esc(C.conc)}</b><button class="sb" data-act="dropconc">Drop</button></span>`:''}${conds.map(c=>`<button class="chip ${C.conditions.includes(c)?'on':''}" data-cond="${esc(c)}">${esc(c)}</button>`).join('')}`;}
+function renderLeft(){
+  $('#abil').innerHTML=ABS.map(a=>{const sc=score(a),b=sc-(+C.abilities[a]||0);return `<div class="ab"><div class="n">${a.toUpperCase()}</div><button class="m" data-roll="abil" data-k="${a}" title="${ABN[a]} check">${sgn(CTX.mod[a])}</button><div class="sc"><button data-sc="${a}" data-d="-1" aria-label="Lower ${ABN[a]}">−</button><span title="base ${C.abilities[a]}">${sc}</span><button data-sc="${a}" data-d="1" aria-label="Raise ${ABN[a]}">+</button></div><div class="bo">${b?`${sgn(b)} from bonuses`:''}</div></div>`;}).join('');
+  $('#saves').innerHTML=ABS.map(a=>{const p=saveParts(a),s=C.saves[a]||{};return `<div class="row"><button class="pf ${+s.prof?'p1':''}" data-saveprof="${a}" aria-label="${ABN[a]} save proficiency"></button><span class="rn">${ABN[a]}</span><button class="rv" data-roll="save" data-k="${a}" title="${tip(p)}">${sgn(sum(p))}</button></div>`;}).join('');
+  $('#skills').innerHTML=C.skills.map((sk,i)=>{const p=skillParts(sk),cls={0:'',0.5:'p05',1:'p1',2:'p2'}[+sk.prof]||'';return `<div class="row"><button class="pf ${cls}" data-skprof="${i}" aria-label="${esc(sk.name)}: ${PFN[+sk.prof]||'not proficient'}"></button><span class="rn">${esc(sk.name)}<small>${sk.abil}</small></span><button class="rv" data-roll="skill" data-k="${i}" title="${tip(p)}">${sgn(sum(p))}</button></div>`;}).join('');
+  const pas=['Perception','Insight','Investigation'].map(n=>{const sk=C.skills.find(s=>s.name===n);return [n,sk?10+sum(skillParts(sk))+sum(bon('passive:'+n.toLowerCase()))+sum(bon('passive:all')):'—'];});
+  $('#passive').innerHTML=pas.map(([n,v])=>`<div><b>${v}</b>Passive ${n}</div>`).join('');
+  $('#profs').innerHTML=Object.entries(C.profs).map(([k,v])=>`<div style="font-size:13px;margin-bottom:4px"><b style="text-transform:capitalize">${esc(k)}:</b> ${esc(v)||'<span class="hint">none</span>'}</div>`).join('');}
+function card(title,body,btns=''){return `<div class="card"><div class="ch"><h2>${title}</h2><div style="display:flex;gap:6px">${btns}</div></div><div class="cb">${body}</div></div>`;}
+function renderCombat(){
+  const atk=C.attacks.map((a,i)=>{const hp=atkParts(a),dp=dmgParts(a),rd=ridersFor(a);return `<div class="atk"><div><div class="t" style="font-weight:700"><button class="ed-link" data-ed="attack" data-i="${i}" style="all:unset;cursor:pointer">${esc(a.name)}</button></div><div class="hint">${esc(a.range)}${a.props?' · '+esc(a.props):''}</div></div>
+    <button class="big" data-roll="atk" data-i="${i}" title="${tip(hp)}">${sgn(sum(hp))}</button>
+    <button class="big dm" data-roll="dmg" data-i="${i}" title="${tip(dp)}">${esc(a.dice)}${sum(dp)?sgn(sum(dp)):''}${rd.map(r=>'+'+r.dice).join('')}</button>
+    <span class="x hint">${esc(a.dtype)}</span></div>`;}).join('')||'<p class="hint">No attacks yet.</p>';
+  const riders=(C.riders||[]).map((r,i)=>`<button class="chip f ${r.active?'on':''}" data-rider="${i}" title="${esc(r.note||'')}">${esc(r.name)} +${esc(r.dice)}${r.dtype?' '+esc(r.dtype):''}</button> <button class="edit" data-ed="rider" data-i="${i}">Edit</button>`).join(' ');
+  $('#p-combat').innerHTML=card('Attacks',atk+`<button class="add" data-add="attack">+ Add attack</button><p class="hint" style="margin:8px 0 0">Tap the green number to roll to hit, the red one to roll damage. Tap a name to change anything about it.</p>`)
+   +card('Extra damage',`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${riders||'<span class="hint">None</span>'}</div><button class="add" data-add="rider">+ Add extra damage</button><p class="hint" style="margin:8px 0 0">Switched-on extras are added to matching damage rolls. Casting a spell linked to one switches it on.</p>`)
+   +card('Actions in combat',`<div class="hint">Action: Attack (Extra Attack ${level()>=5?'2 attacks':'1 attack'}), Cast a spell, Dash, Disengage, Dodge, Help, Hide, Ready, Search, Use an object. Bonus action: off-hand attack, Hunter's Mark. Reaction: opportunity attack.</div>`,`<button class="edit" data-ed="actionsnote">Edit</button>`).replace('<div class="hint">Action',`<div class="hint" style="white-space:pre-line">${esc(C.actionsNote||'')}</div><div class="hint" ${C.actionsNote?'hidden':''}>Action`);}
+function renderSpells(){const sp=C.spells;let slots='';for(let l=1;l<=9;l++){const mx=slotMax(l);if(!mx&&!(sp.slotOverride||{})[l])continue;const u=Math.min(sp.slotsUsed[l]||0,mx);slots+=`<div class="slot"><b>Level ${l}</b> <span class="hint">${mx-u}/${mx}</span><div class="pips">${Array.from({length:mx},(_,i)=>`<button aria-label="level ${l} slot ${i+1}" data-slot="${l}" data-n="${i+1}" class="${i<mx-u?'on':''}"></button>`).join('')}</div></div>`;}
+  const by={};for(const s of sp.list)(by[s.lvl]=by[s.lvl]||[]).push(s);
+  const lists=Object.keys(by).sort((a,b)=>a-b).map(l=>`<div class="slvl">${+l===0?'Cantrips':'Level '+l}</div>`+by[l].map(s=>{const i=sp.list.indexOf(s);return `<div class="it ${s.prepared||s.always||+s.lvl===0?'':'off'}"><div><div class="t"><button data-ed="spell" data-i="${i}">${esc(s.name)}</button></div><div class="tags">${s.always?'<span class="tag b">Always prepared</span>':''}${s.conc?'<span class="tag g">Concentration</span>':''}${s.ritual?'<span class="tag">Ritual</span>':''}<span class="tag">${esc(s.time)}</span><span class="tag">${esc(s.range)}</span><span class="tag">${esc(s.dur)}</span>${s.kind==='save'?`<span class="tag r">${esc((s.save||'').toUpperCase())} save DC ${sum(dcParts())}</span>`:''}${s.dice?`<span class="tag r">${esc(s.dice)}</span>`:''}</div><div class="d">${esc(s.desc)}</div></div>
+    <div class="acts">${+s.lvl>0&&!s.always?`<label class="hint"><input type="checkbox" data-prep="${i}" ${s.prepared?'checked':''}> Prepared</label>`:''}<button class="sb go" data-cast="${i}">Cast</button></div></div>`;}).join('')).join('');
+  const prepN=sp.list.filter(s=>+s.lvl>0&&s.prepared&&!s.always).length;
+  $('#p-spells').innerHTML=card('Spellcasting',`<div class="grid2"><div><div class="hint">Ability</div><b>${ABN[spellAbil()]}</b> · DC <b>${sum(dcParts())}</b> · attack <b>${sgn(sum(spellAtkParts()))}</b></div><div><div class="hint">Prepared (not counting always-prepared)</div><b>${prepN}</b>${C.spells.prepMax?` / ${evalF(C.spells.prepMax)}`:''}</div></div><div class="slots" style="margin-top:10px">${slots||'<span class="hint">No spell slots at this level. Add slots or casting in the Rules tab or class settings.</span>'}</div>`,`<button class="edit" data-ed="casting">Edit casting &amp; slots</button>`)
+   +card('Spells',lists+`<button class="add" data-add="spell">+ Add spell</button>`);}
+function renderFeatures(){const L=level();const srcs=[...new Set(C.features.map(f=>f.src||'Other'))];
+  $('#p-features').innerHTML=srcs.map(src=>card(esc(src),C.features.filter(f=>(f.src||'Other')===src).sort((a,b)=>(+a.lvl||0)-(+b.lvl||0)).map(f=>{const i=C.features.indexOf(f),fut=(+f.lvl||0)>L,mx=usesMax(f),u=f.uses?Math.min(f.uses.used||0,mx):0;
+    return `<div class="it ${fut||f.active===false?'off':''}"><div><div class="t"><button data-ed="feature" data-i="${i}">${esc(f.name)}</button></div><div class="tags"><span class="tag">Level ${f.lvl||1}</span>${fut?'<span class="tag">Not yet</span>':''}${(f.bonuses||[]).map(b=>`<span class="tag g">${esc(b.target)} ${esc(String(b.value).match(/^[-\d]/)?sgn(+b.value||0):b.value)}</span>`).join('')}${f.uses?`<span class="tag b">${mx} per ${esc(f.uses.per)} rest</span>`:''}</div><div class="d">${esc(f.desc)}</div></div>
+    <div class="acts">${f.uses&&!fut?`<span class="pips">${Array.from({length:Math.min(mx,12)},(_,k)=>`<button aria-label="use ${k+1}" data-use="${i}" data-n="${k+1}" class="${k<mx-u?'on':''}"></button>`).join('')}</span><button class="sb" data-spenduse="${i}" ${u>=mx?'disabled':''}>Use</button>`:''}</div></div>`;}).join(''))).join('')+card('Add',`<button class="add" data-add="feature">+ Add feature, feat or trait</button><p class="hint" style="margin:8px 0 0">Features can grant bonuses to anything (scores, skills, AC, attacks, speed…) and track uses per rest. Features above your level stay greyed out until you level up.</p>`);}
+function renderInventory(){const w=C.items.reduce((a,i)=>a+(+i.qty||0)*(+i.wt||0),0),cap=score('str')*(+C.rules.carry||15);
+  $('#p-inventory').innerHTML=card('Equipment',C.items.map((it,i)=>`<div class="it ${it.equipped?'':'off'}"><div><div class="t"><button data-ed="item" data-i="${i}">${esc(it.name)}</button> <span class="hint">×${it.qty}</span></div><div class="tags">${it.armor?`<span class="tag g">${esc(it.armor)} ${it.armorBase}</span>`:''}${it.attune?`<span class="tag b">${it.attuned?'Attuned':'Needs attunement'}</span>`:''}${(it.bonuses||[]).map(b=>`<span class="tag g">${esc(b.target)} ${esc(b.value)}</span>`).join('')}<span class="tag">${+(((+it.qty||0)*(+it.wt||0)).toFixed(2))} lb</span></div>${it.desc?`<div class="d">${esc(it.desc)}</div>`:''}</div>
+    <div class="acts"><button class="sb" data-qty="${i}" data-d="-1" aria-label="Less">−</button><button class="sb" data-qty="${i}" data-d="1" aria-label="More">+</button><label class="hint"><input type="checkbox" data-equip="${i}" ${it.equipped?'checked':''}> Equipped</label>${it.attune?`<label class="hint"><input type="checkbox" data-attune="${i}" ${it.attuned?'checked':''}> Attuned</label>`:''}</div></div>`).join('')+`<button class="add" data-add="item">+ Add item</button>
+    <div style="margin-top:10px" class="hint">Carrying ${+w.toFixed(1)} / ${cap} lb</div><div class="wbar"><i class="${w>cap?'over':''}" style="width:${clamp(w/cap,0,1)*100}%"></i></div>`)
+   +card('Coins',`<div class="money">${['cp','sp','ep','gp','pp'].map(k=>`<div><label for="m-${k}">${k.toUpperCase()}</label><input id="m-${k}" type="number" data-money="${k}" value="${C.money[k]||0}"></div>`).join('')}</div>`);}
+function renderCompanion(){const P=C.companion;
+  $('#p-companion').innerHTML=card('Companion',`<label class="hint"><input type="checkbox" data-act="compshow" ${P.show?'checked':''}> Show companion</label>${P.show?`
+   <div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-top:8px"><div><div class="t" style="font-family:var(--display);font-size:22px;font-weight:700">${esc(P.name)}</div><div class="hint">${esc(P.kind)} · AC ${evalF(P.ac)} · ${esc(P.speed)}</div></div>
+   <div><div class="hint">HP</div><span class="num" style="font-size:22px;font-weight:700;color:var(--rust)">${P.hpCur} / ${evalF(P.hpMax)}</span> <button class="sb" data-chp="-1">−1</button><button class="sb" data-chp="-5">−5</button><button class="sb" data-chp="5">+5</button><button class="sb" data-chp="full">Full</button></div></div>
+   <div class="abil" style="margin-top:10px">${ABS.map(a=>{const m=Math.floor(((+P.abil[a]||10)-10)/2);return `<div class="ab"><div class="n">${a.toUpperCase()}</div><button class="m" data-roll="cabil" data-k="${a}">${sgn(m)}</button><div class="hint">${P.abil[a]}</div></div>`;}).join('')}</div>
+   <div class="d" style="margin-top:8px;font-size:13px"><b>Skills</b> ${esc(P.skills)}</div><div class="d" style="font-size:13px;white-space:pre-line">${esc(P.traits)}</div>
+   ${P.attacks.map((a,i)=>`<div class="atk"><div><b>${esc(a.name)}</b><div class="hint">${esc(a.note||'')}</div></div><button class="big" data-roll="catk" data-i="${i}">${sgn(evalF(a.hit))}</button><button class="big dm" data-roll="cdmg" data-i="${i}">${esc(a.dice)}</button><span class="x hint">${esc(a.dtype)}</span></div>`).join('')}`:'<p class="hint">Turn this on for a beast companion, familiar or mount. Every number accepts formulas like prof or wis+prof, so it can scale with you.</p>'}`,`<button class="edit" data-ed="companion">Edit</button>`);}
+function renderBonuses(){const all=allBonuses();
+  $('#p-bonuses').innerHTML=card('Every active bonus',`<p class="hint" style="margin-top:0">This is everything currently changing your numbers, from features, equipped items and your own entries below.</p>${all.length?all.map(b=>`<div class="it"><div><div class="t">${esc(b.label||b.from)}</div><div class="tags"><span class="tag g">${esc(b.target)}</span><span class="tag">${esc(b.value)} = ${sgn(evalF(b.value)||0)}</span><span class="tag">from ${esc(b.from)}</span></div></div></div>`).join(''):'<p class="hint">None.</p>'}`)
+   +card('Your own bonuses',(C.bonuses||[]).map((b,i)=>`<div class="it ${b.active===false?'off':''}"><div><div class="t">${esc(b.label||'Bonus')}</div><div class="tags"><span class="tag g">${esc(b.target)}</span><span class="tag">${esc(b.value)}</span></div></div><div class="acts"><label class="hint"><input type="checkbox" data-bonuson="${i}" ${b.active!==false?'checked':''}> On</label><button class="edit" data-ed="bonus" data-i="${i}">Edit</button></div></div>`).join('')+`<button class="add" data-add="bonus">+ Add a bonus</button>
+   <details style="margin-top:10px"><summary class="hint">What can a bonus target?</summary><div class="hint" style="white-space:pre-line;margin-top:6px">${esc(TARGET_HELP)}</div></details>`);}
+function renderNotes(){const N=C.notes;const f=(k,l,h=90)=>`<div class="fld"><label for="n-${k}">${l}</label><textarea class="note" id="n-${k}" data-note="${k}" style="min-height:${h}px">${esc(N[k])}</textarea></div>`;
+  $('#p-notes').innerHTML=card('Character',`<div class="grid2"><div>${f('personality','Personality traits')}${f('ideals','Ideals')}${f('bonds','Bonds')}${f('flaws','Flaws')}</div><div>${f('appearance','Appearance')}${f('allies','Allies &amp; organizations')}${f('backstory','Backstory',200)}</div></div>`)+card('Session notes',f('notes','Notes',220));}
+function rrow(label,k,type='number',opts){const v=C.rules[k];return `<div class="rrow"><label for="r-${k}">${label}</label>${type==='select'?`<select id="r-${k}" data-rule="${k}">${opts.map(o=>`<option value="${o[0]}"${String(v)===String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select>`:type==='check'?`<input id="r-${k}" type="checkbox" data-rule="${k}" ${v?'checked':''} style="width:20px">`:`<input id="r-${k}" type="${type}" data-rule="${k}" value="${esc(v)}" ${type==='number'?'step="any"':''}>`}</div>`;}
+function renderRules(){const R=C.rules;
+  const tbl=(name)=>`<div class="tbl"><table><tr><th>Lvl</th>${[1,2,3,4,5,6,7,8,9].map(l=>`<th>${l}</th>`).join('')}</tr>${R.slots[name].map((row,i)=>`<tr><th>${i+1}</th>${[0,1,2,3,4,5,6,7,8].map(j=>`<td><input aria-label="${name} level ${i+1} slot level ${j+1}" data-slottbl="${name}" data-r="${i}" data-c="${j}" value="${row[j]||''}"></td>`).join('')}</tr>`).join('')}</table></div>`;
+  $('#p-rules').innerHTML=card('House rules',`<div class="rules">
+    ${rrow('Half proficiency multiplier','halfMult')}${rrow('Half proficiency rounding','halfRound','select',[['down','Round down'],['up','Round up']])}${rrow('Expertise multiplier','expMult')}
+    ${rrow('Critical hits','critMode','select',[['double','Double the dice'],['max','Max dice + roll']])}${rrow('Hit dice regained on long rest (fraction)','hdRegain')}${rrow('Carrying capacity (× Strength)','carry')}
+    ${rrow('Exhaustion','exh','select',[['2024','2024: −2 per level to d20s, −5 ft speed'],['2014','2014: track only']])}${rrow('Add proficiency to initiative','initProf','check')}
+    ${rrow('Multiclass half-caster levels','casterRound','select',[['up','Round up'],['down','Round down']])}${rrow('Conditions list (comma-separated)','conditions','text')}</div>`)
+   +card('Proficiency bonus by level',`<div class="tbl"><table><tr>${R.prof.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr><tr>${R.prof.map((v,i)=>`<td><input aria-label="Proficiency at level ${i+1}" data-proftbl="${i}" value="${v}"></td>`).join('')}</tr></table></div>`)
+   +card('Spell slot tables',`<details open><summary class="hint">Half caster (Ranger, Paladin)</summary>${tbl('half')}</details><details><summary class="hint">Full caster</summary>${tbl('full')}</details><details><summary class="hint">Third caster</summary>${tbl('third')}</details>`)
+   +card('Data',`<p class="hint" style="margin-top:0">Edit everything at once as raw data, or reset the rules above to the defaults.</p><button class="sb" data-ed="raw">Edit raw data (JSON)</button> <button class="sb" data-act="resetrules">Reset rules to default</button>`);}
+function renderLog(){$('#log').innerHTML=C.log.map(l=>`<div><time>${l.t}</time><span>${esc(l.x)}</span></div>`).join('')||'<div style="display:block" class="hint">No rolls yet.</div>';}
+function refresh(){compute();renderHero();renderVitals();renderLeft();renderCombat();renderSpells();renderFeatures();renderInventory();renderCompanion();renderBonuses();renderNotes();renderRules();save();}
+
+/* ================= editor ================= */
+const TARGETS=['ability:str','ability:dex','ability:con','ability:int','ability:wis','ability:cha','prof','ac','init','speed','hp','hpperlevel','save:all',...ABS.map(a=>'save:'+a),'skill:all','check:all',...ABS.map(a=>'check:'+a),'attack:all','attack:melee','attack:ranged','damage:all','damage:melee','damage:ranged','spelldc','spellattack','critrange','passive:all','passive:perception','passive:insight','passive:investigation'];
+const TARGET_HELP=`ability:dex — raises a score (any of str dex con int wis cha)
+prof — proficiency bonus
+ac, init, speed, hp (flat max HP), hpperlevel (HP per level)
+save:all or save:dex — saving throws
+skill:all or skill:Stealth — one skill by name; check:all or check:wis — ability checks
+attack:all / attack:melee / attack:ranged — to-hit; damage:all / damage:melee / damage:ranged
+spelldc, spellattack — spellcasting; critrange — crit on 19+ with 1
+passive:all / passive:perception — passive scores
+Values can be numbers or formulas: str dex con int wis cha (modifiers), prof, level, rangerlevel, floor() ceil() min() max(). Example: floor(level/2), wis+prof`;
+const BONUS_FIELD={k:'bonuses',label:'Bonuses this grants',type:'list',item:'bonus',fields:[{k:'label',label:'Label'},{k:'target',label:'Target',list:'tgt'},{k:'value',label:'Value or formula'},{k:'active',label:'On',type:'check'}]};
+let ED=null,EN=0;
+function fh(f,v,id){const lab=`<label for="${id}">${esc(f.label)}</label>`,hint=f.hint?`<span class="hint">${esc(f.hint)}</span>`:'',w=f.w||f.type==='textarea'||f.type==='list'?' w':'';
+  if(f.type==='hidden')return `<input type="hidden" data-fk="${f.k}" value="${esc(v)}">`;
+  if(f.type==='list')return `<div class="ef w"><label>${esc(f.label)}</label>${hint}<div class="elist" data-list="${f.k}">${(v||[]).map(r=>rowH(f,r)).join('')}</div><button type="button" class="add" data-ladd="${f.k}" style="width:auto">+ Add ${esc(f.item||'row')}</button></div>`;
+  let i;switch(f.type){case'textarea':i=`<textarea id="${id}" data-fk="${f.k}" rows="${f.rows||4}"${f.mono?' style="font-family:var(--mono);font-size:12px"':''}>${esc(v)}</textarea>`;break;
+    case'number':i=`<input id="${id}" type="number" step="any" data-fk="${f.k}" data-num="1" value="${esc(v)}">`;break;
+    case'check':i=`<input id="${id}" type="checkbox" data-fk="${f.k}" data-chk="1" ${v||(v===undefined&&f.def)?'checked':''}>`;break;
+    case'select':i=`<select id="${id}" data-fk="${f.k}">${f.options.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)===String(v??'')?' selected':''}>${esc(b)}</option>`;}).join('')}</select>`;break;
+    default:i=`<input id="${id}" type="text" data-fk="${f.k}" value="${esc(v)}"${f.list?` list="${f.list}"`:''}>`;}
+  return `<div class="ef${w}">${lab}${i}${hint}</div>`;}
+function rowH(f,r){r=r||{};if(f.k==='bonuses'&&r.active===undefined)r.active=true;return `<div class="erow">${f.fields.map(sf=>fh(sf,r[sf.k],'e'+(EN++))).join('')}<button type="button" class="sb warn" data-ldel="1">Remove</button></div>`;}
+function rv(el){if(el.dataset.chk)return el.checked;if(el.dataset.num)return el.value===''?'':+el.value;return el.value;}
+function readF(){const F=$('#m-form'),o={};for(const f of ED.schema){if(f.type==='list'){o[f.k]=[...F.querySelector(`[data-list="${f.k}"]`).children].map(r=>{const x={};for(const sf of f.fields){const el=r.querySelector(`[data-fk="${sf.k}"]`);if(el)x[sf.k]=rv(el);}return x;});}else{const el=[...F.querySelectorAll(`[data-fk="${f.k}"]`)].find(e=>!e.closest('.erow'));if(el)o[f.k]=rv(el);}}return o;}
+function openEd(title,obj,schema,opt={}){ED=Object.assign({schema},opt);EN=0;$('#m-title').textContent=title;$('#m-form').innerHTML=schema.map((f,i)=>fh(f,obj[f.k],'mf'+i)).join('')+`<datalist id="tgt">${TARGETS.concat(C.skills.map(s=>'skill:'+s.name)).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
+  const d=$('#m-del');d.hidden=!opt.onDel;d.textContent='Delete';delete d.dataset.arm;$('#m-dup').hidden=!opt.onDup;$('#m-save').textContent=opt.saveLabel||'Save';$('#modal').hidden=false;const f=$('#m-form input:not([type=hidden]),#m-form select,#m-form textarea');if(f)f.focus();}
+const closeEd=()=>{$('#modal').hidden=true;ED=null;};
+$('#m-cancel').onclick=closeEd;
+$('#m-save').onclick=()=>{if(!ED)return;const o=readF();if(ED.onSave(o)===false)return;closeEd();refresh();if(!ED||true)toast(ED&&ED.msg||'Saved');};
+$('#m-del').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to delete';return;}ED.onDel();closeEd();refresh();toast('Deleted');};
+$('#m-dup').onclick=()=>{ED.onDup(readF());closeEd();refresh();toast('Duplicated');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ED)closeEd();});
+const cleanB=bs=>(bs||[]).filter(b=>b.target).map(b=>({label:b.label||'',target:String(b.target).trim(),value:b.value===''?'0':String(b.value),active:b.active!==false}));
+const ABOPT=ABS.map(a=>[a,ABN[a]]);
+const SCH={
+  identity:[{k:'name',label:'Character name'},{k:'player',label:'Player'},{k:'species',label:'Species'},{k:'background',label:'Background'},{k:'alignment',label:'Alignment'},{k:'xp',label:'Experience points',type:'number'},{k:'size',label:'Size'},{k:'age',label:'Age'},{k:'height',label:'Height'},{k:'weight',label:'Weight'},{k:'eyes',label:'Eyes'},{k:'hair',label:'Hair'},
+    {k:'classes',label:'Classes (add more for multiclassing)',type:'list',item:'class',fields:[{k:'name',label:'Class'},{k:'sub',label:'Subclass'},{k:'level',label:'Level',type:'number'},{k:'hitDie',label:'Hit die (e.g. 10)',type:'number'},{k:'casting',label:'Spellcasting',type:'select',options:[['none','None'],['half','Half (Ranger)'],['full','Full'],['third','Third']]}]}],
+  attack:[{k:'name',label:'Name'},{k:'kind',label:'Type',type:'select',options:[['melee','Melee'],['ranged','Ranged']]},{k:'abil',label:'Ability',type:'select',options:[['finesse','Finesse (best of Str/Dex)'],['spell','Spellcasting ability'],['none','None'],...ABOPT]},{k:'prof',label:'Proficient',type:'check'},
+    {k:'hit',label:'Extra to-hit (number or formula)'},{k:'dice',label:'Damage dice',hint:'e.g. 1d8, 2d6+1d4'},{k:'addMod',label:'Add ability modifier to damage',type:'check'},{k:'dmgBonus',label:'Extra damage (number or formula)'},{k:'dtype',label:'Damage type'},{k:'range',label:'Range / reach'},{k:'props',label:'Properties & notes',w:true}],
+  rider:[{k:'name',label:'Name'},{k:'dice',label:'Dice or number'},{k:'dtype',label:'Damage type'},{k:'applies',label:'Adds to',type:'select',options:[['weapon','Weapon attacks'],['melee','Melee'],['ranged','Ranged'],['spell','Spell attacks'],['all','Everything']]},{k:'active',label:'On',type:'check'},{k:'note',label:'Note',w:true}],
+  spell:[{k:'name',label:'Name'},{k:'lvl',label:'Level (0 = cantrip)',type:'number'},{k:'school',label:'School'},{k:'time',label:'Casting time'},{k:'range',label:'Range'},{k:'dur',label:'Duration'},{k:'conc',label:'Concentration',type:'check'},{k:'ritual',label:'Ritual',type:'check'},{k:'prepared',label:'Prepared',type:'check'},{k:'always',label:'Always prepared',type:'check'},
+    {k:'kind',label:'When cast, roll',type:'select',options:[['none','Nothing'],['attack','Spell attack + damage'],['save','Saving throw + damage'],['heal','Healing'],['roll','Just the dice']]},{k:'dice',label:'Dice (formulas allowed)',hint:'e.g. 2d8+wis'},{k:'upcast',label:'Extra dice per higher slot',hint:'e.g. 1d8'},{k:'save',label:'Save ability',type:'select',options:[['',''],...ABOPT]},
+    {k:'rider',label:'Switches on extra damage',hint:'name of an Extra damage entry'},{k:'freeFrom',label:'Free cast uses (feature name)'},{k:'desc',label:'Description',type:'textarea'}],
+  feature:[{k:'name',label:'Name'},{k:'src',label:'Source (class, subclass, species, feat…)'},{k:'lvl',label:'Gained at level',type:'number'},{k:'active',label:'Active',type:'check',def:true},
+    {k:'usesMax',label:'Uses (number or formula, blank = none)',hint:'e.g. 2, wis, prof, 2+floor((level-1)/4)'},{k:'usesPer',label:'Uses recharge',type:'select',options:[['long','Long rest'],['short','Short rest'],['none','Manually']]},{k:'desc',label:'Description',type:'textarea'},BONUS_FIELD],
+  item:[{k:'name',label:'Name'},{k:'qty',label:'Quantity',type:'number'},{k:'wt',label:'Weight each (lb)',type:'number'},{k:'equipped',label:'Equipped',type:'check'},{k:'attune',label:'Requires attunement',type:'check'},{k:'attuned',label:'Attuned',type:'check'},
+    {k:'armor',label:'Armor type',type:'select',options:[['','Not armor'],['light','Light'],['medium','Medium'],['heavy','Heavy'],['shield','Shield']]},{k:'armorBase',label:'Armor AC (shield: bonus)',type:'number'},{k:'dexCap',label:'Dex cap (medium armor)',type:'number'},{k:'desc',label:'Description',type:'textarea'},BONUS_FIELD],
+  bonus:[{k:'label',label:'Label'},{k:'target',label:'Target',list:'tgt',hint:'e.g. ac, skill:Stealth, attack:ranged'},{k:'value',label:'Value or formula'},{k:'active',label:'On',type:'check'}],
+};
+function listEdit(kind,arr,schema,make){return (i)=>{const isNew=i==null;const obj=isNew?make():arr[i];const view=clone(obj);
+  if(kind==='feature'){view.usesMax=obj.uses?obj.uses.max:'';view.usesPer=obj.uses?obj.uses.per:'long';}
+  openEd((isNew?'New ':'')+kind,view,schema,{onSave:o=>{if(o.bonuses)o.bonuses=cleanB(o.bonuses);if(kind==='feature'){o.uses=o.usesMax!==''&&o.usesMax!=null?{max:String(o.usesMax),per:o.usesPer,used:obj.uses?obj.uses.used||0:0}:null;delete o.usesMax;delete o.usesPer;}
+    if(isNew)arr.push(Object.assign(obj,o));else Object.assign(obj,o);},onDel:isNew?null:()=>arr.splice(i,1),onDup:isNew?null:o=>{const n=Object.assign(clone(obj),o,{id:uid(kind[0]),name:(o.name||obj.name)+' (copy)'});if(kind==='feature'){n.uses=obj.uses?clone(obj.uses):null;delete n.usesMax;delete n.usesPer;}if(n.bonuses)n.bonuses=cleanB(n.bonuses);arr.splice(i+1,0,n);}});};}
+const EDITS={
+  identity:()=>openEd('Identity',clone(C),SCH.identity,{onSave:o=>{o.classes=(o.classes||[]).filter(c=>c.name).map(c=>({name:c.name,sub:c.sub,level:clamp(+c.level||1,1,20),hitDie:+c.hitDie||8,casting:c.casting||'none'}));if(!o.classes.length)return toast('Add at least one class'),false;Object.assign(C,o);C.hitDiceUsed=Math.min(C.hitDiceUsed,level());}}),
+  abilities:()=>openEd('Ability scores (base, before bonuses)',clone(C.abilities),ABS.map(a=>({k:a,label:ABN[a],type:'number'})),{onSave:o=>{for(const a of ABS)C.abilities[a]=+o[a]||0;}}),
+  saves:()=>openEd('Saving throws',Object.fromEntries(ABS.flatMap(a=>[['p_'+a,!!+C.saves[a].prof],['m_'+a,C.saves[a].misc||0]])),ABS.flatMap(a=>[{k:'p_'+a,label:ABN[a]+' proficient',type:'check'},{k:'m_'+a,label:ABN[a]+' misc bonus',type:'number'}]),{onSave:o=>{for(const a of ABS)C.saves[a]={prof:o['p_'+a]?1:0,misc:+o['m_'+a]||0};}}),
+  skills:()=>openEd('Skills',{rows:clone(C.skills)},[{k:'rows',label:'Skills (add your own, change abilities, set misc bonuses)',type:'list',item:'skill',fields:[{k:'name',label:'Skill'},{k:'abil',label:'Ability',type:'select',options:ABS},{k:'prof',label:'Proficiency',type:'select',options:[[0,'None'],[0.5,'Half'],[1,'Proficient'],[2,'Expertise']]},{k:'misc',label:'Misc bonus',type:'number'}]}],{onSave:o=>{C.skills=o.rows.filter(r=>r.name).map(r=>({name:r.name,abil:r.abil||'int',prof:+r.prof||0,misc:+r.misc||0}));}}),
+  profs:()=>openEd('Proficiencies & languages',clone(C.profs),[{k:'armor',label:'Armor',w:true},{k:'weapons',label:'Weapons',w:true},{k:'tools',label:'Tools',w:true},{k:'languages',label:'Languages',w:true}],{onSave:o=>{C.profs=o;}}),
+  hp:()=>openEd('Hit points',{method:C.hp.method,manual:C.hp.manual,cur:C.hp.cur,temp:C.hp.temp},[{k:'method',label:'Max HP',type:'select',options:[['average','Calculate (max at 1st, then average)'],['manual','Set it myself']]},{k:'manual',label:'Manual max HP',type:'number'},{k:'cur',label:'Current HP',type:'number'},{k:'temp',label:'Temporary HP',type:'number'}],{onSave:o=>{Object.assign(C.hp,{method:o.method,manual:+o.manual||1,cur:+o.cur||0,temp:+o.temp||0});}}),
+  ac:()=>openEd('Armor class',clone(C.ac),[{k:'mode',label:'Base',type:'select',options:[['armor','Equipped armor (falls back to unarmored)'],['unarmored','Unarmored: 10 + Dex'],['custom','Custom number']]},{k:'unarmoredAbil',label:'Unarmored adds another ability',type:'select',options:[['','None'],...ABOPT]},{k:'custom',label:'Custom base AC',type:'number'}],{onSave:o=>{C.ac=Object.assign(C.ac,o);}}),
+  speed:()=>openEd('Speed',clone(C.speed),['walk','climb','swim','fly'].map(k=>({k,label:k[0].toUpperCase()+k.slice(1)+' (ft)',type:'number'})),{onSave:o=>{for(const k in o)C.speed[k]=+o[k]||0;}}),
+  casting:()=>openEd('Spellcasting',{abil:C.spells.abil,prepMax:C.spells.prepMax||'',...Object.fromEntries([1,2,3,4,5,6,7,8,9].map(l=>['o'+l,(C.spells.slotOverride||{})[l]??'']))},[{k:'abil',label:'Spellcasting ability',type:'select',options:ABOPT},{k:'prepMax',label:'Prepared spell limit (number or formula, optional)',hint:'e.g. wis+floor(level/2)'},...[1,2,3,4,5,6,7,8,9].map(l=>({k:'o'+l,label:`Level ${l} slots (blank = from table: ${slotMaxTable(l)})`,type:'number'}))],{onSave:o=>{C.spells.abil=o.abil;C.spells.prepMax=o.prepMax;C.spells.slotOverride={};for(let l=1;l<=9;l++)if(o['o'+l]!==''&&o['o'+l]!=null)C.spells.slotOverride[l]=+o['o'+l];}}),
+  companion:()=>{const P=C.companion;openEd('Companion',Object.assign({},P,Object.fromEntries(ABS.map(a=>['a_'+a,P.abil[a]]))),[{k:'name',label:'Name'},{k:'kind',label:'Kind'},{k:'ac',label:'AC (number or formula)'},{k:'hpMax',label:'Max HP (number or formula)',hint:'e.g. 5+5*level'},{k:'speed',label:'Speed'},...ABS.map(a=>({k:'a_'+a,label:ABN[a],type:'number'})),{k:'skills',label:'Skills & senses',w:true},{k:'traits',label:'Traits',type:'textarea'},
+    {k:'attacks',label:'Attacks',type:'list',item:'attack',fields:[{k:'name',label:'Name'},{k:'hit',label:'To hit (formula ok)'},{k:'dice',label:'Damage (formula ok)'},{k:'dtype',label:'Type'},{k:'note',label:'Note'}]}],{onSave:o=>{for(const a of ABS){P.abil[a]=+o['a_'+a]||10;delete o['a_'+a];}Object.assign(P,o);P.hpCur=Math.min(+P.hpCur||0,evalF(P.hpMax)||1);}});},
+  actionsnote:()=>openEd('Combat notes',{t:C.actionsNote||''},[{k:'t',label:'Your actions, bonus actions and reactions',type:'textarea',rows:8}],{onSave:o=>{C.actionsNote=o.t;}}),
+  raw:()=>openEd('Raw data (JSON)',{j:JSON.stringify(Object.assign({},C,{log:undefined}),null,1)},[{k:'j',label:'Everything on the sheet',type:'textarea',rows:22,mono:true}],{onSave:o=>{try{const d=JSON.parse(o.j);C=Object.assign(example(),d,{log:C.log});}catch(e){toast('That JSON has an error, nothing changed');return false;}}}),
+};
+function slotMaxTable(l){const o=C.spells.slotOverride;C.spells.slotOverride={};const v=slotMax(l);C.spells.slotOverride=o;return v;}
+function editList(kind,i){const map={attack:[C.attacks,SCH.attack,()=>({id:uid('a'),name:'New attack',kind:'melee',abil:'str',prof:true,hit:'',dice:'1d8',addMod:true,dmgBonus:'',dtype:'slashing',range:'5 ft',props:''})],
+  rider:[C.riders,SCH.rider,()=>({id:uid('r'),name:'Extra damage',dice:'1d6',dtype:'',applies:'weapon',active:true})],
+  spell:[C.spells.list,SCH.spell,()=>({id:uid('s'),name:'New spell',lvl:1,school:'',time:'Action',range:'60 ft',dur:'Instant',conc:false,ritual:false,prepared:true,kind:'none',dice:'',desc:''})],
+  feature:[C.features,SCH.feature,()=>({id:uid('f'),name:'New feature',src:'Ranger',lvl:level(),desc:'',bonuses:[],active:true})],
+  item:[C.items,SCH.item,()=>({id:uid('i'),name:'New item',qty:1,wt:0,equipped:false,desc:'',bonuses:[]})],
+  bonus:[C.bonuses,SCH.bonus,()=>({label:'Bonus',target:'ac',value:'1',active:true})]}[kind];
+  listEdit(kind,map[0],map[1],map[2])(i);}
+
+/* ================= actions ================= */
+function castSpell(i){const s=C.spells.list[i];const opts=[];const L=+s.lvl||0;
+  if(L>0){for(let l=L;l<=9;l++){const mx=slotMax(l),left=mx-(C.spells.slotsUsed[l]||0);if(left>0)opts.push([String(l),`Level ${l} slot (${left} left)`]);}}
+  const free=s.freeFrom&&C.features.find(f=>f.name===s.freeFrom&&f.uses);if(free){const left=usesMax(free)-(free.uses.used||0);if(left>0)opts.unshift(['free',`Free cast from ${free.name} (${left} left)`]);}
+  if(s.ritual)opts.push(['ritual','As a ritual (no slot, +10 minutes)']);
+  if(L===0)return doCast(s,0,'cantrip');
+  if(!opts.length)return toast(`No slots left for ${s.name}`);
+  openEd('Cast '+s.name,{how:opts[0][0]},[{k:'how',label:'How',type:'select',options:opts,w:true}],{saveLabel:'Cast',msg:'Cast',onSave:o=>{doCast(s,o.how==='free'||o.how==='ritual'?L:+o.how,o.how);}});}
+function doCast(s,slot,how){if(how==='free'){const f=C.features.find(x=>x.name===s.freeFrom);f.uses.used=(f.uses.used||0)+1;}else if(how!=='ritual'&&how!=='cantrip'){C.spells.slotsUsed[slot]=(C.spells.slotsUsed[slot]||0)+1;}
+  if(s.conc){if(C.conc&&C.conc!==s.name)log(`Dropped concentration on ${C.conc}`);dropConcRiders();C.conc=s.name;}
+  if(s.rider){const r=C.riders.find(x=>x.name===s.rider);if(r)r.active=true;}
+  let expr=s.dice||'';const up=Math.max(0,slot-(+s.lvl||0));if(up&&s.upcast)for(let k=0;k<up;k++)expr+='+'+s.upcast;
+  const how2=how==='free'?'free cast':how==='ritual'?'ritual':how==='cantrip'?'cantrip':`level ${slot} slot`;
+  if(s.kind==='attack'){const a=spellAtkParts(),d=d20(),c=d.r>=critOn(),r=roll(expr,{crit:c});show(s.name,d.r+sum(a),{parts:a,dice:d.txt,crit:c,fum:d.r===1,subs:[['Damage',r.total,r.text],['Cast with',how2]]});}
+  else if(s.kind==='save'){const r=expr?roll(expr):null;show(s.name,'DC '+sum(dcParts()),{parts:dcParts(),subs:[[(s.save||'').toUpperCase()+' save',''],...(r?[['Damage',r.total,r.text]]:[]),['Cast with',how2]]});}
+  else if(s.kind==='heal'){const r=roll(expr);show(s.name,'+'+r.total,{dice:r.text,subs:[['Cast with',how2]]});}
+  else if(s.kind==='roll'){const r=roll(expr);show(s.name,r.total,{dice:r.text,subs:[['Cast with',how2]]});}
+  else show(s.name,'Cast',{subs:[['Cast with',how2],...(s.conc?[['Concentration','on']]:[])]});
+  refresh();}
+function dropConcRiders(){if(!C.conc)return;const s=C.spells.list.find(x=>x.name===C.conc);if(s&&s.rider){const r=C.riders.find(x=>x.name===s.rider);if(r)r.active=false;}}
+function rollAttack(i){const a=C.attacks[i],p=atkParts(a),d=d20(),c=d.r>=critOn();show(a.name+' · to hit',d.r+sum(p),{parts:p,dice:d.txt,crit:c,fum:d.r===1,subs:c?[['Critical! Damage',...(()=>{const r=rollDmg(a,true);return [r.total,r.text];})()]]:[]});}
+function rollDmg(a,crit){const p=dmgParts(a);let r=roll(a.dice,{crit});let total=r.total+sum(p),text=r.text+(sum(p)?' '+sgn(sum(p)):'');for(const x of ridersFor(a)){const rr=roll(x.dice,{crit});total+=rr.total;text+=` + ${x.name} ${rr.text}`;}return {total:Math.max(0,total),text,p};}
+function shortRest(){for(const f of C.features)if(f.uses&&f.uses.per==='short')f.uses.used=0;log('Short rest: short-rest features recharged');refresh();toast('Short rest taken. Spend hit dice from the Hit dice box.');}
+function longRest(){C.hp.cur=hpMax();C.hp.temp=0;C.spells.slotsUsed={};C.death={s:0,f:0};for(const f of C.features)if(f.uses&&f.uses.per!=='none')f.uses.used=0;
+  C.hitDiceUsed=Math.max(0,C.hitDiceUsed-Math.max(1,Math.floor(level()*(+C.rules.hdRegain||.5))));if(C.exhaustion>0)C.exhaustion--;dropConcRiders();C.conc='';log('Long rest: HP, slots and features restored');refresh();toast('Long rest taken');}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ladd){const f=ED&&ED.schema.find(x=>x.k===d.ladd);if(f)$(`#m-form [data-list="${d.ladd}"]`).insertAdjacentHTML('beforeend',rowH(f,null));return;}
+  if(d.ldel){b.closest('.erow').remove();return;}
+  if(d.tab){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+d.tab);C.tab=d.tab;save();return;}
+  if(d.adv){ADV=d.adv;$$('[data-adv]').forEach(x=>x.setAttribute('aria-pressed',x===b));return;}
+  if(d.die){const r=roll(d.die);show(d.die,r.total,{dice:r.text});return;}
+  if(d.ed&&d.i==null&&EDITS[d.ed]){EDITS[d.ed]();return;}
+  if(d.ed){editList(d.ed,+d.i);return;}
+  if(d.add){editList(d.add,null);return;}
+  if(d.roll){const k=d.k,R=d.roll;
+    if(R==='abil')return check(ABN[k]+' check',[[ABN[k],CTX.mod[k]],...bon('check:all'),...bon('check:'+k),...(exhPen()?[['Exhaustion',-exhPen()]]:[])]);
+    if(R==='save')return check(ABN[k]+' save',saveParts(k));
+    if(R==='skill'){const sk=C.skills[+k];return check(sk.name,skillParts(sk));}
+    if(R==='init')return check('Initiative',initParts());
+    if(R==='spellatk')return check('Spell attack',spellAtkParts());
+    if(R==='atk')return rollAttack(+d.i);
+    if(R==='dmg'){const a=C.attacks[+d.i],r=rollDmg(a,false);return show(a.name+' · damage',r.total,{parts:r.p,dice:r.text,subs:[['Type',a.dtype||'']]});}
+    if(R==='death'){const r=rnd(20);if(r===20){C.hp.cur=1;C.death={s:0,f:0};}else if(r===1)C.death.f=Math.min(3,C.death.f+2);else if(r>=10)C.death.s=Math.min(3,C.death.s+1);else C.death.f=Math.min(3,C.death.f+1);show('Death save',r,{crit:r===20,fum:r===1,subs:[['Result',r===20?'Back up with 1 HP':r===1?'Two failures':r>=10?'Success':'Failure']]});return refresh();}
+    if(R==='cabil'){const m=Math.floor(((+C.companion.abil[k]||10)-10)/2);return check(C.companion.name+' · '+ABN[k],[[ABN[k],m]]);}
+    if(R==='catk'){const a=C.companion.attacks[+d.i];return check(C.companion.name+' · '+a.name,[['To hit',evalF(a.hit)]]);}
+    if(R==='cdmg'){const a=C.companion.attacks[+d.i],r=roll(a.dice);return show(C.companion.name+' · '+a.name,r.total,{dice:r.text,subs:[['Type',a.dtype]]});}
+  }
+  if(d.sc){C.abilities[d.sc]=clamp((+C.abilities[d.sc]||0)+ +d.d,1,30);return refresh();}
+  if(d.saveprof){const s=C.saves[d.saveprof];s.prof=+s.prof?0:1;return refresh();}
+  if(d.skprof!=null){const sk=C.skills[+d.skprof];const order=[0,0.5,1,2];sk.prof=order[(order.indexOf(+sk.prof)+1)%4];return refresh();}
+  if(d.hp){const n=Math.max(0,+$('#hp-amt').value||0);if(!n)return toast('Enter an amount first');if(d.hp==='dmg'){const t=Math.min(C.hp.temp,n);C.hp.temp-=t;C.hp.cur=Math.max(0,C.hp.cur-(n-t));log(`Took ${n} damage`);if(C.conc)toast(`Concentration check: DC ${Math.max(10,Math.floor(n/2))}`);}else if(d.hp==='heal'){C.hp.cur=Math.min(hpMax(),C.hp.cur+n);log(`Healed ${n}`);}else C.hp.temp=n;return refresh();}
+  if(d.ds){const k=d.ds,n=+d.n;C.death[k]=C.death[k]>=n?n-1:n;return refresh();}
+  if(d.ex){C.exhaustion=clamp(C.exhaustion+ +d.ex,0,6);return refresh();}
+  if(d.cond){const i=C.conditions.indexOf(d.cond);i<0?C.conditions.push(d.cond):C.conditions.splice(i,1);return refresh();}
+  if(d.rider!=null){const r=C.riders[+d.rider];r.active=!r.active;return refresh();}
+  if(d.slot){const l=+d.slot,n=+d.n,mx=slotMax(l),left=mx-(C.spells.slotsUsed[l]||0);C.spells.slotsUsed[l]=mx-(left>=n?n-1:n);return refresh();}
+  if(d.cast!=null)return castSpell(+d.cast);
+  if(d.use){const f=C.features[+d.use],mx=usesMax(f),n=+d.n,left=mx-(f.uses.used||0);f.uses.used=mx-(left>=n?n-1:n);return refresh();}
+  if(d.spenduse!=null){const f=C.features[+d.spenduse];f.uses.used=(f.uses.used||0)+1;log(`Used ${f.name}`);return refresh();}
+  if(d.qty){const it=C.items[+d.qty];it.qty=Math.max(0,(+it.qty||0)+ +d.d);return refresh();}
+  if(d.chp){const P=C.companion,mx=evalF(P.hpMax)||1;P.hpCur=d.chp==='full'?mx:clamp((+P.hpCur||0)+ +d.chp,0,mx);return refresh();}
+  const A=d.act;if(!A)return;
+  if(A==='lvup'||A==='lvdown'){const c=C.classes[0];const nl=clamp((+c.level||1)+(A==='lvup'?1:-1),1,20);if(nl===+c.level)return;c.level=nl;compute();C.hp.cur=A==='lvup'?C.hp.cur+(Math.floor(c.hitDie/2)+1+CTX.mod.con):Math.min(C.hp.cur,hpMax());C.hitDiceUsed=Math.min(C.hitDiceUsed,level());log(`${c.name} is now level ${nl}`);const unlocked=C.features.filter(f=>+f.lvl===nl&&A==='lvup').map(f=>f.name);refresh();toast(unlocked.length?`Level ${nl}: ${unlocked.join(', ')}`:`Level ${nl}`);return;}
+  if(A==='short')return shortRest();if(A==='long')return longRest();
+  if(A==='hitdie'){const c=C.classes.find(x=>x.level>0)||C.classes[0];const r=roll('1d'+c.hitDie);const h=Math.max(0,r.total+CTX.mod.con);C.hitDiceUsed++;C.hp.cur=Math.min(hpMax(),C.hp.cur+h);show('Hit die',h,{parts:[['Constitution',CTX.mod.con]],dice:r.text});return refresh();}
+  if(A==='insp'){C.inspiration=!C.inspiration;return refresh();}
+  if(A==='dropconc'){log(`Dropped concentration on ${C.conc}`);dropConcRiders();C.conc='';return refresh();}
+  if(A==='clearlog'){C.log=[];renderLog();return save();}
+  if(A==='resetrules'){C.rules=example().rules;refresh();return toast('Rules reset');}
+  if(A==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset';},3000);return;}C=example();refresh();return toast('Sheet reset to the example ranger');}
+  if(A==='export')return openEd('Export character',{j:JSON.stringify(C,null,1)},[{k:'j',label:'Copy this and keep it safe',type:'textarea',rows:18,mono:true}],{saveLabel:'Copy',msg:'Copied',onSave:o=>{try{navigator.clipboard.writeText(o.j).catch(()=>{});}catch(e){}return true;}});
+  if(A==='import')return openEd('Import character',{j:''},[{k:'j',label:'Paste exported JSON',type:'textarea',rows:18,mono:true}],{saveLabel:'Import',msg:'Imported',onSave:o=>{try{C=Object.assign(example(),JSON.parse(o.j));}catch(e){toast('That is not valid character data');return false;}}});
+});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.prep!=null){C.spells.list[+d.prep].prepared=el.checked;return refresh();}
+  if(d.equip!=null){C.items[+d.equip].equipped=el.checked;return refresh();}
+  if(d.attune!=null){C.items[+d.attune].attuned=el.checked;return refresh();}
+  if(d.bonuson!=null){C.bonuses[+d.bonuson].active=el.checked;return refresh();}
+  if(el.dataset.act==='compshow'){C.companion.show=el.checked;return refresh();}
+  if(d.money){C.money[d.money]=+el.value||0;return save();}
+  if(d.rule){C.rules[d.rule]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value:el.value;return refresh();}
+  if(d.proftbl!=null){C.rules.prof[+d.proftbl]=+el.value||0;return refresh();}
+  if(d.slottbl){const row=C.rules.slots[d.slottbl][+d.r];row[+d.c]=+el.value||0;while(row.length&&!row[row.length-1])row.pop();return refresh();}
+});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.note){C.notes[d.note]=e.target.value;save();}});
+$('#exprform').onsubmit=e=>{e.preventDefault();const v=$('#expr').value.trim();if(!v)return;if(/^d20/i.test(v)&&!/d20.*d/i.test(v)){const d=d20();const r=roll(v.replace(/^d20/i,'0'));show(v,d.r+r.total,{dice:d.txt+' '+r.text,crit:d.r===20,fum:d.r===1});}else{const r=roll(v);show(v,r.total,{dice:r.text});}};
+
+/* ================= boot ================= */
+$('.roller .dice').innerHTML=['d4','d6','d8','d10','d12','d20','d100','2d6'].map(x=>`<button data-die="${x}">${x}</button>`).join('');
+renderBanner();
+$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===C.tab));$$('.panel').forEach(p=>p.hidden=p.id!=='p-'+(C.tab||'combat'));
+refresh();renderLog();
+}
+</script>
+</html>
